@@ -70,3 +70,23 @@ npm run preview
 ```
 
 Your app should be live at http://localhost:4173
+
+## API types
+
+The app's api types are generated from the backend's OpenAPI spec. The spec snapshot (`openapi/lute.json`) and the generated types (`src/api/schema.d.ts`) are both committed, so the app builds without a running backend. Don't edit either file by hand.
+
+When the backend's api changes, copy its spec into the snapshot and regenerate the types:
+
+```sh
+npm run api:sync                             # from Lute at http://localhost:5001
+npm run api:sync -- http://localhost:5002    # from Lute at another url
+npm run api:sync -- ../lute-v3/openapi.json  # from the spec in a lute-v3 checkout
+```
+
+Then commit both files.
+
+`npm run api:types` regenerates the types from the snapshot alone. It runs openapi-typescript through its Node API rather than its CLI, so that file uploads and downloads (`format: binary`) are typed as `Blob` instead of `string`. To check that the committed types match the snapshot:
+
+```sh
+npm run api:types && git diff --exit-code src/api/schema.d.ts
+```

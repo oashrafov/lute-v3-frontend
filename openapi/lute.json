@@ -1,0 +1,4010 @@
+{
+  "servers": [
+    {
+      "url": "/api"
+    }
+  ],
+  "info": {
+    "description": "Lute (Learning Using Texts) api. Errors are application/problem+json (RFC 9457).",
+    "title": "Lute",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/app/state": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppState"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "What the app needs on startup.",
+        "tags": [
+          "Settings"
+        ]
+      }
+    },
+    "/appinfo": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppInfo"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Version and data location.",
+        "tags": [
+          "Settings"
+        ]
+      }
+    },
+    "/settings/form": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Settings"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "User settings.",
+        "tags": [
+          "Settings"
+        ]
+      }
+    },
+    "/theme/form": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Theme"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Theme highlights.",
+        "description": "These are the default colors: themes are not stored in the backend yet.",
+        "tags": [
+          "Settings"
+        ]
+      }
+    },
+    "/shortcuts": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Shortcut"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Keyboard shortcuts, by category.",
+        "tags": [
+          "Settings"
+        ]
+      }
+    },
+    "/backups": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackupList"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Backups in the backup directory, newest first.",
+        "tags": [
+          "Settings"
+        ]
+      },
+      "post": {
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Backup"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/CONFLICT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Back up the database now (a manual backup, kept until deleted).",
+        "tags": [
+          "Settings"
+        ]
+      }
+    },
+    "/backups/{name}/download": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "The gzipped database.",
+            "content": {
+              "application/gzip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Download a backup.",
+        "tags": [
+          "Settings"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "name",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    "/demo": {
+      "delete": {
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "409": {
+            "$ref": "#/components/responses/CONFLICT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Delete the demo data: all languages, books and terms.",
+        "tags": [
+          "Settings"
+        ]
+      }
+    },
+    "/demo/dismiss": {
+      "post": {
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "409": {
+            "$ref": "#/components/responses/CONFLICT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Keep the demo data, and stop treating it as demo data.",
+        "tags": [
+          "Settings"
+        ]
+      }
+    },
+    "/languages": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LanguageListItem"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "All languages, by name.",
+        "tags": [
+          "Languages"
+        ]
+      },
+      "post": {
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Language"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "409": {
+            "$ref": "#/components/responses/CONFLICT"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LanguageCreate"
+              }
+            }
+          }
+        },
+        "summary": "Add a predefined language, and optionally its sample books.",
+        "tags": [
+          "Languages"
+        ]
+      }
+    },
+    "/languages/presets": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Names of the predefined languages that haven't been added yet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Predefined languages that can be added.",
+        "tags": [
+          "Languages"
+        ]
+      }
+    },
+    "/languages/presets/{name}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LanguageSettings"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Settings of a predefined language.",
+        "tags": [
+          "Languages"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "name",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    "/languages/defaults": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LanguageSettings"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Settings for a new language.",
+        "tags": [
+          "Languages"
+        ]
+      }
+    },
+    "/languages/parsers": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Parser"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Parsers available on this system.",
+        "tags": [
+          "Languages"
+        ]
+      }
+    },
+    "/languages/{languageId}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Language"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "A language.",
+        "tags": [
+          "Languages"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "languageId",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9223372036854776000
+          }
+        }
+      ]
+    },
+    "/books": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "shelf",
+            "schema": {
+              "type": "string",
+              "default": "active",
+              "enum": [
+                "active",
+                "archived",
+                "all"
+              ]
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "description": "Ignored without pageSize.",
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 1000000
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "description": "Omit for all the books.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "description": "field:direction, repeated for secondary sorts.  Ties are broken by id.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "title:asc",
+                  "title:desc",
+                  "languageName:asc",
+                  "languageName:desc",
+                  "tags:asc",
+                  "tags:desc",
+                  "wordCount:asc",
+                  "wordCount:desc",
+                  "pageCount:asc",
+                  "pageCount:desc",
+                  "unknownPercent:asc",
+                  "unknownPercent:desc",
+                  "lastRead:asc",
+                  "lastRead:desc"
+                ]
+              }
+            },
+            "required": false,
+            "explode": true,
+            "style": "form"
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "description": "Text in the title, language name or a tag.",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "title",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "titleMode",
+            "description": "How the filter value is matched.",
+            "schema": {
+              "type": "string",
+              "default": "contains",
+              "enum": [
+                "contains",
+                "startsWith",
+                "endsWith",
+                "equals"
+              ]
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "tags",
+            "description": "Books with a matching tag.",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "tagsMode",
+            "description": "How the filter value is matched.",
+            "schema": {
+              "type": "string",
+              "default": "contains",
+              "enum": [
+                "contains",
+                "startsWith",
+                "endsWith",
+                "equals"
+              ]
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "languageId",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9223372036854776000
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "wordCountMin",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9223372036854776000
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "wordCountMax",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9223372036854776000
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "unknownPercentMin",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "unknownPercentMax",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "lastReadFrom",
+            "description": "Inclusive.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "lastReadTo",
+            "description": "Inclusive.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "ids",
+            "description": "Only these books.  Combined with the other filters: use shelf=all to get them wherever they are.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9223372036854776000
+              }
+            },
+            "required": false,
+            "explode": true,
+            "style": "form"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BAD_REQUEST"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Books on a shelf, filtered, sorted and paged.",
+        "tags": [
+          "Books"
+        ]
+      },
+      "post": {
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/BookCreate"
+              }
+            }
+          }
+        },
+        "summary": "Add a book; its text is split into pages.",
+        "tags": [
+          "Books"
+        ]
+      }
+    },
+    "/books/{bookId}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "A book.",
+        "tags": [
+          "Books"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "bookId",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9223372036854776000
+          }
+        }
+      ],
+      "patch": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookUpdate"
+              }
+            }
+          }
+        },
+        "summary": "Change a book's details, shelf or audio position.",
+        "tags": [
+          "Books"
+        ]
+      },
+      "delete": {
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Delete a book.",
+        "tags": [
+          "Books"
+        ]
+      }
+    },
+    "/books/{bookId}/stats": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StatusCount"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Term status distribution, calculated from a sample of pages.",
+        "tags": [
+          "Books"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "bookId",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9223372036854776000
+          }
+        }
+      ]
+    },
+    "/books/{bookId}/audio": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "audio/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The book's audio file (supports range requests).",
+        "tags": [
+          "Books"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "bookId",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9223372036854776000
+          }
+        }
+      ],
+      "put": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/AudioFile"
+              }
+            }
+          }
+        },
+        "summary": "Replace the book's audio; resets the position and bookmarks.",
+        "tags": [
+          "Books"
+        ]
+      },
+      "delete": {
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Remove the audio from the book (the file is kept).",
+        "tags": [
+          "Books"
+        ]
+      }
+    },
+    "/books/{bookId}/pages/{pageNum}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "A page, without changing anything (see open).",
+        "tags": [
+          "Books"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "bookId",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9223372036854776000
+          }
+        },
+        {
+          "in": "path",
+          "name": "pageNum",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9223372036854776000
+          }
+        }
+      ]
+    },
+    "/books/{bookId}/pages/{pageNum}/open": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Start reading a page.",
+        "description": "Makes it the book's current page, records when it was opened, and\nsaves its new words as unknown (status 0) terms.",
+        "tags": [
+          "Books"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "bookId",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9223372036854776000
+          }
+        },
+        {
+          "in": "path",
+          "name": "pageNum",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9223372036854776000
+          }
+        }
+      ]
+    },
+    "/books/{bookId}/pages/{pageNum}/read": {
+      "post": {
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkPageRead"
+              }
+            }
+          }
+        },
+        "summary": "Mark a page as read.",
+        "tags": [
+          "Books"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "bookId",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9223372036854776000
+          }
+        },
+        {
+          "in": "path",
+          "name": "pageNum",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9223372036854776000
+          }
+        }
+      ]
+    },
+    "/books/import/url": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportedBook"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportUrl"
+              }
+            }
+          }
+        },
+        "summary": "Title and text of a web page, for a new book.",
+        "tags": [
+          "Books"
+        ]
+      }
+    },
+    "/books/import/file": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportedText"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportFile"
+              }
+            }
+          }
+        },
+        "summary": "Text of a file, for a new book.",
+        "tags": [
+          "Books"
+        ]
+      }
+    },
+    "/terms": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "sort",
+            "description": "field:direction, repeated for secondary sorts.  Default: createdAt:desc.  Ties are broken by id.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "text:asc",
+                  "text:desc",
+                  "parents:asc",
+                  "parents:desc",
+                  "translation:asc",
+                  "translation:desc",
+                  "languageName:asc",
+                  "languageName:desc",
+                  "status:asc",
+                  "status:desc",
+                  "createdAt:asc",
+                  "createdAt:desc",
+                  "tags:asc",
+                  "tags:desc"
+                ]
+              }
+            },
+            "required": false,
+            "explode": true,
+            "style": "form"
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "description": "Text in the term, a parent, the translation or the language name.",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "text",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "textMode",
+            "description": "How the filter value is matched.",
+            "schema": {
+              "type": "string",
+              "default": "contains",
+              "enum": [
+                "contains",
+                "startsWith",
+                "endsWith",
+                "equals"
+              ]
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "parents",
+            "description": "Terms with a matching parent.",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "parentsMode",
+            "description": "How the filter value is matched.",
+            "schema": {
+              "type": "string",
+              "default": "contains",
+              "enum": [
+                "contains",
+                "startsWith",
+                "endsWith",
+                "equals"
+              ]
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "translation",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "translationMode",
+            "description": "How the filter value is matched.",
+            "schema": {
+              "type": "string",
+              "default": "contains",
+              "enum": [
+                "contains",
+                "startsWith",
+                "endsWith",
+                "equals"
+              ]
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "tags",
+            "description": "Terms with a matching tag.",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "tagsMode",
+            "description": "How the filter value is matched.",
+            "schema": {
+              "type": "string",
+              "default": "contains",
+              "enum": [
+                "contains",
+                "startsWith",
+                "endsWith",
+                "equals"
+              ]
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "languageId",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9223372036854776000
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "description": "Terms with any of these statuses.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "enum": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  98,
+                  99
+                ]
+              }
+            },
+            "required": false,
+            "explode": true,
+            "style": "form"
+          },
+          {
+            "in": "query",
+            "name": "createdFrom",
+            "description": "Inclusive, local date.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "createdTo",
+            "description": "Inclusive, local date.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "parentsOnly",
+            "description": "Only terms that have no parent.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "ids",
+            "description": "Only these terms and their parents.  Combined with the other filters.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9223372036854776000
+              }
+            },
+            "required": false,
+            "explode": true,
+            "style": "form"
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 1000000
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "schema": {
+              "type": "integer",
+              "default": 25,
+              "minimum": 1,
+              "maximum": 500
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermListItemPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BAD_REQUEST"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Terms, filtered, sorted and paged.",
+        "tags": [
+          "Terms"
+        ]
+      },
+      "post": {
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Term"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "409": {
+            "$ref": "#/components/responses/CONFLICT"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TermCreate"
+              }
+            }
+          }
+        },
+        "summary": "Add a term.",
+        "tags": [
+          "Terms"
+        ]
+      }
+    },
+    "/terms/{termId}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Term"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "A term.",
+        "tags": [
+          "Terms"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "termId",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9223372036854776000
+          }
+        }
+      ],
+      "patch": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Term"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TermUpdate"
+              }
+            }
+          }
+        },
+        "summary": "Change a term.",
+        "tags": [
+          "Terms"
+        ]
+      },
+      "delete": {
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Delete a term.",
+        "tags": [
+          "Terms"
+        ]
+      }
+    },
+    "/terms/bulk-update": {
+      "post": {
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkUpdate"
+              }
+            }
+          }
+        },
+        "summary": "Make the same changes to many terms.",
+        "tags": [
+          "Terms"
+        ]
+      }
+    },
+    "/terms/{termId}/popup": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Null if the term has nothing to show.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/TermPopup"
+                    }
+                  ],
+                  "nullable": true
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "What to show when hovering the term, or null if there's nothing to show.",
+        "tags": [
+          "Terms"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "termId",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9223372036854776000
+          }
+        }
+      ]
+    },
+    "/terms/lookup": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "languageId",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9223372036854776000
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "text",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 250,
+              "pattern": "^[\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]*[^\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Term"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BAD_REQUEST"
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The term with this text, or a new unsaved one (id null).",
+        "tags": [
+          "Terms"
+        ]
+      }
+    },
+    "/terms/references": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "languageId",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9223372036854776000
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "text",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 250,
+              "pattern": "^[\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]*[^\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/References"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BAD_REQUEST"
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Sentences in read pages using the term, its children and its parents.",
+        "tags": [
+          "Terms"
+        ]
+      }
+    },
+    "/terms/search": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "languageId",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9223372036854776000
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 250
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "minimum": 1,
+              "maximum": 200
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TermMatch"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BAD_REQUEST"
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Terms containing the text, best matches first.",
+        "tags": [
+          "Terms"
+        ]
+      }
+    },
+    "/terms/tags": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TermTag"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Term tags, by text.",
+        "tags": [
+          "Terms"
+        ]
+      }
+    },
+    "/terms/tags/suggestions": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Tag texts, sorted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Texts of all term tags.",
+        "tags": [
+          "Terms"
+        ]
+      }
+    },
+    "/terms/export": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "sort",
+            "description": "field:direction, repeated for secondary sorts.  Default: createdAt:desc.  Ties are broken by id.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "text:asc",
+                  "text:desc",
+                  "parents:asc",
+                  "parents:desc",
+                  "translation:asc",
+                  "translation:desc",
+                  "languageName:asc",
+                  "languageName:desc",
+                  "status:asc",
+                  "status:desc",
+                  "createdAt:asc",
+                  "createdAt:desc",
+                  "tags:asc",
+                  "tags:desc"
+                ]
+              }
+            },
+            "required": false,
+            "explode": true,
+            "style": "form"
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "description": "Text in the term, a parent, the translation or the language name.",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "text",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "textMode",
+            "description": "How the filter value is matched.",
+            "schema": {
+              "type": "string",
+              "default": "contains",
+              "enum": [
+                "contains",
+                "startsWith",
+                "endsWith",
+                "equals"
+              ]
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "parents",
+            "description": "Terms with a matching parent.",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "parentsMode",
+            "description": "How the filter value is matched.",
+            "schema": {
+              "type": "string",
+              "default": "contains",
+              "enum": [
+                "contains",
+                "startsWith",
+                "endsWith",
+                "equals"
+              ]
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "translation",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "translationMode",
+            "description": "How the filter value is matched.",
+            "schema": {
+              "type": "string",
+              "default": "contains",
+              "enum": [
+                "contains",
+                "startsWith",
+                "endsWith",
+                "equals"
+              ]
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "tags",
+            "description": "Terms with a matching tag.",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "tagsMode",
+            "description": "How the filter value is matched.",
+            "schema": {
+              "type": "string",
+              "default": "contains",
+              "enum": [
+                "contains",
+                "startsWith",
+                "endsWith",
+                "equals"
+              ]
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "languageId",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9223372036854776000
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "description": "Terms with any of these statuses.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "enum": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  98,
+                  99
+                ]
+              }
+            },
+            "required": false,
+            "explode": true,
+            "style": "form"
+          },
+          {
+            "in": "query",
+            "name": "createdFrom",
+            "description": "Inclusive, local date.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "createdTo",
+            "description": "Inclusive, local date.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "parentsOnly",
+            "description": "Only terms that have no parent.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "ids",
+            "description": "Only these terms and their parents.  Combined with the other filters.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9223372036854776000
+              }
+            },
+            "required": false,
+            "explode": true,
+            "style": "form"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BAD_REQUEST"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The filtered terms as a csv file, in Lute's term import format.",
+        "tags": [
+          "Terms"
+        ]
+      }
+    },
+    "/userimages/{languageId}/{filename}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "image/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "A term image.",
+        "tags": [
+          "Images"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "languageId",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9223372036854776000
+          }
+        },
+        {
+          "in": "path",
+          "name": "filename",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    }
+  },
+  "tags": [
+    {
+      "name": "Settings",
+      "description": "App state, settings and maintenance (demo data, backups)."
+    },
+    {
+      "name": "Languages",
+      "description": ""
+    },
+    {
+      "name": "Books",
+      "description": ""
+    },
+    {
+      "name": "Terms",
+      "description": ""
+    },
+    {
+      "name": "Images",
+      "description": "Term images."
+    }
+  ],
+  "openapi": "3.0.3",
+  "components": {
+    "schemas": {
+      "ProblemError": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "Dotted path of the field, or null for the whole request.",
+            "nullable": true
+          },
+          "location": {
+            "type": "string",
+            "description": "Where the field is: json, query, form, files, path."
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "location",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Always \"about:blank\"."
+          },
+          "title": {
+            "type": "string",
+            "description": "HTTP status phrase."
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string",
+            "description": "Human-readable explanation.",
+            "nullable": true
+          },
+          "errors": {
+            "type": "array",
+            "description": "Invalid request fields (validation errors).",
+            "items": {
+              "$ref": "#/components/schemas/ProblemError"
+            }
+          }
+        },
+        "required": [
+          "detail",
+          "errors",
+          "status",
+          "title",
+          "type"
+        ],
+        "additionalProperties": false
+      },
+      "LanguageChoice": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "AppState": {
+        "type": "object",
+        "properties": {
+          "hasLanguages": {
+            "type": "boolean"
+          },
+          "hasBooks": {
+            "type": "boolean"
+          },
+          "isDemoData": {
+            "type": "boolean",
+            "description": "True while the database holds the demo data."
+          },
+          "tutorialBookId": {
+            "type": "integer",
+            "description": "The demo tutorial book, if it exists.",
+            "nullable": true
+          },
+          "languageChoices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LanguageChoice"
+            }
+          },
+          "bookTags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "bookTags",
+          "hasBooks",
+          "hasLanguages",
+          "isDemoData",
+          "languageChoices",
+          "tutorialBookId"
+        ],
+        "additionalProperties": false
+      },
+      "AppInfo": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "luteDbDirectory": {
+            "type": "string"
+          },
+          "luteDb": {
+            "type": "string",
+            "description": "Path of the database file."
+          },
+          "isDocker": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "isDocker",
+          "luteDb",
+          "luteDbDirectory",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "Settings": {
+        "type": "object",
+        "properties": {
+          "openDictionaryPopupInNewTab": {
+            "type": "boolean"
+          },
+          "stopAudioOnTermSelection": {
+            "type": "boolean"
+          },
+          "statsCalculationSampleSize": {
+            "type": "integer"
+          },
+          "termPopupPromoteParentTranslation": {
+            "type": "boolean"
+          },
+          "termPopupShowComponents": {
+            "type": "boolean"
+          },
+          "mecabPath": {
+            "type": "string",
+            "nullable": true
+          },
+          "japaneseScript": {
+            "type": "string",
+            "enum": [
+              "hiragana",
+              "katakana",
+              "alphabet"
+            ]
+          },
+          "isBackupEnabled": {
+            "type": "boolean"
+          },
+          "backupDirectory": {
+            "type": "string",
+            "nullable": true
+          },
+          "backupLastDate": {
+            "type": "string",
+            "description": "Last backup time, YYYY-MM-DD HH:MM:SS.",
+            "nullable": true
+          },
+          "backupTimeSinceLast": {
+            "type": "string",
+            "description": "e.g. \"3 days ago\".",
+            "nullable": true
+          },
+          "shouldBackupWarn": {
+            "type": "boolean"
+          },
+          "backupCount": {
+            "type": "integer"
+          },
+          "shouldAutoBackup": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "backupCount",
+          "backupDirectory",
+          "backupLastDate",
+          "backupTimeSinceLast",
+          "isBackupEnabled",
+          "japaneseScript",
+          "mecabPath",
+          "openDictionaryPopupInNewTab",
+          "shouldAutoBackup",
+          "shouldBackupWarn",
+          "statsCalculationSampleSize",
+          "stopAudioOnTermSelection",
+          "termPopupPromoteParentTranslation",
+          "termPopupShowComponents"
+        ],
+        "additionalProperties": false
+      },
+      "StatusHighlight": {
+        "type": "object",
+        "properties": {
+          "light": {
+            "type": "string"
+          },
+          "dark": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              98,
+              99
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "bg",
+              "none"
+            ]
+          }
+        },
+        "required": [
+          "dark",
+          "light",
+          "status",
+          "type"
+        ],
+        "additionalProperties": false
+      },
+      "HighlightColor": {
+        "type": "object",
+        "properties": {
+          "light": {
+            "type": "string"
+          },
+          "dark": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "dark",
+          "light"
+        ],
+        "additionalProperties": false
+      },
+      "GeneralHighlights": {
+        "type": "object",
+        "properties": {
+          "marked": {
+            "$ref": "#/components/schemas/HighlightColor"
+          },
+          "hovered": {
+            "$ref": "#/components/schemas/HighlightColor"
+          },
+          "selected": {
+            "$ref": "#/components/schemas/HighlightColor"
+          },
+          "flash": {
+            "$ref": "#/components/schemas/HighlightColor"
+          }
+        },
+        "required": [
+          "flash",
+          "hovered",
+          "marked",
+          "selected"
+        ],
+        "additionalProperties": false
+      },
+      "Highlights": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatusHighlight"
+            }
+          },
+          "general": {
+            "$ref": "#/components/schemas/GeneralHighlights"
+          }
+        },
+        "required": [
+          "general",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "Theme": {
+        "type": "object",
+        "properties": {
+          "highlights": {
+            "$ref": "#/components/schemas/Highlights"
+          }
+        },
+        "required": [
+          "highlights"
+        ],
+        "additionalProperties": false
+      },
+      "Shortcut": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "e.g. \"hotkey_NextWord\"."
+          },
+          "key": {
+            "type": "string",
+            "description": "Key combination, if set.",
+            "nullable": true
+          },
+          "category": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "description",
+          "id",
+          "key"
+        ],
+        "additionalProperties": false
+      },
+      "Backup": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "size": {
+            "type": "string",
+            "description": "Human readable, e.g. \"4 kB\"."
+          },
+          "lastModified": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isManual": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "isManual",
+          "lastModified",
+          "name",
+          "size"
+        ],
+        "additionalProperties": false
+      },
+      "BackupList": {
+        "type": "object",
+        "properties": {
+          "backups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Backup"
+            }
+          },
+          "directory": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "backups",
+          "directory"
+        ],
+        "additionalProperties": false
+      },
+      "LanguageListItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "textDirection": {
+            "type": "string",
+            "enum": [
+              "ltr",
+              "rtl"
+            ]
+          },
+          "bookCount": {
+            "type": "integer"
+          },
+          "termCount": {
+            "type": "integer",
+            "description": "Terms with a status other than unknown (0)."
+          }
+        },
+        "required": [
+          "bookCount",
+          "id",
+          "name",
+          "termCount",
+          "textDirection"
+        ],
+        "additionalProperties": false
+      },
+      "LanguageCreate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Name of a predefined language (see /presets)."
+          },
+          "loadStories": {
+            "type": "boolean",
+            "default": true,
+            "description": "Also add the predefined language's sample books."
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "Dictionary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Null if unsaved.",
+            "nullable": true
+          },
+          "usedFor": {
+            "type": "string",
+            "enum": [
+              "terms",
+              "sentences"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "embedded",
+              "popup"
+            ],
+            "description": "Shown in the page, or in a popup window."
+          },
+          "url": {
+            "type": "string",
+            "description": "Lookup url, with ### for the text."
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "hostname": {
+            "type": "string",
+            "nullable": true
+          },
+          "label": {
+            "type": "string",
+            "description": "Hostname without www.",
+            "nullable": true
+          }
+        },
+        "required": [
+          "hostname",
+          "id",
+          "isActive",
+          "label",
+          "type",
+          "url",
+          "usedFor"
+        ],
+        "additionalProperties": false
+      },
+      "Language": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "showPronunciation": {
+            "type": "boolean"
+          },
+          "textDirection": {
+            "type": "string",
+            "enum": [
+              "ltr",
+              "rtl"
+            ]
+          },
+          "parserType": {
+            "type": "string"
+          },
+          "characterSubstitutions": {
+            "type": "string"
+          },
+          "splitSentencesAt": {
+            "type": "string"
+          },
+          "splitSentencesExceptions": {
+            "type": "string"
+          },
+          "wordCharacters": {
+            "type": "string"
+          },
+          "dictionaries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Dictionary"
+            }
+          },
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "characterSubstitutions",
+          "dictionaries",
+          "id",
+          "name",
+          "parserType",
+          "showPronunciation",
+          "splitSentencesAt",
+          "splitSentencesExceptions",
+          "textDirection",
+          "wordCharacters"
+        ],
+        "additionalProperties": false
+      },
+      "LanguageSettings": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "showPronunciation": {
+            "type": "boolean"
+          },
+          "textDirection": {
+            "type": "string",
+            "enum": [
+              "ltr",
+              "rtl"
+            ]
+          },
+          "parserType": {
+            "type": "string"
+          },
+          "characterSubstitutions": {
+            "type": "string"
+          },
+          "splitSentencesAt": {
+            "type": "string"
+          },
+          "splitSentencesExceptions": {
+            "type": "string"
+          },
+          "wordCharacters": {
+            "type": "string"
+          },
+          "dictionaries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Dictionary"
+            }
+          }
+        },
+        "required": [
+          "characterSubstitutions",
+          "dictionaries",
+          "name",
+          "parserType",
+          "showPronunciation",
+          "splitSentencesAt",
+          "splitSentencesExceptions",
+          "textDirection",
+          "wordCharacters"
+        ],
+        "additionalProperties": false
+      },
+      "Parser": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Value of a language's parserType."
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "type"
+        ],
+        "additionalProperties": false
+      },
+      "BookListItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "languageId": {
+            "type": "integer"
+          },
+          "languageName": {
+            "type": "string"
+          },
+          "textDirection": {
+            "type": "string",
+            "enum": [
+              "ltr",
+              "rtl"
+            ]
+          },
+          "sourceUri": {
+            "type": "string",
+            "nullable": true
+          },
+          "audioFilename": {
+            "type": "string",
+            "nullable": true
+          },
+          "wordCount": {
+            "type": "integer"
+          },
+          "pageCount": {
+            "type": "integer"
+          },
+          "currentPage": {
+            "type": "integer"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "completed": {
+            "type": "boolean",
+            "description": "The last page was read."
+          },
+          "unknownPercent": {
+            "type": "integer",
+            "description": "Null until the book's stats are calculated.",
+            "nullable": true
+          },
+          "lastRead": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "archived",
+          "audioFilename",
+          "completed",
+          "currentPage",
+          "id",
+          "languageId",
+          "languageName",
+          "lastRead",
+          "pageCount",
+          "sourceUri",
+          "tags",
+          "textDirection",
+          "title",
+          "unknownPercent",
+          "wordCount"
+        ],
+        "additionalProperties": false
+      },
+      "BookPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookListItem"
+            }
+          },
+          "totalCount": {
+            "type": "integer",
+            "description": "Number of items before any filter."
+          },
+          "filteredCount": {
+            "type": "integer",
+            "description": "Number of items matching the filters, across all pages."
+          },
+          "activeCount": {
+            "type": "integer"
+          },
+          "archivedCount": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "activeCount",
+          "archivedCount",
+          "data",
+          "filteredCount",
+          "totalCount"
+        ],
+        "additionalProperties": false
+      },
+      "BookCreate": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "languageId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9223372036854776000
+          },
+          "sourceUri": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "wordsPerPage": {
+            "type": "integer",
+            "default": 250,
+            "minimum": 1,
+            "maximum": 1500
+          },
+          "splitBy": {
+            "type": "string",
+            "default": "paragraphs",
+            "enum": [
+              "paragraphs",
+              "sentences"
+            ]
+          },
+          "audioFile": {
+            "description": "One of: mp3, m4a, wav, ogg, opus, aac, flac, webm.",
+            "type": "string",
+            "format": "binary"
+          }
+        },
+        "required": [
+          "languageId",
+          "text",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "BookAudio": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number",
+            "description": "Seconds."
+          },
+          "bookmarks": {
+            "type": "array",
+            "description": "Seconds.",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "bookmarks",
+          "filename",
+          "position"
+        ],
+        "additionalProperties": false
+      },
+      "Book": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "languageId": {
+            "type": "integer"
+          },
+          "languageName": {
+            "type": "string"
+          },
+          "textDirection": {
+            "type": "string",
+            "enum": [
+              "ltr",
+              "rtl"
+            ]
+          },
+          "sourceUri": {
+            "type": "string",
+            "nullable": true
+          },
+          "pageCount": {
+            "type": "integer"
+          },
+          "currentPage": {
+            "type": "integer"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "audio": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BookAudio"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "archived",
+          "audio",
+          "currentPage",
+          "id",
+          "languageId",
+          "languageName",
+          "pageCount",
+          "sourceUri",
+          "tags",
+          "textDirection",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "BookUpdate": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "sourceUri": {
+            "type": "string",
+            "maxLength": 1000,
+            "nullable": true
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "audioPosition": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Seconds."
+          },
+          "audioBookmarks": {
+            "type": "array",
+            "description": "Seconds.",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "StatusCount": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              98,
+              99
+            ],
+            "description": "Ignored terms (98) are counted as well known."
+          },
+          "wordCount": {
+            "type": "integer"
+          },
+          "percentage": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "percentage",
+          "status",
+          "wordCount"
+        ],
+        "additionalProperties": false
+      },
+      "AudioFile": {
+        "type": "object",
+        "properties": {
+          "audioFile": {
+            "description": "One of: mp3, m4a, wav, ogg, opus, aac, flac, webm.",
+            "type": "string",
+            "format": "binary"
+          }
+        },
+        "required": [
+          "audioFile"
+        ],
+        "additionalProperties": false
+      },
+      "Word": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Null if not saved yet.",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              98,
+              99
+            ]
+          },
+          "languageId": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "languageId",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "TextItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique in the page."
+          },
+          "displayText": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "paragraphId": {
+            "type": "integer"
+          },
+          "sentenceId": {
+            "type": "integer"
+          },
+          "order": {
+            "type": "integer"
+          },
+          "isOverlapped": {
+            "type": "boolean"
+          },
+          "isSentenceStart": {
+            "type": "boolean"
+          },
+          "isSentenceEnd": {
+            "type": "boolean"
+          },
+          "word": {
+            "description": "Null if not a word.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Word"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "displayText",
+          "id",
+          "isOverlapped",
+          "isSentenceEnd",
+          "isSentenceStart",
+          "order",
+          "paragraphId",
+          "sentenceId",
+          "text",
+          "word"
+        ],
+        "additionalProperties": false
+      },
+      "Page": {
+        "type": "object",
+        "properties": {
+          "pageNum": {
+            "type": "integer"
+          },
+          "text": {
+            "type": "string"
+          },
+          "paragraphs": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TextItem"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "pageNum",
+          "paragraphs",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "MarkPageRead": {
+        "type": "object",
+        "properties": {
+          "markRestAsKnown": {
+            "type": "boolean",
+            "default": false,
+            "description": "Set the page's unknown terms to well known."
+          }
+        },
+        "additionalProperties": false
+      },
+      "ImportUrl": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https?://"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "ImportedBook": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "sourceUri": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sourceUri",
+          "text",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "ImportFile": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "description": ".txt, .epub, .pdf, .srt or .vtt.",
+            "type": "string",
+            "format": "binary"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "additionalProperties": false
+      },
+      "ImportedText": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "notice": {
+            "type": "string",
+            "description": "Something to show the user, e.g. for pdfs.",
+            "nullable": true
+          }
+        },
+        "required": [
+          "notice",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "TermListItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "text": {
+            "type": "string"
+          },
+          "languageId": {
+            "type": "integer"
+          },
+          "languageName": {
+            "type": "string"
+          },
+          "textDirection": {
+            "type": "string",
+            "enum": [
+              "ltr",
+              "rtl"
+            ]
+          },
+          "parents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "translation": {
+            "type": "string"
+          },
+          "pronunciation": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              98,
+              99
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "createdAt",
+          "id",
+          "imageUrl",
+          "languageId",
+          "languageName",
+          "parents",
+          "pronunciation",
+          "status",
+          "tags",
+          "text",
+          "textDirection",
+          "translation"
+        ],
+        "additionalProperties": false
+      },
+      "TermListItemPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TermListItem"
+            }
+          },
+          "totalCount": {
+            "type": "integer",
+            "description": "Number of items before any filter."
+          },
+          "filteredCount": {
+            "type": "integer",
+            "description": "Number of items matching the filters, across all pages."
+          }
+        },
+        "required": [
+          "data",
+          "filteredCount",
+          "totalCount"
+        ],
+        "additionalProperties": false
+      },
+      "TermCreate": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              98,
+              99
+            ]
+          },
+          "translation": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          },
+          "pronunciation": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": true
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]*[^\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]"
+            }
+          },
+          "parents": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 250,
+              "pattern": "^[\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]*[^\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]"
+            }
+          },
+          "syncStatus": {
+            "type": "boolean"
+          },
+          "image": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          },
+          "languageId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9223372036854776000
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "pattern": "^[\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]*[^\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]"
+          }
+        },
+        "required": [
+          "languageId",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "Term": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Null for a term that isn't saved (see lookup).",
+            "nullable": true
+          },
+          "languageId": {
+            "type": "integer"
+          },
+          "text": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              98,
+              99
+            ]
+          },
+          "translation": {
+            "type": "string"
+          },
+          "pronunciation": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "parents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "syncStatus": {
+            "type": "boolean",
+            "description": "Status follows the parent's (one parent only)."
+          },
+          "image": {
+            "type": "string",
+            "description": "Filename in the language's user images.",
+            "nullable": true
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "image",
+          "imageUrl",
+          "languageId",
+          "parents",
+          "pronunciation",
+          "status",
+          "syncStatus",
+          "tags",
+          "text",
+          "translation"
+        ],
+        "additionalProperties": false
+      },
+      "TermUpdate": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              98,
+              99
+            ]
+          },
+          "translation": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          },
+          "pronunciation": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": true
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]*[^\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]"
+            }
+          },
+          "parents": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 250,
+              "pattern": "^[\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]*[^\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]"
+            }
+          },
+          "syncStatus": {
+            "type": "boolean"
+          },
+          "image": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "pattern": "^[\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]*[^\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]",
+            "description": "Only the case of the text can change."
+          }
+        },
+        "additionalProperties": false
+      },
+      "StatusChange": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              98,
+              99
+            ],
+            "description": "0 makes the terms unknown again."
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "BulkUpdate": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9223372036854776000
+            }
+          },
+          "changes": {
+            "$ref": "#/components/schemas/StatusChange"
+          }
+        },
+        "required": [
+          "changes",
+          "ids"
+        ],
+        "additionalProperties": false
+      },
+      "PopupTerm": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "translation": {
+            "type": "string",
+            "description": "<br /> for newlines."
+          },
+          "pronunciation": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "pronunciation",
+          "tags",
+          "text",
+          "translation"
+        ],
+        "additionalProperties": false
+      },
+      "PopupImage": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "terms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "terms",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "TermPopup": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "The term, and its parents."
+          },
+          "translation": {
+            "type": "string",
+            "description": "<br /> for newlines."
+          },
+          "pronunciation": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "parents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PopupTerm"
+            }
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PopupTerm"
+            }
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PopupImage"
+            }
+          }
+        },
+        "required": [
+          "components",
+          "images",
+          "parents",
+          "pronunciation",
+          "tags",
+          "text",
+          "translation"
+        ],
+        "additionalProperties": false
+      },
+      "Reference": {
+        "type": "object",
+        "properties": {
+          "sentence": {
+            "type": "string",
+            "description": "HTML, the term in <b>."
+          },
+          "bookId": {
+            "type": "integer"
+          },
+          "bookTitle": {
+            "type": "string"
+          },
+          "pageNumber": {
+            "type": "integer"
+          },
+          "sentenceId": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bookId",
+          "bookTitle",
+          "pageNumber",
+          "sentence",
+          "sentenceId"
+        ],
+        "additionalProperties": false
+      },
+      "Inflection": {
+        "type": "object",
+        "properties": {
+          "inflection": {
+            "type": "string"
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Reference"
+            }
+          }
+        },
+        "required": [
+          "inflection",
+          "references"
+        ],
+        "additionalProperties": false
+      },
+      "References": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "inflections": {
+            "type": "array",
+            "description": "Empty if none.",
+            "items": {
+              "$ref": "#/components/schemas/Inflection"
+            }
+          }
+        },
+        "required": [
+          "inflections",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "TermMatch": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "text": {
+            "type": "string"
+          },
+          "translation": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              98,
+              99
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "text",
+          "translation"
+        ],
+        "additionalProperties": false
+      },
+      "TermTag": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "text": {
+            "type": "string"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "termCount": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "comment",
+          "id",
+          "termCount",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "responses": {
+      "DEFAULT_ERROR": {
+        "description": "Error",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "CONFLICT": {
+        "description": "Conflict",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "NOT_FOUND": {
+        "description": "Not Found",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "UNPROCESSABLE_ENTITY": {
+        "description": "Unprocessable Entity",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "BAD_REQUEST": {
+        "description": "Bad Request",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      }
+    }
+  }
+}

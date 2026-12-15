@@ -9,7 +9,7 @@ import { globalIgnores } from "eslint/config";
 import prettier from "eslint-config-prettier/flat";
 
 export default tseslint.config([
-  globalIgnores(["dist", "src/routeTree.gen.ts"]),
+  globalIgnores(["dist", "src/routeTree.gen.ts", "src/api/schema.d.ts"]),
   {
     files: ["**/*.{ts,tsx}"],
     extends: [
