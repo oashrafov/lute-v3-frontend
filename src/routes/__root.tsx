@@ -9,6 +9,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Layout } from "../components/Layout/Layout";
+import { ShortcutsCheatSheet } from "#components/ShortcutsCheatSheet/ShortcutsCheatSheet";
 import { query as settingsQuery } from "#settings/api/queries";
 import { query as langQuery } from "#language/api/queries";
 import type { TextDirection } from "#resources/types";
@@ -94,6 +95,7 @@ function RouteComponent() {
   return (
     <>
       {bookId !== undefined ? <Outlet /> : <Layout />}
+      <ShortcutsCheatSheet />
       <ReactQueryDevtools />
       <TanStackRouterDevtools />
     </>

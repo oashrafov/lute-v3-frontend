@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   HotkeysProvider,
@@ -6,7 +6,9 @@ import {
   type AppHotkeyId,
   type CustomHotkeys,
   type Hotkey,
+  type HotkeyHintMode,
 } from "@tanstack/react-hotkeys";
+import { getFromLocalStorage, setLocalStorageItem } from "#helpers/general";
 import { fromLuteKey, toLuteKey } from "#helpers/hotkeys";
 import type { Shortcut } from "#api/types";
 import { query } from "#settings/api/queries";
@@ -69,6 +71,10 @@ function getChangedKeys(shortcuts: Shortcut[], custom: CustomHotkeys) {
 export function ShortcutsProvider({ children }: { children: ReactNode }) {
   const { data: shortcuts } = useQuery(query.shortcuts());
   const { mutate: updateShortcuts } = mutation.useUpdateShortcuts();
+  // Whether hints show on controls is a per-browser preference.
+  const [hotkeyHintMode] = useState<HotkeyHintMode>(() =>
+    getFromLocalStorage("Lute.hotkeyHintMode", "matching")
+  );
   // Undefined while loading, which leaves the current keys alone.
   const customHotkeys = useMemo(
     () => shortcuts && getCustomHotkeys(shortcuts),
@@ -87,7 +93,11 @@ export function ShortcutsProvider({ children }: { children: ReactNode }) {
     <HotkeysProvider
       appHotkeys={appHotkeys}
       customHotkeys={customHotkeys}
-      onCustomHotkeysChange={handleCustomHotkeysChange}>
+      onCustomHotkeysChange={handleCustomHotkeysChange}
+      hotkeyHintMode={hotkeyHintMode}
+      onHotkeyHintModeChange={(mode) =>
+        setLocalStorageItem("Lute.hotkeyHintMode", mode)
+      }>
       {children}
     </HotkeysProvider>
   );

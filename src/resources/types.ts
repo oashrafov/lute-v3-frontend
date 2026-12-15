@@ -18,7 +18,8 @@ export type LocalStorageItem =
   | "Lute.lineHeight"
   | "Lute.textWidth"
   | "Lute.columnCount"
-  | "Lute.booksTable.pinnedRows";
+  | "Lute.booksTable.pinnedRows"
+  | "Lute.hotkeyHintMode";
 
 export interface TextitemElement extends HTMLSpanElement {
   dataset: {
