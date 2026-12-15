@@ -12,20 +12,12 @@ export function usePrefetchPages() {
   const { bookId, pageNum } = route.useParams();
 
   useEffect(() => {
-    const nextPage = pageNum + 1;
-    const prevPage = pageNum - 1;
+    const neighbours = [pageNum + 1, pageNum - 1].filter(
+      (page) => page >= 1 && page <= book.pageCount
+    );
 
-    let pageToFetch;
-
-    if (nextPage <= book.pageCount) {
-      pageToFetch = nextPage;
-    }
-    if (prevPage >= 1) {
-      pageToFetch = prevPage;
-    }
-
-    if (pageToFetch) {
-      queryClient.prefetchQuery(query.page(bookId, pageToFetch));
+    for (const page of neighbours) {
+      queryClient.prefetchQuery(query.page(bookId, page));
     }
   }, [book.pageCount, bookId, pageNum, queryClient]);
 }
