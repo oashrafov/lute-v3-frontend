@@ -3,6 +3,7 @@ import { EditView } from "../EditView/EditView";
 import { FocusView } from "../FocusView/FocusView";
 import { PlayerProvider } from "../common/Player/store/playerContext";
 import { AudioDataProvider } from "../common/Player/store/audioDataContext";
+import { useCloseDictPopupOnLeave } from "#book/hooks/useCloseDictPopupOnLeave";
 import { usePrefetchPages } from "#book/hooks/usePrefetchPages";
 import { useReaderHotkeys } from "#book/hooks/useReaderHotkeys";
 import { useResetOnPageChange } from "#book/hooks/useResetOnPageChange";
@@ -13,6 +14,7 @@ export function BookView() {
   usePrefetchPages();
   useReaderHotkeys();
   useResetOnPageChange();
+  useCloseDictPopupOnLeave();
 
   return (
     <>
