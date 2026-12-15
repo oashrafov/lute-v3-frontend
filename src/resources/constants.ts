@@ -9,6 +9,22 @@ export const TERM_SUGGESTION_STR_MAX_LEN = 70;
 export const MIN_LANGUAGE_DICTS = 2;
 export const TABLE_PAGE_SIZE = 10;
 export const AUDIO_SKIP_VALUES = [3, 5, 10, 30, 60];
+// Lute's ALLOWED_AUDIO_EXTENSIONS (lute/book/forms.py). Checked by extension,
+// as Lute does: browsers report different MIME types for the same file.
+export const AUDIO_FILE_EXTENSIONS = [
+  "mp3",
+  "m4a",
+  "m4b",
+  "wav",
+  "ogg",
+  "opus",
+  "aac",
+  "flac",
+  "webm",
+];
+export const AUDIO_FILE_ACCEPT = AUDIO_FILE_EXTENSIONS.map(
+  (ext) => `.${ext}`
+).join(",");
 export const CSS_VAR = {
   fontSize: "--lute-text-font-size",
   lineHeight: "--lute-text-line-height",

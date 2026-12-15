@@ -131,6 +131,31 @@ test("edit a book's source, tags and audio", async ({ page, request }) => {
   expect((await savedBook()).audio).toBeNull();
 });
 
+test("an .m4b audiobook can be added to a book", async ({ page, request }) => {
+  const title = `Audiobook ${newWord()}`;
+  const bookId = await createBook(request, { title, text: `${newWord()}.` });
+  const dialog = page.getByRole("dialog");
+
+  await page.goto("/");
+  await page.getByPlaceholder("Search").fill(title);
+  await page
+    .locator("tbody tr", { hasText: title })
+    .locator("button:has(svg.tabler-icon-dots)")
+    .click();
+  await page.getByRole("menuitem", { name: "Edit" }).click();
+  // Browsers report different MIME types for .m4b files; the extension counts.
+  await dialog.locator('input[type="file"]').setInputFiles({
+    name: "book.m4b",
+    mimeType: "audio/x-m4b",
+    buffer: silentWav(1),
+  });
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(dialog).toBeHidden();
+
+  const book = await (await request.get(`/api/books/${bookId}`)).json();
+  expect(book.audio.filename).toMatch(/\.m4b$/);
+});
+
 test("a pinned book stays at the top, also after a reload or its delete", async ({
   page,
   request,

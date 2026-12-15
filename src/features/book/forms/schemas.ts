@@ -1,16 +1,6 @@
 import { z } from "zod";
 import type { BookCreate, BookListItem, BookUpdate } from "#api/types";
-
-const AUDIO_MIME_TYPES = [
-  "audio/mpeg",
-  "audio/mp4",
-  "audio/wav",
-  "audio/ogg",
-  "audio/opus",
-  "audio/aac",
-  "audio/flac",
-  "audio/webm",
-];
+import { AUDIO_FILE_EXTENSIONS } from "#resources/constants";
 
 const TEXT_FILE_MIME_TYPES = [
   "application/pdf",
@@ -29,9 +19,12 @@ const SourceSchema = z.string().max(1000);
 
 const AudioFileSchema = z
   .file()
-  .mime(
-    AUDIO_MIME_TYPES,
-    "Valid file formats are: mp3, m4a, wav, ogg, opus, aac, flac, webm"
+  .refine(
+    (file) =>
+      AUDIO_FILE_EXTENSIONS.includes(
+        file.name.split(".").pop()?.toLowerCase() ?? ""
+      ),
+    `Valid file formats are: ${AUDIO_FILE_EXTENSIONS.join(", ")}`
   )
   .nullable();
 

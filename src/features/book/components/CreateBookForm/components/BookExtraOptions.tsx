@@ -10,6 +10,7 @@ import {
   IconTags,
 } from "@tabler/icons-react";
 import { FileInput } from "#common/FileInput/FileInput";
+import { AUDIO_FILE_ACCEPT } from "#resources/constants";
 import { NumberInput } from "#common/NumberInput/NumberInput";
 import { Select } from "#common/Select/Select";
 import { TagsInput } from "#common/TagsInput/TagsInput";
@@ -44,8 +45,8 @@ export function BookExtraOptions() {
         name="audioFile"
         control={control}
         label={t("audioFileLabel")}
-        description=".mp3, .m4a, .wav, .ogg, .opus, .aac, .flac, .webm"
-        accept="audio/mpeg,audio/ogg,audio/mp4,audio/aac,audio/flac,audio/webm"
+        description={AUDIO_FILE_ACCEPT.replaceAll(",", ", ")}
+        accept={AUDIO_FILE_ACCEPT}
         leftSection={<IconHeadphones />}
         rightSection={clearButton}
         error={errors.audioFile?.message}

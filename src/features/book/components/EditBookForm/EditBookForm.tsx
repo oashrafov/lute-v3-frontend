@@ -11,6 +11,7 @@ import {
   IconTags,
 } from "@tabler/icons-react";
 import { FileInput } from "#common/FileInput/FileInput";
+import { AUDIO_FILE_ACCEPT } from "#resources/constants";
 import { TextInput } from "#common/TextInput/TextInput";
 import { TagsInput } from "#common/TagsInput/TagsInput";
 import { FormButtons } from "#common/FormButtons/FormButtons";
@@ -99,8 +100,8 @@ export function EditBookForm({
         name="audioFile"
         control={control}
         label="Audio file"
-        description=".mp3, .m4a, .wav, .ogg, .opus, .aac, .flac, .webm"
-        accept="audio/mpeg, audio/ogg, audio/mp4, audio/wav, audio/opus, audio/aac, audio/flac, audio/webm"
+        description={AUDIO_FILE_ACCEPT.replaceAll(",", ", ")}
+        accept={AUDIO_FILE_ACCEPT}
         leftSection={<IconHeadphones />}
         placeholder={
           existingAudioName && (
