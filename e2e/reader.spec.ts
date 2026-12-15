@@ -71,6 +71,25 @@ test("the default status shortcuts change the hovered word", async ({
   await expect(word(page, target)).toHaveAttribute("data-status", "99");
 });
 
+test("with nothing selected, the next word shortcut selects the first word", async ({
+  page,
+  request,
+}) => {
+  const first = newWord();
+  const bookId = await createBook(request, {
+    title: `Next word ${first}`,
+    text: `${first} ${newWord()}.`,
+  });
+  await openReader(page, bookId);
+
+  // Lute's default is ArrowRight.
+  await page.keyboard.press("ArrowRight");
+  await expect(word(page, first)).toHaveClass(/\bmarked\b/);
+  await expect(page.getByPlaceholder("Term", { exact: true })).toHaveValue(
+    first
+  );
+});
+
 test("after a term is deleted in the reader, its word opens a new term", async ({
   page,
   request,

@@ -229,7 +229,9 @@ function _getNextTextitem(
   const direction =
     textDirection === "ltr" ? moveDirection : -1 * moveDirection;
   const selector = selectorMap[elementType];
-  const firstElementOrder = _getFirstSelectedElementOrder() ?? 0;
+  // With nothing selected, start before the first word (or after the last).
+  const firstElementOrder =
+    _getFirstSelectedElementOrder() ?? (direction > 0 ? -1 : Infinity);
   let candidates = Array.from(document.querySelectorAll<WordElement>(selector));
   let comparator = (a: number, b: number) => a > b;
 
