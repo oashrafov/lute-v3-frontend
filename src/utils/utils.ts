@@ -64,13 +64,6 @@ export function moveCursorToEnd(e: FocusEvent) {
   input.setSelectionRange(input.value.length, input.value.length);
 }
 
-export function objToFormData(obj: object) {
-  const formData = new FormData();
-  Object.entries(obj).forEach(([key, value]) => formData.append(key, value));
-
-  return formData;
-}
-
 export function throttle(fn: () => void, interval: number) {
   let lastTime = 0;
 
