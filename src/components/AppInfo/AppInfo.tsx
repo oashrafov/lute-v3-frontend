@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Code, Group, Stack, Text } from "@mantine/core";
+import { HotkeyScope } from "#common/HotkeyScope/HotkeyScope";
 import { query } from "#settings/api/queries";
 import { DockerPathInfo } from "./DockerPathInfo";
 
@@ -7,7 +8,7 @@ export function AppInfo() {
   const { data } = useSuspenseQuery(query.appInfo());
 
   return (
-    <>
+    <HotkeyScope>
       <Text>
         <b>LUTE</b>: Learning Using Texts v3
       </Text>
@@ -34,6 +35,6 @@ export function AppInfo() {
         </Text>
         <Text>Lute is released under the MIT License.</Text>
       </Stack>
-    </>
+    </HotkeyScope>
   );
 }

@@ -12,6 +12,7 @@ import type { MRT_TableInstance } from "mantine-react-table";
 import { TermImportForm } from "./TermImportForm";
 import { apiUrl } from "#api/client";
 import type { TermListItem } from "#api/types";
+import { HotkeyScope } from "#common/HotkeyScope/HotkeyScope";
 
 interface TermActions {
   table: MRT_TableInstance<TermListItem>;
@@ -85,7 +86,9 @@ export function TermActions({ table, onSetEditModalOpened }: TermActions) {
         opened={importOpen}
         onClose={() => setImportOpen(false)}
         title="Import terms">
-        <TermImportForm />
+        <HotkeyScope>
+          <TermImportForm />
+        </HotkeyScope>
       </Modal>
     </>
   );

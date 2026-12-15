@@ -21,6 +21,7 @@ import { toTermListQuery } from "./termListQuery";
 import { query as termQuery } from "#term/api/queries";
 import type { TermListItem } from "#api/types";
 import { query as settingsQuery } from "#settings/api/queries";
+import { HotkeyScope } from "#common/HotkeyScope/HotkeyScope";
 
 const defaultOptions = getDefaultTableOptions<TermListItem>();
 
@@ -203,9 +204,13 @@ export function TermsTable() {
         styles={{ title: { fontWeight: 700 } }}
         title="Edit term(s)"
         withCloseButton>
-        <BulkTermForm
-          terms={table.getSelectedRowModel().rows.map((row) => row.original.id)}
-        />
+        <HotkeyScope>
+          <BulkTermForm
+            terms={table
+              .getSelectedRowModel()
+              .rows.map((row) => row.original.id)}
+          />
+        </HotkeyScope>
       </Modal>
     </>
   );

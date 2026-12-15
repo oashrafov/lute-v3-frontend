@@ -1,4 +1,5 @@
 import { Modal, rem, type ModalProps } from "@mantine/core";
+import { HotkeyScope } from "#common/HotkeyScope/HotkeyScope";
 import { EditBookForm } from "#book/components/EditBookForm/EditBookForm";
 import type { BookListItem } from "#api/types";
 
@@ -16,11 +17,13 @@ export function EditBookModal({ book, onClose, ...props }: EditBookModal) {
       styles={{ title: { fontSize: rem(18), fontWeight: 600 } }}
       hidden={!book}>
       {book && (
-        <EditBookForm
-          book={book}
-          textDirection={book.textDirection}
-          onAction={onClose}
-        />
+        <HotkeyScope>
+          <EditBookForm
+            book={book}
+            textDirection={book.textDirection}
+            onAction={onClose}
+          />
+        </HotkeyScope>
       )}
     </Modal>
   );

@@ -1,5 +1,6 @@
 import { getRouteApi } from "@tanstack/react-router";
 import { Drawer } from "@mantine/core";
+import { HotkeyScope } from "#common/HotkeyScope/HotkeyScope";
 import { TermsTable } from "#term/components/TermsTable/TermsTable";
 
 const route = getRouteApi("/books/$bookId/pages/$pageNum/");
@@ -21,7 +22,9 @@ export function PageTermsDrawer() {
       title={`Terms for page ${pageNum}`}
       styles={{ title: { fontWeight: 500 } }}
       position="bottom">
-      <TermsTable />
+      <HotkeyScope>
+        <TermsTable />
+      </HotkeyScope>
     </Drawer>
   );
 }

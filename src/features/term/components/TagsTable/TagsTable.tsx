@@ -10,6 +10,7 @@ import { getDefaultTableOptions } from "#resources/table-options-default";
 import { columnDefinition } from "./columnDefinition";
 import { query } from "#term/api/queries";
 import type { TermTag } from "#api/types";
+import { HotkeyScope } from "#common/HotkeyScope/HotkeyScope";
 
 const defaultOptions = getDefaultTableOptions<TermTag>();
 
@@ -65,7 +66,9 @@ export function TagsTable() {
         onClose={() => setOpenCreateTagModal(false)}
         title="Create new term tag"
         withCloseButton>
-        <NewTagForm />
+        <HotkeyScope>
+          <NewTagForm />
+        </HotkeyScope>
       </Modal>
     </>
   );
