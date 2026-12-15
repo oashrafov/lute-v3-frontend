@@ -5,21 +5,20 @@ import {
   IconCircleCheckFilled,
   IconHeadphonesFilled,
 } from "@tabler/icons-react";
-import type { MRT_Row } from "mantine-react-table";
 import type { BookListItem } from "#api/types";
 
 interface TitleCell {
-  row: MRT_Row<BookListItem>;
+  book: BookListItem;
 }
 
-export function TitleCell({ row }: TitleCell) {
-  const id = row.original.id;
-  const title = row.original.title;
-  const currentPage = row.original.currentPage;
-  const pageCount = row.original.pageCount;
-  const isCompleted = row.original.completed;
-  const isArchived = row.original.archived;
-  const hasAudio = row.original.audioFilename !== null;
+export function TitleCell({ book }: TitleCell) {
+  const id = book.id;
+  const title = book.title;
+  const currentPage = book.currentPage;
+  const pageCount = book.pageCount;
+  const isCompleted = book.completed;
+  const isArchived = book.archived;
+  const hasAudio = book.audioFilename !== null;
 
   return (
     <Group gap={5} align="center" wrap="nowrap" maw={400}>

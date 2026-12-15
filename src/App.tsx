@@ -14,7 +14,6 @@ import "@mantine/notifications/styles.css";
 import "@mantine/nprogress/styles.css";
 import "@mantine/dates/styles.css";
 import "@mantine/charts/styles.css";
-import "mantine-react-table/styles.css";
 import "./styles/index.css";
 import "./styles/highlight.css";
 import { GlobalContextProvider } from "./store/globalContext";

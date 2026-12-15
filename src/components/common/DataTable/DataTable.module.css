@@ -1,0 +1,29 @@
+.th {
+  vertical-align: top;
+}
+
+.sortButton {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sortIcon {
+  flex-shrink: 0;
+  opacity: 0.5;
+}
+
+.sortButton[data-sorted] .sortIcon {
+  opacity: 1;
+}
+
+.row[data-pinned] {
+  background-color: var(--mantine-color-green-0);
+}
+
+:global([data-mantine-color-scheme="dark"]) .row[data-pinned] {
+  background-color: #233329;
+}

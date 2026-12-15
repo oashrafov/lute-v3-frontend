@@ -8,14 +8,14 @@ import {
   IconTrashFilled,
   IconUpload,
 } from "@tabler/icons-react";
-import type { MRT_TableInstance } from "mantine-react-table";
+import type { AppTable } from "#resources/table";
 import { TermImportForm } from "./TermImportForm";
 import { apiUrl } from "#api/client";
 import type { TermListItem } from "#api/types";
 import { HotkeyScope } from "#common/HotkeyScope/HotkeyScope";
 
 interface TermActions {
-  table: MRT_TableInstance<TermListItem>;
+  table: AppTable<TermListItem>;
   onSetEditModalOpened: (state: boolean) => void;
 }
 

@@ -1,49 +1,52 @@
 import { useMemo, useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Button, Modal } from "@mantine/core";
-import { MantineReactTable, useMantineReactTable } from "mantine-react-table";
+import { useTable } from "@tanstack/react-table";
 import { IconPlus } from "@tabler/icons-react";
 import { NewTagForm } from "./components/NewTagForm";
 import { TableTopToolbar } from "#common/TableTopToolbar/TableTopToolbar";
 import { TableTopToolbarDefaultItems } from "#common/TableTopToolbarDefaultItems/TableTopToolbarDefaultItems";
-import { getDefaultTableOptions } from "#resources/table-options-default";
+import { DataTable } from "#common/DataTable/DataTable";
+import { PaginationBar } from "#common/DataTable/PaginationBar";
 import { columnDefinition } from "./columnDefinition";
 import { query } from "#term/api/queries";
-import type { TermTag } from "#api/types";
 import { HotkeyScope } from "#common/HotkeyScope/HotkeyScope";
+import {
+  features,
+  type FilterMode,
+  type LuteTableMeta,
+} from "#resources/table";
 
-const defaultOptions = getDefaultTableOptions<TermTag>();
+const FILTER_MODES: Record<string, FilterMode> = {
+  text: "contains",
+  comment: "contains",
+};
 
 export function TagsTable() {
   const { data } = useSuspenseQuery(query.tags());
   const [openCreateTagModal, setOpenCreateTagModal] = useState(false);
-  const columns = useMemo(() => columnDefinition(), []);
+  const [filterModes, setFilterModes] = useState(FILTER_MODES);
+  const columns = useMemo(() => columnDefinition(filterModes), [filterModes]);
 
-  const table = useMantineReactTable({
-    ...defaultOptions,
+  const meta = useMemo<LuteTableMeta>(
+    () => ({
+      filterModes,
+      onFilterModeChange: (columnId, mode) =>
+        setFilterModes((modes) => ({ ...modes, [columnId]: mode })),
+    }),
+    [filterModes]
+  );
 
-    columns: columns,
-    data: data,
+  const table = useTable({
+    features,
+    columns,
+    data,
+    getRowId: (row) => String(row.id),
+    meta,
+  });
 
-    initialState: {
-      ...defaultOptions.initialState,
-
-      columnFilterFns: {
-        text: "contains",
-        termCount: "equals",
-        comment: "contains",
-      },
-      columnVisibility: {
-        "mrt-row-actions": false,
-      },
-    },
-
-    columnFilterModeOptions: ["contains", "startsWith", "endsWith"],
-    enableColumnFilterModes: true,
-    enableEditing: true,
-    editDisplayMode: "row",
-
-    renderTopToolbar: ({ table }) => (
+  return (
+    <>
       <TableTopToolbar>
         <Button
           color="green"
@@ -54,12 +57,8 @@ export function TagsTable() {
         </Button>
         <TableTopToolbarDefaultItems table={table} />
       </TableTopToolbar>
-    ),
-  });
-
-  return (
-    <>
-      <MantineReactTable table={table} />
+      <DataTable table={table} />
+      <PaginationBar table={table} mt="sm" />
       <Modal
         trapFocus
         opened={openCreateTagModal}

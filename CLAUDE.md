@@ -75,7 +75,8 @@ For router/query work, load the matching Intent skills (see above), e.g. `@tanst
 Lute stores each shortcut as modifiers plus the physical key (`KeyboardEvent.code`), joined by `+` (`"Digit1"`, `"shift+KeyT"`), with sequence steps separated by spaces. The server-rendered Lute UI reads the same settings. Before LuteOrg/lute-v3#541, Lute stored the lowercased `KeyboardEvent.key` (`"1"`, `"shift+t"`, `"escape"`), and existing databases can still hold those values. `src/helpers/hotkeys.ts` converts both formats to TanStack hotkeys, but writes only the code format. It treats an unreadable key as unbound, and `ShortcutsProvider` doesn't rewrite a saved key the user hasn't changed.
 
 ### Other shared code
-- `src/resources/` — constants, menus, modals, notification builders (`errorMessage`), default table options (mantine-react-table), shared types.
+- `src/resources/` — constants, menus, modals, notification builders (`errorMessage`), shared types, and `table.ts`: the TanStack Table `features` every table uses, its typed column/table `meta` (filter variant and modes), and `columnHelper<T>()`.
+- `src/components/common/DataTable/` — renders a TanStack table with Mantine: `DataTable` (sortable headers, the filter under each header from `meta.filter`, pinned rows first), `PaginationBar`, `ColumnsMenu`. Books and Terms are server-driven (`manual*` options, state mapped to the api query by `bookListQuery.ts`/`termListQuery.ts`); Tags uses the client row models.
 - `src/helpers/` — pure logic (reading-page interactions, statuses, text, bookmarks, table filters).
 - `src/store/globalContext.tsx` — app-wide UI state (main side menu).
 - `src/utils/i18n` + `src/locales/en/*.json` — i18next setup.

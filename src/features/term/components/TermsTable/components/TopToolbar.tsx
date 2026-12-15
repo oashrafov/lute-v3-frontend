@@ -2,14 +2,14 @@ import type { Dispatch, SetStateAction } from "react";
 import { Button, Chip, Group } from "@mantine/core";
 import { Link } from "@tanstack/react-router";
 import { IconPlus } from "@tabler/icons-react";
-import type { MRT_TableInstance } from "mantine-react-table";
+import type { AppTable } from "#resources/table";
 import { TermActions } from "./TermActions";
 import { TableTopToolbar } from "#common/TableTopToolbar/TableTopToolbar";
 import { TableTopToolbarDefaultItems } from "#common/TableTopToolbarDefaultItems/TableTopToolbarDefaultItems";
 import type { TermListItem } from "#api/types";
 
 interface TopToolbar {
-  table: MRT_TableInstance<TermListItem>;
+  table: AppTable<TermListItem>;
   showParentsOnly: boolean;
   onShowParentsOnly: Dispatch<SetStateAction<boolean>>;
   onSetEditModalOpened: (state: boolean) => void;

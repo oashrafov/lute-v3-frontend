@@ -2,13 +2,13 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ActionIcon, Button, Group, Popover } from "@mantine/core";
 import { IconChevronDown, IconPlus } from "@tabler/icons-react";
-import type { MRT_TableInstance } from "mantine-react-table";
 import { SampleBooksSelect } from "#book/components/common/SampleBooksSelect/SampleBooksSelect";
 import type { BookListItem } from "#api/types";
+import type { AppTable } from "#resources/table";
 import classes from "../BooksTable.module.css";
 
 interface BookActions {
-  table: MRT_TableInstance<BookListItem>;
+  table: AppTable<BookListItem>;
 }
 
 export function BookActions({ table }: BookActions) {

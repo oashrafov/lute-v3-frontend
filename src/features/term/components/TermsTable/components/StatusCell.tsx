@@ -1,11 +1,14 @@
-import type { Dispatch, ReactElement, SetStateAction } from "react";
+import type { ReactElement } from "react";
 import { Badge } from "@mantine/core";
 import { IconCheck, IconMinus } from "@tabler/icons-react";
-import type { MRT_ColumnFiltersState } from "mantine-react-table";
+import type { RowData } from "@tanstack/react-table";
+import type { AppColumn } from "#resources/table";
+import { DEFAULT_STATUS_FILTER } from "../termListQuery";
 
 interface StatusCell {
   statusId: number;
-  onSetColumnFilters: Dispatch<SetStateAction<MRT_ColumnFiltersState>>;
+  /** The status column, which a click filters to this status. */
+  column: Pick<AppColumn<RowData>, "setFilterValue">;
   badgeLabel: string;
 }
 
@@ -20,33 +23,14 @@ const statusObj: Record<number, { id: number; icon: ReactElement }> = {
   },
 };
 
-export function StatusCell({
-  statusId,
-  badgeLabel,
-  onSetColumnFilters,
-}: StatusCell) {
+export function StatusCell({ statusId, badgeLabel, column }: StatusCell) {
   const id = statusObj[statusId]?.id ?? statusId;
   const label = statusObj[statusId]?.icon ?? String(statusId);
 
-  const statusFilter = {
-    id: "status",
-    value: [id, id],
-  };
-
-  const defaultFilter = {
-    id: "status",
-    value: [0, 6],
-  };
-
   function handleSetFilter() {
-    onSetColumnFilters((filters) => {
-      const otherFilters = filters.filter((filter) => filter.id !== "status");
-      const statusFilters = filters.filter((filter) => filter.id === "status");
-      const filter = statusFilters[0].value as number[];
-
-      return filter[0] === id && filter[1] === id
-        ? [...otherFilters, defaultFilter]
-        : [...otherFilters, statusFilter];
+    column.setFilterValue((current: unknown) => {
+      const [min, max] = Array.isArray(current) ? current : [];
+      return min === id && max === id ? DEFAULT_STATUS_FILTER : [id, id];
     });
   }
 

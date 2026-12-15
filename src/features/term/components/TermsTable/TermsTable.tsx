@@ -1,43 +1,54 @@
-import { useMemo, useState, type CSSProperties } from "react";
+import { useMemo, useState } from "react";
 import { useSearch } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Modal } from "@mantine/core";
 import {
-  MantineReactTable,
-  useMantineReactTable,
-  type MRT_ColumnFilterFnsState,
-  type MRT_ColumnFiltersState,
-  type MRT_PaginationState,
-  type MRT_SortingState,
-  type MRT_TableInstance,
-  type MRT_VisibilityState,
-} from "mantine-react-table";
+  functionalUpdate,
+  useTable,
+  type ColumnFiltersState,
+  type ColumnVisibilityState,
+  type PaginationState,
+  type SortingState,
+} from "@tanstack/react-table";
 import BulkTermForm from "../BulkTermForm/BulkTermForm";
 import { TopToolbar } from "./components/TopToolbar";
 import { EmptyRow } from "#common/EmptyRow/EmptyRow";
-import { getDefaultTableOptions } from "#resources/table-options-default";
+import { DataTable } from "#common/DataTable/DataTable";
+import { PaginationBar } from "#common/DataTable/PaginationBar";
 import { columnDefinition } from "./columnDefinition";
-import { toTermListQuery } from "./termListQuery";
+import { DEFAULT_STATUS_FILTER, toTermListQuery } from "./termListQuery";
 import { query as termQuery } from "#term/api/queries";
 import type { TermListItem } from "#api/types";
 import { query as settingsQuery } from "#settings/api/queries";
 import { HotkeyScope } from "#common/HotkeyScope/HotkeyScope";
-
-const defaultOptions = getDefaultTableOptions<TermListItem>();
+import {
+  features,
+  type AppCell,
+  type FilterMode,
+  type LuteTableMeta,
+} from "#resources/table";
 
 const PAGINATION = {
   pageIndex: 0,
   pageSize: 25,
 };
 
-const COLUMN_FILTER_FNS = {
+const FILTER_MODES: Record<string, FilterMode> = {
   text: "contains",
   parents: "contains",
   translation: "contains",
-  languageName: "contains",
 };
 
-const COLUMN_FILTERS = [{ id: "status", value: [0, 6] }];
+const COLUMN_FILTERS = [{ id: "status", value: DEFAULT_STATUS_FILTER }];
+
+const NO_TERMS: TermListItem[] = [];
+
+function getCellStyle(cell: AppCell<TermListItem>) {
+  const isRtl = cell.row.original.textDirection === "rtl";
+  return cell.column.id === "text" && isRtl
+    ? { textAlign: "right" as const }
+    : undefined;
+}
 
 export function TermsTable() {
   const { termIds } = useSearch({ strict: false });
@@ -46,26 +57,22 @@ export function TermsTable() {
   const [editModalOpened, setEditModalOpened] = useState(false);
 
   const [showParentsOnly, setShowParentsOnly] = useState(false);
-  const [sorting, setSorting] = useState<MRT_SortingState>([]);
-  const [pagination, setPagination] = useState<MRT_PaginationState>(PAGINATION);
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [pagination, setPagination] = useState<PaginationState>(PAGINATION);
   const [globalFilter, setGlobalFilter] = useState("");
   const [columnFilters, setColumnFilters] =
-    useState<MRT_ColumnFiltersState>(COLUMN_FILTERS);
-  const [columnFilterFns, setColumnFilterFns] =
-    useState<MRT_ColumnFilterFnsState>(COLUMN_FILTER_FNS);
+    useState<ColumnFiltersState>(COLUMN_FILTERS);
+  const [filterModes, setFilterModes] = useState(FILTER_MODES);
+  const [columnVisibility, setColumnVisibility] =
+    useState<ColumnVisibilityState>({ createdAt: false, parents: true });
 
-  const [columnVisibility, setColumnVisibility] = useState<MRT_VisibilityState>(
-    {
-      // tags: false,
-      "createdAt": false,
-      "parents": true,
-      "mrt-row-actions": false,
-    }
-  );
+  // A new query starts at its first page.
+  function toFirstPage() {
+    setPagination((p) => ({ ...p, pageIndex: 0 }));
+  }
 
   const columns = useMemo(
-    () =>
-      columnDefinition(appState.languageChoices, termTags, setColumnFilters),
+    () => columnDefinition(appState.languageChoices, termTags),
     [appState, termTags]
   );
 
@@ -75,7 +82,7 @@ export function TermsTable() {
       sorting,
       globalFilter,
       columnFilters,
-      columnFilterFns,
+      columnFilterFns: filterModes,
       parentsOnly: showParentsOnly,
       ids: termIds,
     },
@@ -83,107 +90,65 @@ export function TermsTable() {
   );
   const { data } = useQuery(termQuery.list(listQuery));
 
-  const handleSaveRow = async ({
-    table,
-    values,
-  }: {
-    table: MRT_TableInstance<TermListItem>;
-    values: TermListItem;
-  }) => {
-    //if using flat data and simple accessorKeys/ids, you can just do a simple assignment here.
-    // tableData[row.index] = values;
-    // const data = {
-    //   parentsString: values.parentsString,
-    //   translation: values.translation,
-    //   tags: values.tags,
-    //   status: values.status,
-    // };
-    console.log(values);
-    //send/receive api updates here
-    table.setEditingRow(null); //exit editing mode
-  };
-
   function handleShowParentsOnly() {
     setColumnVisibility((v) => ({
       ...v,
       parents: !v.parents,
     }));
     setShowParentsOnly((v) => !v);
+    toFirstPage();
   }
 
-  const table = useMantineReactTable({
-    ...defaultOptions,
+  const meta = useMemo<LuteTableMeta>(
+    () => ({
+      filterModes,
+      onFilterModeChange: (columnId, mode) => {
+        setFilterModes((modes) => ({ ...modes, [columnId]: mode }));
+        toFirstPage();
+      },
+    }),
+    [filterModes]
+  );
 
-    columns: columns,
-    data: data?.data || [],
+  const table = useTable({
+    features,
+    columns,
+    data: data?.data ?? NO_TERMS,
     rowCount: data?.filteredCount,
-    localization: {
-      min: "From",
-      max: "To",
-    },
-
-    initialState: {
-      ...defaultOptions.initialState,
-    },
-
     state: {
-      columnFilterFns,
       columnFilters,
       globalFilter,
       pagination,
       sorting,
       columnVisibility,
     },
-
-    enableRowSelection: true,
-    enableColumnFilterModes: true,
-    enableEditing: true,
-    editDisplayMode: "row",
-
+    onColumnFiltersChange: (updater) => {
+      setColumnFilters(updater);
+      toFirstPage();
+    },
+    onGlobalFilterChange: (updater) => {
+      setGlobalFilter((prev) => functionalUpdate(updater, prev) ?? "");
+      toFirstPage();
+    },
+    onSortingChange: (updater) => {
+      setSorting(updater);
+      toFirstPage();
+    },
+    onPaginationChange: setPagination,
+    onColumnVisibilityChange: setColumnVisibility,
     manualFiltering: true,
     manualPagination: true,
     manualSorting: true,
-    onColumnFilterFnsChange: setColumnFilterFns,
-    onColumnFiltersChange: setColumnFilters,
-    onGlobalFilterChange: setGlobalFilter,
-    onPaginationChange: setPagination,
-    onSortingChange: setSorting,
-    onColumnVisibilityChange: setColumnVisibility,
-    onEditingRowSave: handleSaveRow,
+    getRowId: (row) => String(row.id),
+    meta,
+  });
 
-    getRowId: (originalRow) => String(originalRow.id),
+  const language = columnFilters.find((f) => f.id === "languageName")?.value as
+    | string
+    | undefined;
 
-    mantineTableBodyCellProps: ({ cell }) => {
-      const termCell = cell.column.id === "text";
-      const isRtl = cell.row.original.textDirection === "rtl";
-      return {
-        style: isRtl && termCell ? { textAlign: "right" } : {},
-      };
-    },
-
-    mantineTableBodyRowProps: ({ row, table }) => {
-      const isEditing = table.getState().editingRow?.id === row.id;
-      const isSelected = row.getIsSelected();
-
-      const style: CSSProperties = {};
-      if (isSelected) style.backgroundColor = "initial";
-      if (isEditing) style.verticalAlign = "top";
-
-      return {
-        style: style,
-      };
-    },
-
-    renderEmptyRowsFallback: ({ table }) => {
-      const language = table
-        .getColumn("languageName")
-        .getFilterValue() as string;
-      return language?.length > 0 ? (
-        <EmptyRow tableName="terms" language={language} />
-      ) : null;
-    },
-
-    renderTopToolbar: ({ table }) => (
+  return (
+    <>
       <TopToolbar
         table={table}
         showParentsOnly={showParentsOnly}
@@ -191,12 +156,14 @@ export function TermsTable() {
         onSetEditModalOpened={setEditModalOpened}
         showNewTermButton={!termIds || termIds.length === 0}
       />
-    ),
-  });
-
-  return (
-    <>
-      <MantineReactTable table={table} />
+      <DataTable
+        table={table}
+        getCellStyle={getCellStyle}
+        emptyFallback={
+          language && <EmptyRow tableName="terms" language={language} />
+        }
+      />
+      <PaginationBar table={table} mt="sm" />
       <Modal
         trapFocus
         opened={editModalOpened}

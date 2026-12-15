@@ -1,27 +1,18 @@
-import type { Dispatch, SetStateAction } from "react";
 import { UnstyledButton } from "@mantine/core";
-import type { MRT_ColumnFiltersState } from "mantine-react-table";
+import type { RowData } from "@tanstack/react-table";
+import type { AppColumn } from "#resources/table";
 
 interface LanguageCell {
   language: string;
-  onSetColumnFilters: Dispatch<SetStateAction<MRT_ColumnFiltersState>>;
+  /** The language column, which a click filters to this language. */
+  column: Pick<AppColumn<RowData>, "setFilterValue">;
 }
 
-export function LanguageCell({ language, onSetColumnFilters }: LanguageCell) {
+export function LanguageCell({ language, column }: LanguageCell) {
   function handleSetFilter() {
-    onSetColumnFilters((filters) => {
-      const otherFilters = filters.filter((filter) => filter.id !== "language");
-      const languageFilters = filters.filter(
-        (filter) => filter.id === "language"
-      );
-      const sameFilter = languageFilters[0]?.value === language;
-
-      if (sameFilter) {
-        return otherFilters;
-      } else {
-        return [...otherFilters, { id: "language", value: language }];
-      }
-    });
+    column.setFilterValue((current: unknown) =>
+      current === language ? undefined : language
+    );
   }
 
   return (

@@ -145,13 +145,3 @@
   border-top-right-radius: 6px;
   border-bottom-right-radius: 6px;
 }
-
-/* MRT styles */
-.mantine-Pagination-root > .mantine-Group-root,
-.mrt-table-pagination > .mantine-Group-root {
-  flex-wrap: nowrap;
-}
-
-#rpp-label {
-  white-space: pre;
-}

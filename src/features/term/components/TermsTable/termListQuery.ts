@@ -1,11 +1,11 @@
 import dayjs from "dayjs";
 import type {
-  MRT_ColumnFilterFnsState,
-  MRT_ColumnFiltersState,
-  MRT_PaginationState,
-  MRT_SortingState,
-} from "mantine-react-table";
+  ColumnFiltersState,
+  PaginationState,
+  SortingState,
+} from "@tanstack/react-table";
 import type { LanguageChoice, TermListQuery, TermStatus } from "#api/types";
+import type { FilterMode } from "#resources/table";
 import { matchMode, range } from "#helpers/table-filters";
 
 type SortField = NonNullable<
@@ -27,17 +27,20 @@ const SORT_FIELDS: readonly string[] = [
 /** The statuses at the status filter slider's marks, 0 to 7. */
 export const STATUS_SLIDER: TermStatus[] = [0, 1, 2, 3, 4, 5, 99, 98];
 
+/** The status filter's slider range at first: all but ignored terms. */
+export const DEFAULT_STATUS_FILTER = [0, 6];
+
 /** A date filter's day, as the api's local date. */
 function day(value: unknown) {
   return value instanceof Date ? dayjs(value).format("YYYY-MM-DD") : undefined;
 }
 
 interface TableState {
-  pagination: MRT_PaginationState;
-  sorting: MRT_SortingState;
+  pagination: PaginationState;
+  sorting: SortingState;
   globalFilter: string;
-  columnFilters: MRT_ColumnFiltersState;
-  columnFilterFns: MRT_ColumnFilterFnsState;
+  columnFilters: ColumnFiltersState;
+  columnFilterFns: Record<string, FilterMode>;
   parentsOnly: boolean;
   /** Only these terms (and their parents). */
   ids?: number[];

@@ -1,11 +1,11 @@
 import type {
-  MRT_ColumnFilterFnsState,
-  MRT_ColumnFiltersState,
-  MRT_PaginationState,
-  MRT_SortingState,
-} from "mantine-react-table";
+  ColumnFiltersState,
+  PaginationState,
+  SortingState,
+} from "@tanstack/react-table";
 import type { BookListQuery, LanguageChoice } from "#api/types";
 import type { Shelf } from "#book/resources/types";
+import type { FilterMode } from "#resources/table";
 import { matchMode } from "#helpers/table-filters";
 
 /** Table column ids to the api's sort fields. */
@@ -40,11 +40,11 @@ function numberRange(value: unknown, filterFn: string | undefined) {
 
 interface TableState {
   shelf: Shelf;
-  pagination: MRT_PaginationState;
-  sorting: MRT_SortingState;
+  pagination: PaginationState;
+  sorting: SortingState;
   globalFilter: string;
-  columnFilters: MRT_ColumnFiltersState;
-  columnFilterFns: MRT_ColumnFilterFnsState;
+  columnFilters: ColumnFiltersState;
+  columnFilterFns: Record<string, FilterMode>;
 }
 
 export function toBookListQuery(

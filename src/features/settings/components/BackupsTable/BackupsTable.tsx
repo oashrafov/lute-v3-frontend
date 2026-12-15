@@ -2,25 +2,21 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { Button, Text, Tooltip } from "@mantine/core";
 import { IconPlus } from "@tabler/icons-react";
-import {
-  MantineReactTable,
-  useMantineReactTable,
-  type MRT_ColumnDef,
-} from "mantine-react-table";
+import { useTable } from "@tanstack/react-table";
 import { TableTopToolbar } from "#common/TableTopToolbar/TableTopToolbar";
-import { getDefaultTableOptions } from "#resources/table-options-default";
+import { DataTable } from "#common/DataTable/DataTable";
+import { columnHelper, features } from "#resources/table";
 import { apiUrl } from "#api/client";
 import type { Backup } from "#api/types";
 import { query } from "#settings/api/queries";
 import { mutation } from "#settings/api/mutations";
 
-const defaultOptions = getDefaultTableOptions<Backup>();
+const helper = columnHelper<Backup>();
 
-const columns: MRT_ColumnDef<Backup>[] = [
-  {
-    accessorKey: "name",
+const columns = helper.columns([
+  helper.accessor("name", {
     header: "FILE NAME",
-    Cell: ({ row }) => (
+    cell: ({ row }) => (
       <Tooltip label="Download">
         <Button
           c="inherit"
@@ -35,33 +31,31 @@ const columns: MRT_ColumnDef<Backup>[] = [
         </Button>
       </Tooltip>
     ),
-  },
-  {
-    accessorKey: "size",
-    header: "FILE SIZE",
-  },
-  {
-    accessorKey: "lastModified",
+  }),
+  helper.accessor("size", { header: "FILE SIZE" }),
+  helper.accessor("lastModified", {
     header: "LAST MODIFIED",
-    Cell: ({ row }) =>
+    cell: ({ row }) =>
       dayjs(row.original.lastModified).format("YYYY-MM-DD HH:mm:ss"),
-  },
-];
+  }),
+]);
 
 export function BackupsTable() {
   const { data } = useSuspenseQuery(query.backups());
   const { mutate: createBackup, isPending } = mutation.useCreateBackup();
 
-  const table = useMantineReactTable({
-    ...defaultOptions,
+  const table = useTable({
+    features,
     columns,
     data: data.backups,
-
-    enableColumnFilters: false,
-    enablePagination: false,
     enableSorting: false,
+    enableColumnFilters: false,
+    // Shows every backup on one page.
+    manualPagination: true,
+  });
 
-    renderTopToolbar: () => (
+  return (
+    <>
       <TableTopToolbar>
         <Button
           color="green"
@@ -76,8 +70,7 @@ export function BackupsTable() {
           size="sm"
           p={5}>{`Backups directory: ${data.directory}`}</Text>
       </TableTopToolbar>
-    ),
-  });
-
-  return <MantineReactTable table={table} />;
+      <DataTable table={table} />
+    </>
+  );
 }

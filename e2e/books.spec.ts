@@ -144,8 +144,8 @@ test("a pinned book stays at the top, also after a reload or its delete", async 
   await expect(rows).toHaveCount(1);
   await rows.first().locator("button:has(svg.tabler-icon-pin)").click();
   await page.getByPlaceholder("Search").fill("");
+  await expect.poll(() => rows.count()).toBeGreaterThan(1);
   await expect(rows.first()).toContainText(title);
-  expect(await rows.count()).toBeGreaterThan(1);
 
   await page.reload();
   await expect(rows.first()).toContainText(title);
