@@ -3,7 +3,7 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { createTheme, MantineProvider, Portal } from "@mantine/core";
 import { ModalsProvider } from "@mantine/modals";
 import { Notifications } from "@mantine/notifications";
@@ -21,8 +21,8 @@ import { GlobalContextProvider } from "./store/globalContext";
 import { AppInfo } from "./components/AppInfo/AppInfo";
 import { ErrorPage } from "./pages/ErrorPage/ErrorPage";
 import { routeTree } from "./routeTree.gen";
-
-const queryClient = new QueryClient();
+import { queryClient } from "./api/queryClient";
+import { getErrorMessage } from "./api/errors";
 
 const bookPageRouteMask = createRouteMask({
   routeTree,
@@ -38,6 +38,9 @@ const router = createRouter({
   defaultPreloadStaleTime: 0,
   scrollRestoration: true,
   defaultNotFoundComponent: () => <ErrorPage errorMessage="not found" />,
+  defaultErrorComponent: ({ error }) => (
+    <ErrorPage errorMessage={getErrorMessage(error)} />
+  ),
   routeMasks: [bookPageRouteMask],
 });
 
