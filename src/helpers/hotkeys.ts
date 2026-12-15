@@ -14,6 +14,10 @@ import {
 // "ctrl+Enter". A sequence is its steps joined by spaces: "KeyG KeyG".
 // The server-rendered Lute UI reads the same settings, so they keep this
 // format, and the app converts them to and from TanStack hotkeys.
+//
+// Lute used to store the lowercased `KeyboardEvent.key` instead ("1",
+// "shift+t", "escape"; see LuteOrg/lute-v3#541), and still accepts those, so
+// the app reads them too. It writes only the code format.
 
 const LUTE_MODIFIERS = ["ctrl", "shift", "alt", "meta"] as const;
 type LuteModifier = (typeof LUTE_MODIFIERS)[number];
@@ -66,6 +70,24 @@ function keyFromCode(code: string) {
   return `[${code}]`;
 }
 
+/**
+ * The hotkey key for a key as legacy Lute stored it (the lowercased
+ * `KeyboardEvent.key`), or null if it has none.
+ */
+function keyFromLegacyKey(key: string) {
+  if (key === "space") return "Space";
+  if ([...key].length === 1) return key.toUpperCase();
+  for (const name of NAMED_KEYS) {
+    if (name.toLowerCase() === key) return name;
+  }
+  return null;
+}
+
+/** Whether a stored key is a `KeyboardEvent.code`, such as "KeyT". */
+function isKeyCode(value: string) {
+  return /^[A-Z][A-Za-z0-9]*$/.test(value);
+}
+
 /** The key code Lute stores for a hotkey key, or null if it has none. */
 function codeFromKey(key: string) {
   if (/^[A-Z]$/.test(key)) return `Key${key}`;
@@ -76,17 +98,26 @@ function codeFromKey(key: string) {
 
 function chordFromLuteStep(step: string, platform: HotkeyPlatform) {
   const parts = step.split("+");
-  const code = parts.pop();
-  if (!code) return null;
+  const stored = parts.pop();
+  if (!stored) return null;
+  const key = isKeyCode(stored)
+    ? keyFromCode(stored)
+    : keyFromLegacyKey(stored);
+  if (key === null) return null;
   const modifiers: string[] = [];
   for (const part of parts) {
     const modifier = MODIFIER_NAMES[part.toLowerCase() as LuteModifier];
     if (!modifier) return null;
     modifiers.push(modifier);
   }
-  const chord = [...modifiers, keyFromCode(code)].join("+");
-  // Turns Control (Command on macOS) into Mod and orders the modifiers.
-  return normalizeHotkey(chord, platform);
+  const chord = [...modifiers, key].join("+");
+  try {
+    // Turns Control (Command on macOS) into Mod and orders the modifiers.
+    return normalizeHotkey(chord, platform);
+  } catch {
+    // It throws on a key it can't parse.
+    return null;
+  }
 }
 
 /**

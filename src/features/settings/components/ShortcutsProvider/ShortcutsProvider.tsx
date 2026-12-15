@@ -50,6 +50,9 @@ function getChangedKeys(shortcuts: Shortcut[], custom: CustomHotkeys) {
       custom[id] !== undefined
         ? custom[id]
         : asHotkey(appHotkeys[id].defaultHotkey);
+    // Leave a key the user didn't change as Lute stores it, even in a format
+    // the app doesn't write (a legacy key) or can't read (shown unbound).
+    if (JSON.stringify(hotkey) === JSON.stringify(fromLuteKey(key))) continue;
     const luteKey = toLuteKey(hotkey);
     if (hotkey !== null && luteKey === null) {
       // The recorder binds symbols to their position, so this shouldn't

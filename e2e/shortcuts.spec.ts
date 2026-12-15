@@ -12,6 +12,7 @@ failOnAppErrors();
 // Tests share the backend: restore the keys they change, as Lute stores them.
 const DEFAULT_KEYS = {
   hotkey_Status1: "Digit1",
+  hotkey_Status2: "Digit2",
   hotkey_Status3: "Digit3",
 };
 
@@ -69,6 +70,38 @@ test("a rebound shortcut is saved to Lute and used in the reader", async ({
   await expect(word(page, target)).toHaveAttribute("data-status", "0");
   await page.keyboard.press("Shift+Digit3");
   await expect(word(page, target)).toHaveAttribute("data-status", "3");
+});
+
+test("keys in Lute's legacy format are read, and kept until changed", async ({
+  page,
+  request,
+}) => {
+  // Lute stored the lowercased KeyboardEvent.key before it stored the code.
+  const response = await request.put("/api/shortcuts", {
+    data: { keys: { hotkey_Status1: "1", hotkey_Status2: "bogus" } },
+  });
+  expect(response.ok()).toBe(true);
+
+  const target = newWord();
+  const bookId = await createBook(request, {
+    title: `Legacy ${target}`,
+    text: `${target} ${newWord()}.`,
+  });
+  await openReader(page, bookId);
+  await word(page, target).hover();
+  await page.keyboard.press("Digit1");
+  await expect(word(page, target)).toHaveAttribute("data-status", "1");
+
+  await page.goto("/settings/shortcuts");
+  await expect(keyButton(page, "Set status to 1")).toHaveText("1");
+  const saving = saved(page);
+  await keyButton(page, "Set status to 3").click();
+  await page.keyboard.press("Shift+Digit3");
+  const body = (await (await saving).request().postDataJSON()) as {
+    keys: Record<string, string | null>;
+  };
+  // The legacy and unreadable keys aren't rewritten.
+  expect(body.keys).toEqual({ hotkey_Status3: "shift+Digit3" });
 });
 
 test("a key that another shortcut uses is rejected", async ({ page }) => {
