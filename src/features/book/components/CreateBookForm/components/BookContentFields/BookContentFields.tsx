@@ -71,10 +71,10 @@ export function BookContentFields() {
         leftSectionProps={{ style: { alignItems: "flex-start", top: 7 } }}
         error={errors.text?.message}
       />
-      <Collapse in={visibleInput === "file"}>
+      <Collapse expanded={visibleInput === "file"}>
         <BookFileInput />
       </Collapse>
-      <Collapse in={visibleInput === "url"}>
+      <Collapse expanded={visibleInput === "url"}>
         <BookURLInput />
       </Collapse>
     </>

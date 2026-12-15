@@ -54,8 +54,8 @@ test("create a book from a URL, with audio and tags, and read it", async ({
         mimeType: "audio/wav",
         buffer: silentWav(3),
       });
-    await page.getByRole("textbox", { name: "Tags" }).fill("e2e");
-    await page.getByRole("textbox", { name: "Tags" }).press("Enter");
+    await page.getByRole("combobox", { name: "Tags" }).fill("e2e");
+    await page.getByRole("combobox", { name: "Tags" }).press("Enter");
     await page.getByRole("button", { name: "Review" }).click();
 
     const created = page.waitForResponse(
@@ -102,8 +102,8 @@ test("edit a book's source, tags and audio", async ({ page, request }) => {
   await page.getByPlaceholder("Search").fill(title);
   await openEditForm();
   await dialog.getByLabel("Source URL").fill("https://example.com/source");
-  await dialog.getByRole("textbox", { name: "Tags" }).fill("edited");
-  await dialog.getByRole("textbox", { name: "Tags" }).press("Enter");
+  await dialog.getByRole("combobox", { name: "Tags" }).fill("edited");
+  await dialog.getByRole("combobox", { name: "Tags" }).press("Enter");
   // Closes the tag suggestions, which cover the Save button.
   await dialog.getByLabel("Source URL").click();
   await dialog.locator('input[type="file"]').setInputFiles({

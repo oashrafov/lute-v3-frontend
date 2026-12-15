@@ -9,7 +9,7 @@ import classes from "./AppHeader.module.css";
 
 export function AppHeader() {
   const media = useMediaQuery();
-  const pinned = useHeadroom({ fixedAt: 120 });
+  const { pinned } = useHeadroom({ fixedAt: 120 });
   return (
     <Portal>
       <Box

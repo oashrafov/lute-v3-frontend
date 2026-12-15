@@ -161,7 +161,7 @@ export function TermForm({
         onTagClick={handleParentClick}
         languageId={languageId}
       />
-      <Collapse in={pronunciationOpened}>
+      <Collapse expanded={pronunciationOpened}>
         <PronunciationField control={control} />
       </Collapse>
       <div className={`${classes.translationBox} ${classes.fieldBox}`}>
@@ -172,7 +172,7 @@ export function TermForm({
         />
         {term?.imageUrl && <TermImagePopover src={term.imageUrl} />}
       </div>
-      <Collapse in={notesOpened}>
+      <Collapse expanded={notesOpened}>
         <NotesField control={control} disabled />
       </Collapse>
       <Group dir="ltr" gap="md" style={{ rowGap: rem(7) }} mb={5}>

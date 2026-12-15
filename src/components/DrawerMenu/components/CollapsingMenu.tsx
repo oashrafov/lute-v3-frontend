@@ -23,7 +23,7 @@ export function CollapsingMenu({ section, children }: CollapsingMenu) {
           icon={section.icon}
         />
       </UnstyledButton>
-      <Collapse in={opened}>{children}</Collapse>
+      <Collapse expanded={opened}>{children}</Collapse>
     </>
   );
 }

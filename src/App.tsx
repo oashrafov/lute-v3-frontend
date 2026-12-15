@@ -4,7 +4,7 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { createTheme, MantineProvider, Portal } from "@mantine/core";
+import { createTheme, MantineProvider } from "@mantine/core";
 import { ModalsProvider } from "@mantine/modals";
 import { Notifications } from "@mantine/notifications";
 import { NavigationProgress } from "@mantine/nprogress";
@@ -52,13 +52,6 @@ declare module "@tanstack/react-router" {
 
 const theme = createTheme({
   fontFamily: "Poppins, sans-serif",
-  components: {
-    Portal: Portal.extend({
-      defaultProps: {
-        reuseTargetNode: true,
-      },
-    }),
-  },
 });
 
 export function App() {

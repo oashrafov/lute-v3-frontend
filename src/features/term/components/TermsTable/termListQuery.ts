@@ -30,9 +30,11 @@ export const STATUS_SLIDER: TermStatus[] = [0, 1, 2, 3, 4, 5, 99, 98];
 /** The status filter's slider range at first: all but ignored terms. */
 export const DEFAULT_STATUS_FILTER = [0, 6];
 
-/** A date filter's day, as the api's local date. */
+/** A date filter's day (a "YYYY-MM-DD" string or a Date), as the api's local date. */
 function day(value: unknown) {
-  return value instanceof Date ? dayjs(value).format("YYYY-MM-DD") : undefined;
+  return value instanceof Date || (typeof value === "string" && value)
+    ? dayjs(value).format("YYYY-MM-DD")
+    : undefined;
 }
 
 interface TableState {

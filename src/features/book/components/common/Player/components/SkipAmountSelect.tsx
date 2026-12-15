@@ -12,7 +12,7 @@ export function SkipAmountSelect() {
   return (
     <Select
       value={String(skipAmount)}
-      onChange={(_value, option) => setSkipAmount(Number(option.value))}
+      onChange={(value) => value && setSkipAmount(Number(value))}
       data={selectData}
       allowDeselect={false}
       styles={{ root: { width: "5rem" } }}

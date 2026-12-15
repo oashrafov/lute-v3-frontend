@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-React frontend for [Lute v3](https://github.com/LuteOrg/lute-v3) (learning languages by reading texts). It talks to the Python/Flask backend's JSON API, which lives on the `api` branch of `oashrafov/lute-v3`. Stack: React 18, TypeScript, TanStack Router (file-based) + TanStack Query, Mantine 7, react-hook-form + Zod 4, Vite.
+React frontend for [Lute v3](https://github.com/LuteOrg/lute-v3) (learning languages by reading texts). It talks to the Python/Flask backend's JSON API, which lives on the `api` branch of `oashrafov/lute-v3`. Stack: React 19, TypeScript, TanStack Router (file-based) + TanStack Query + TanStack Table, Mantine 9, react-hook-form + Zod 4, Vite.
 
 ## Commands
 
