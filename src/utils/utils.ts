@@ -1,23 +1,7 @@
-import type { FocusEvent, KeyboardEvent as ReactKeyboardEvent } from "react";
+import type { FocusEvent } from "react";
 
 export function clamp(num: number, min: number, max: number) {
   return Math.min(Math.max(num, min), max);
-}
-
-export function getPressedKeysAsString(
-  event: KeyboardEvent | ReactKeyboardEvent
-) {
-  const keys = [];
-
-  if (event.ctrlKey) keys.push("ctrl");
-  if (event.shiftKey) keys.push("shift");
-  if (event.altKey) keys.push("alt");
-  if (event.metaKey) keys.push("meta");
-
-  // The physical key, as Lute stores shortcuts: "Digit1", "shift+KeyT".
-  keys.push(event.code);
-
-  return keys.join("+");
 }
 
 export async function copyToClipboard(text: string) {
