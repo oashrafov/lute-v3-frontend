@@ -17,26 +17,29 @@ import { PageSlider } from "../PageSlider";
 import { EditButton } from "../EditButton";
 import { usePageControl } from "#book/hooks/usePageControl";
 import { useMarkPageAsRead } from "#book/hooks/useMarkPageAsRead";
-import type { BookDetail } from "#book/api/types";
+import type { Book } from "#api/types";
+import type { Bookmarks } from "#book/resources/types";
 import classes from "./PageControls.module.css";
 
 const route = getRouteApi("/books/$bookId/pages/$pageNum/");
 
 interface PageControls {
-  book: BookDetail;
+  book: Book;
 }
 
-function BookInfoSection({ book }: { book: BookDetail }) {
+function BookInfoSection({ book }: { book: Book }) {
   return (
     <div className={classes.titleFlex}>
       <BookTitle>{book.title}</BookTitle>
-      {book.source && <BookSourceButton source={book.source} />}
+      {book.sourceUri && <BookSourceButton source={book.sourceUri} />}
       <PageCounter pageCount={book.pageCount} />
     </div>
   );
 }
 
 export function PageControls({ book }: PageControls) {
+  // The api has no sentence bookmarks (book.bookmarks), only audio bookmarks.
+  const bookmarks: Bookmarks | null = null;
   const { pageNum } = route.useParams();
   const [changeVal, setChangeVal] = useState(pageNum);
   const markPageAsRead = useMarkPageAsRead();
@@ -63,8 +66,8 @@ export function PageControls({ book }: PageControls) {
         <BookInfoSection book={book} />
 
         <Group gap={0} wrap="nowrap">
-          {book.bookmarks ? (
-            <BookmarksMenu data={book.bookmarks}>
+          {bookmarks ? (
+            <BookmarksMenu data={bookmarks}>
               <BookmarksButton />
             </BookmarksMenu>
           ) : (

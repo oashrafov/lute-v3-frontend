@@ -16,16 +16,17 @@ import {
 } from "@tabler/icons-react";
 import { query } from "#settings/api/queries";
 import type { Shelf } from "#book/resources/types";
+import type { SortField } from "../BooksGrid";
 
 interface BooksGridTopToolbar {
   activeLang: string;
   setActiveLang: Dispatch<SetStateAction<string>>;
   shelf: Shelf;
   onSetShelf: Dispatch<SetStateAction<Shelf>>;
-  sorting: string;
-  onSetSorting: Dispatch<SetStateAction<string>>;
-  sortingDirection: string;
-  onSetSortDirection: Dispatch<SetStateAction<string>>;
+  sorting: SortField | "";
+  onSetSorting: Dispatch<SetStateAction<SortField | "">>;
+  sortingDirection: "asc" | "desc";
+  onSetSortDirection: Dispatch<SetStateAction<"asc" | "desc">>;
   globalFilter: string;
   onSetGlobalFilter: Dispatch<SetStateAction<string>>;
   hasArchived: boolean;
@@ -68,8 +69,8 @@ export function BooksGridTopToolbar({
     { value: "title", label: "Title" },
     { value: "lastRead", label: "Last read date" },
     { value: "wordCount", label: "Word count" },
-    { value: "status", label: "Status" },
-  ];
+    { value: "unknownPercent", label: "Status" },
+  ] satisfies { value: SortField; label: string }[];
 
   return (
     <Group justify="space-between" align="center" wrap="nowrap">
@@ -87,7 +88,7 @@ export function BooksGridTopToolbar({
         <Group gap={5} wrap="nowrap" align="center">
           <Select
             value={sorting}
-            onChange={(v) => onSetSorting(v ?? "")}
+            onChange={(v) => onSetSorting((v as SortField | null) ?? "")}
             placeholder="Sort by"
             allowDeselect={false}
             data={sortSelectData}

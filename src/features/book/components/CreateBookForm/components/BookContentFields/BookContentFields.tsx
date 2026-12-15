@@ -12,7 +12,7 @@ import { Textarea } from "#common/Textarea/Textarea";
 import { TextInput } from "#common/TextInput/TextInput";
 import { BookURLInput } from "./BookURLInput";
 import { BookFileInput } from "./BookFileInput";
-import type { CreateBookForm } from "#book/api/types";
+import type { CreateBookForm } from "#book/forms/schemas";
 
 export function BookContentFields() {
   const { t } = useTranslation("form", { keyPrefix: "newBook" });

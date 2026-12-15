@@ -35,7 +35,8 @@ export function FocusView() {
 
       <Affix position={{ top: 100, left: 20 }}>
         <FocusActions
-          bookmarks={book.bookmarks}
+          // The api has no sentence bookmarks (book.bookmarks), only audio bookmarks.
+          bookmarks={null}
           onShowDicts={setShowDicts}
           showDicts={showDicts}
         />

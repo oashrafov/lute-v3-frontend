@@ -58,3 +58,16 @@ export const textCopied = (message: string): NotificationData => ({
   ),
   icon: <IconClipboardCheck />,
 });
+
+export const textImported = (message: string): NotificationData => ({
+  ...notificationsDefault,
+  title: "Text imported",
+  message: (
+    <Text component="p" fz="xs">
+      {message}
+    </Text>
+  ),
+  autoClose: 8000,
+  withCloseButton: true,
+  color: "blue",
+});

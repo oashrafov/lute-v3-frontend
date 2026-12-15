@@ -1,6 +1,7 @@
 import type { Dispatch, SetStateAction } from "react";
 import { ActionIcon, Menu } from "@mantine/core";
 import { modals } from "@mantine/modals";
+import { notifications } from "@mantine/notifications";
 import {
   IconArchive,
   IconArchiveOff,
@@ -10,36 +11,32 @@ import {
 } from "@tabler/icons-react";
 import type { MRT_Row } from "mantine-react-table";
 import { deleteBookConfirm } from "#resources/modals";
-import type { BooksListItem, EditAction } from "#book/api/types";
-import type { Shelf } from "#book/resources/types";
-import { mutation } from "#book/api/mutation";
+import type { BookListItem } from "#api/types";
+import { mutation } from "#book/api/mutations";
+import { bookDeleted } from "#book/resources/notifications";
 
 interface ActionsCell {
-  row: MRT_Row<BooksListItem>;
-  onEditedRow: Dispatch<SetStateAction<MRT_Row<BooksListItem> | null>>;
-  onSetShelf: Dispatch<SetStateAction<Shelf>>;
+  row: MRT_Row<BookListItem>;
+  onEditedRow: Dispatch<SetStateAction<MRT_Row<BookListItem> | null>>;
 }
 
-export function ActionsCell({ row, onEditedRow, onSetShelf }: ActionsCell) {
-  const { mutate: editMutate } = mutation.useEditBook();
-  const { mutate: deleteMutate } = mutation.useDeleteBook();
+export function ActionsCell({ row, onEditedRow }: ActionsCell) {
+  const { id: bookId, title, archived } = row.original;
+  const { mutate: updateBook } = mutation.useUpdateBook();
+  const { mutate: deleteBook } = mutation.useDeleteBook();
 
-  function handleEdit(id: number, data: EditAction) {
-    editMutate(
-      { id, data },
-      {
-        onSuccess: (response) => {
-          if (response.archivedCount === 0) {
-            onSetShelf("active");
-          }
-        },
-      }
-    );
+  function setArchived(archived: boolean) {
+    updateBook({ params: { path: { bookId } }, body: { archived } });
   }
 
   function handleOpenDeleteModal() {
     modals.openConfirmModal(
-      deleteBookConfirm(row.original.title, () => deleteMutate(row.original.id))
+      deleteBookConfirm(title, () =>
+        deleteBook(
+          { params: { path: { bookId } } },
+          { onSuccess: () => notifications.show(bookDeleted(title)) }
+        )
+      )
     );
   }
 
@@ -58,20 +55,18 @@ export function ActionsCell({ row, onEditedRow, onSetShelf }: ActionsCell) {
           onClick={() => onEditedRow(row)}>
           Edit
         </Menu.Item>
-        {row.original.isArchived ? (
+        {archived ? (
           <Menu.Item
             color="orange"
             leftSection={<IconArchiveOff size={20} />}
-            onClick={() =>
-              handleEdit(row.original.id, { action: "unarchive" })
-            }>
+            onClick={() => setArchived(false)}>
             Unarchive
           </Menu.Item>
         ) : (
           <Menu.Item
             color="orange"
             leftSection={<IconArchive size={20} />}
-            onClick={() => handleEdit(row.original.id, { action: "archive" })}>
+            onClick={() => setArchived(true)}>
             Archive
           </Menu.Item>
         )}

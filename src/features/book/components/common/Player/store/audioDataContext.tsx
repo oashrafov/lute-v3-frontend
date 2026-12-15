@@ -1,12 +1,17 @@
 import { createContext, useMemo, type ReactNode } from "react";
-import type { Audio } from "#book/api/types";
+import type { BookAudio } from "#api/types";
 import { useBookQuery } from "#book/hooks/useBookQuery";
 
-const AudioDataContext = createContext<Audio | null>(null);
+type AudioData = BookAudio & { bookId: number };
+
+const AudioDataContext = createContext<AudioData | null>(null);
 
 function AudioDataProvider({ children }: { children: ReactNode }) {
   const { data } = useBookQuery();
-  const audioData = useMemo(() => data.audio, [data]);
+  const audioData = useMemo(
+    () => (data.audio ? { ...data.audio, bookId: data.id } : null),
+    [data]
+  );
   return (
     <AudioDataContext.Provider value={audioData}>
       {children}

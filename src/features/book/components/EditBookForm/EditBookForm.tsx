@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { InputClearButton, Text, Tooltip } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
 import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   IconHeading,
   IconHeadphones,
@@ -12,13 +14,20 @@ import { FileInput } from "#common/FileInput/FileInput";
 import { TextInput } from "#common/TextInput/TextInput";
 import { TagsInput } from "#common/TagsInput/TagsInput";
 import { FormButtons } from "#common/FormButtons/FormButtons";
-import { mutation } from "#book/api/mutation";
-import type { EditAction, EditBookForm } from "#book/api/types";
+import type { BookListItem } from "#api/types";
+import { mutation } from "#book/api/mutations";
+import {
+  EditBookFormSchema,
+  editBookFormDefaults,
+  toBookUpdate,
+  type EditBookForm as EditBookFormValues,
+} from "#book/forms/schemas";
+import { bookUpdated } from "#book/resources/notifications";
 import type { TextDirection } from "#resources/types";
 import { query } from "#settings/api/queries";
 
 interface EditBookFormProps {
-  book: EditBookForm;
+  book: BookListItem;
   textDirection: TextDirection;
   onAction: () => void;
 }
@@ -29,16 +38,23 @@ export function EditBookForm({
   textDirection,
 }: EditBookFormProps) {
   const { data: appState } = useSuspenseQuery(query.appState());
-  const { id, ...defaultValues } = book;
-  const { mutate } = mutation.useEditBook();
-  const [existingAudioName, setExistingAudioName] = useState(book.audioName);
+  const updateBook = mutation.useUpdateBook();
+  const replaceAudio = mutation.useReplaceAudio();
+  const removeAudio = mutation.useRemoveAudio();
+  const [existingAudioName, setExistingAudioName] = useState(
+    book.audioFilename
+  );
 
   const {
     control,
     setValue,
     watch,
     handleSubmit: handleFormSubmit,
-  } = useForm<typeof defaultValues>({ defaultValues });
+    formState: { isSubmitting },
+  } = useForm<EditBookFormValues>({
+    defaultValues: editBookFormDefaults(book),
+    resolver: zodResolver(EditBookFormSchema),
+  });
 
   const hasAudioFile = !!watch("audioFile");
 
@@ -47,19 +63,28 @@ export function EditBookForm({
     setValue("audioFile", null);
   }
 
-  function handleSubmit(data: EditAction) {
-    mutate({ id: book.id, data: data });
+  async function handleSubmit(values: EditBookFormValues) {
+    const bookId = book.id;
+    try {
+      await updateBook.mutateAsync({
+        params: { path: { bookId } },
+        body: toBookUpdate(values),
+      });
+      if (values.audioFile) {
+        await replaceAudio.mutateAsync({ bookId, audioFile: values.audioFile });
+      } else if (book.audioFilename !== null && existingAudioName === null) {
+        await removeAudio.mutateAsync({ params: { path: { bookId } } });
+      }
+    } catch {
+      // The mutation cache has shown the error.
+      return;
+    }
+    notifications.show(bookUpdated(values.title));
     onAction();
   }
 
   return (
-    <form
-      onSubmit={handleFormSubmit((data) =>
-        handleSubmit({
-          ...data,
-          action: "edit",
-        })
-      )}>
+    <form onSubmit={handleFormSubmit(handleSubmit)}>
       <TextInput
         name="title"
         control={control}
@@ -74,8 +99,8 @@ export function EditBookForm({
         name="audioFile"
         control={control}
         label="Audio file"
-        description=".mp3, .m4a, .wav, .ogg, .opus"
-        accept="audio/mpeg, audio/ogg, audio/mp4, audio/wav"
+        description=".mp3, .m4a, .wav, .ogg, .opus, .aac, .flac, .webm"
+        accept="audio/mpeg, audio/ogg, audio/mp4, audio/wav, audio/opus, audio/aac, audio/flac, audio/webm"
         leftSection={<IconHeadphones />}
         placeholder={
           existingAudioName && (
@@ -109,7 +134,7 @@ export function EditBookForm({
         leftSection={<IconTags />}
       />
 
-      <FormButtons discardCallback={onAction} />
+      <FormButtons discardCallback={onAction} okLoading={isSubmitting} />
     </form>
   );
 }

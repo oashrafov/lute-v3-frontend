@@ -6,14 +6,14 @@ import {
   IconChevronRight,
 } from "@tabler/icons-react";
 import { usePageControl } from "#book/hooks/usePageControl";
-import type { BookDetail } from "#book/api/types";
+import type { Book } from "#api/types";
 import { useMarkPageAsRead } from "#book/hooks/useMarkPageAsRead";
 import { FloatingContainer } from "#book/components/common/FloatingContainer/FloatingContainer";
 
 const route = getRouteApi("/books/$bookId/pages/$pageNum/");
 
 interface FocusPageControls {
-  pageCount: BookDetail["pageCount"];
+  pageCount: Book["pageCount"];
   show: boolean;
 }
 

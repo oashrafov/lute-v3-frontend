@@ -28,7 +28,7 @@ export function FocusHeader() {
       <Stack flex={1} gap={8}>
         <div className={classes.inner}>
           <BookTitle>{book.title}</BookTitle>
-          {book.source && <BookSourceButton source={book.source} />}
+          {book.sourceUri && <BookSourceButton source={book.sourceUri} />}
           <PageCounter pageCount={book.pageCount} />
         </div>
         {book.audio && (

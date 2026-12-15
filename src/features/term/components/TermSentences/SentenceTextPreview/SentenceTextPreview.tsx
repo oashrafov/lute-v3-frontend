@@ -1,5 +1,5 @@
 import { TextItem } from "#book/components/TheText/components/TextItem";
-import type { Paragraph } from "#book/api/types";
+import type { Paragraph } from "#api/types";
 import type { TextDirection } from "#resources/types";
 import { TEXTITEM_DATASET } from "#resources/constants";
 import classes from "./SentenceTextPreview.module.css";

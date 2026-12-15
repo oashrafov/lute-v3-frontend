@@ -1,12 +1,14 @@
 import {
   createFileRoute,
+  notFound,
   redirect,
   stripSearchParams,
   type SearchSchemaInput,
 } from "@tanstack/react-router";
 import type { View } from "#resources/types";
 import { BookPage } from "#pages/BookPage";
-import { query as bookQuery } from "#book/api/query";
+import { isApiError } from "#api/errors";
+import { query as bookQuery } from "#book/api/queries";
 import { query as settingsQuery } from "#settings/api/queries";
 import { query as langQuery } from "#language/api/queries";
 import { query as termQuery } from "#term/api/query";
@@ -39,8 +41,9 @@ export const Route = createFileRoute("/books/$bookId/pages/$pageNum/")({
         langId: bookData.languageId,
         textDirection: bookData.textDirection,
       };
-    } catch {
-      throw redirect({ to: "/" });
+    } catch (error) {
+      // Anything but a missing book reaches the route's error component.
+      throw isApiError(error, 404) ? notFound() : error;
     }
   },
   loaderDeps: ({ search: { textDir } }) => ({ textDir }),

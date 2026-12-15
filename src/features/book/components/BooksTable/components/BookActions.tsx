@@ -4,18 +4,18 @@ import { ActionIcon, Button, Group, Popover } from "@mantine/core";
 import { IconChevronDown, IconPlus } from "@tabler/icons-react";
 import type { MRT_TableInstance } from "mantine-react-table";
 import { SampleBooksSelect } from "#book/components/common/SampleBooksSelect/SampleBooksSelect";
-import type { BooksListItem } from "#book/api/types";
+import type { BookListItem } from "#api/types";
 import classes from "../BooksTable.module.css";
 
 interface BookActions {
-  table: MRT_TableInstance<BooksListItem>;
+  table: MRT_TableInstance<BookListItem>;
 }
 
 export function BookActions({ table }: BookActions) {
   const [opened, setOpened] = useState(false);
 
   function handleLoadBooks(langName: string) {
-    table.setColumnFilters([{ id: "language", value: langName }]);
+    table.setColumnFilters([{ id: "languageName", value: langName }]);
   }
 
   function handleConfirmSelect() {

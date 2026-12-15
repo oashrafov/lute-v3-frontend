@@ -2,15 +2,12 @@ import { useQuery } from "@tanstack/react-query";
 import { Box, ScrollArea, TextInput } from "@mantine/core";
 import { IconSearch } from "@tabler/icons-react";
 import { useBookContext } from "#book/hooks/useBookContext";
-import { query } from "#book/api/query";
-import type { Shelf } from "#book/resources/types";
+import { query } from "#book/api/queries";
 import { BookLinkButton } from "./BookLinkButton";
-
-const searchParams = new URLSearchParams({ shelf: "active" as Shelf });
 
 export function MenuBookList() {
   const { drawer } = useBookContext();
-  const { data } = useQuery(query.list(searchParams.toString()));
+  const { data } = useQuery(query.list({ shelf: "active" }));
 
   return (
     <>
@@ -32,7 +29,7 @@ export function MenuBookList() {
                 bookId={book.id}
                 pageNum={book.currentPage}
                 tooltip={book.title}
-                isBookCompleted={book.isCompleted}>
+                isBookCompleted={book.completed}>
                 {book.title}
               </BookLinkButton>
             </li>

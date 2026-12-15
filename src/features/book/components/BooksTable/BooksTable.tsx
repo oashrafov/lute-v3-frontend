@@ -1,5 +1,5 @@
-import { memo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { memo, useEffect, useState } from "react";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Box, SegmentedControl } from "@mantine/core";
 import {
   MantineReactTable,
@@ -21,9 +21,11 @@ import { getDefaultTableOptions } from "#resources/table-options-default";
 import { useColumnDefinition } from "./columnDefinition";
 import { setLocalStorageItem, getFromLocalStorage } from "#helpers/general";
 import { TABLE_PAGE_SIZE } from "#resources/constants";
-import { query } from "#book/api/query";
-import type { BooksListItem } from "#book/api/types";
+import { query } from "#book/api/queries";
+import { query as settingsQuery } from "#settings/api/queries";
+import type { BookListItem } from "#api/types";
 import type { Shelf } from "#book/resources/types";
+import { toBookListQuery } from "./bookListQuery";
 
 type RowPinning = { top?: string[]; bottom?: string[] };
 
@@ -32,7 +34,7 @@ const icons = {
   IconX: () => <IconPinnedOff />,
 };
 
-const defaultOptions = getDefaultTableOptions<BooksListItem>();
+const defaultOptions = getDefaultTableOptions<BookListItem>();
 
 const PAGINATION = {
   pageIndex: 0,
@@ -47,7 +49,7 @@ const COLUMN_FILTER_FNS = {
 };
 
 export const BooksTable = memo(function BooksTable() {
-  const [editedRow, setEditedRow] = useState<MRT_Row<BooksListItem> | null>(
+  const [editedRow, setEditedRow] = useState<MRT_Row<BookListItem> | null>(
     null
   );
   const [rowPinning, setRowPinning] = useState<RowPinning>(() =>
@@ -72,26 +74,59 @@ export const BooksTable = memo(function BooksTable() {
   const [columnFilterFns, setColumnFilterFns] =
     useState<MRT_ColumnFilterFnsState>(COLUMN_FILTER_FNS);
 
-  const columns = useColumnDefinition(setColumnFilters, setEditedRow, setShelf);
+  const columns = useColumnDefinition(setColumnFilters, setEditedRow);
 
-  const searchParams = new URLSearchParams({
-    shelf: shelf,
-    pinned: JSON.stringify(rowPinning),
-    start: `${pagination.pageIndex * pagination.pageSize}`,
-    size: `${pagination.pageSize}`,
-    filters: JSON.stringify(columnFilters ?? []),
-    filterModes: JSON.stringify(columnFilterFns ?? {}),
-    globalFilter: globalFilter ?? "",
-    sorting: JSON.stringify(sorting ?? []),
+  const { data: appState } = useSuspenseQuery(settingsQuery.appState());
+  const { data: books } = useQuery(
+    query.list(
+      toBookListQuery(
+        {
+          shelf,
+          pagination,
+          sorting,
+          globalFilter,
+          columnFilters,
+          columnFilterFns,
+        },
+        appState.languageChoices
+      )
+    )
+  );
+
+  // Pinned books stay at the top whatever the page, shelf and filters are.
+  const pinnedIds = (rowPinning.top ?? []).map(Number);
+  const { data: pinned } = useQuery({
+    ...query.list({ shelf: "all", ids: pinnedIds }),
+    enabled: pinnedIds.length > 0,
   });
+  const pageBooks = books?.data ?? [];
+  // Until the pinned query has a book, the copy on this page stands in for it.
+  const pinnedBooks = pinnedIds.flatMap((id) => {
+    const book =
+      pinned?.data.find((b) => b.id === id) ??
+      pageBooks.find((b) => b.id === id);
+    return book ? [book] : [];
+  });
+  const rows = [
+    ...pinnedBooks,
+    ...pageBooks.filter((book) => !pinnedIds.includes(book.id)),
+  ];
+  // The table throws on a pinned row it doesn't have, e.g. a deleted book.
+  const shownPinning = {
+    ...rowPinning,
+    top: pinnedBooks.map((book) => String(book.id)),
+  };
 
-  const { data: books } = useQuery(query.list(searchParams.toString()));
+  // The archived shelves are disabled once nothing is archived.
+  useEffect(() => {
+    if (books?.archivedCount === 0) setShelf("active");
+  }, [books?.archivedCount]);
 
   const table = useMantineReactTable({
     ...defaultOptions,
 
     columns: columns,
-    data: books?.data ?? [],
+    data: rows,
     rowCount: books?.filteredCount,
 
     initialState: {
@@ -107,7 +142,7 @@ export const BooksTable = memo(function BooksTable() {
       globalFilter,
       pagination,
       sorting,
-      rowPinning,
+      rowPinning: shownPinning,
     },
 
     icons,

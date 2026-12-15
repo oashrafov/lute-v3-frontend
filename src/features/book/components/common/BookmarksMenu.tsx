@@ -1,7 +1,7 @@
 import { type ReactNode } from "react";
 import { Divider, Menu, Text } from "@mantine/core";
 import { BookmarksAccordion } from "./BookmarksAccordion";
-import type { Bookmarks } from "#book/api/types";
+import type { Bookmarks } from "#book/resources/types";
 
 interface BookmarksMenu {
   data: Bookmarks;

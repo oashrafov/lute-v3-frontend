@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { Progress, Tooltip } from "@mantine/core";
-import { query } from "#book/api/query";
+import { query } from "#book/api/queries";
 import classes from "./StatusCell.module.css";
 
-const labels: Record<string, string> = {
+const labels: Record<number, string> = {
   0: "Unknown",
   1: "1",
   2: "2",
@@ -16,7 +16,7 @@ const labels: Record<string, string> = {
 export function StatusCell({ bookId }: { bookId: number }) {
   const { data } = useQuery(query.stats(bookId));
 
-  if (!data) {
+  if (!data?.length) {
     return (
       <Tooltip label="Please open the book to calculate stats">
         <Progress.Root>
@@ -28,14 +28,14 @@ export function StatusCell({ bookId }: { bookId: number }) {
 
   return (
     <Progress.Root size={16} radius={10} className={classes.bar}>
-      {data.map(({ status, wordCount, percentage }, index) => {
+      {data.map(({ status, wordCount, percentage }) => {
         const msg = `${labels[status]}: ${percentage.toFixed(0)}% (${wordCount} words)`;
         return (
           percentage >= 1 && (
-            <Tooltip key={index} label={msg}>
+            <Tooltip key={status} label={msg}>
               <Progress.Section
                 value={percentage}
-                color={`var(--lute-color-highlight-status${status}`}
+                color={`var(--lute-color-highlight-status${status})`}
               />
             </Tooltip>
           )

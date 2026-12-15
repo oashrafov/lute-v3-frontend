@@ -1,9 +1,9 @@
 import { Modal, rem, type ModalProps } from "@mantine/core";
 import { EditBookForm } from "#book/components/EditBookForm/EditBookForm";
-import type { BooksListItem } from "#book/api/types";
+import type { BookListItem } from "#api/types";
 
 interface EditBookModal extends ModalProps {
-  book: BooksListItem | null;
+  book: BookListItem | null;
   onClose: () => void;
 }
 
@@ -17,7 +17,7 @@ export function EditBookModal({ book, onClose, ...props }: EditBookModal) {
       hidden={!book}>
       {book && (
         <EditBookForm
-          book={{ ...book, audioFile: null }}
+          book={book}
           textDirection={book.textDirection}
           onAction={onClose}
         />

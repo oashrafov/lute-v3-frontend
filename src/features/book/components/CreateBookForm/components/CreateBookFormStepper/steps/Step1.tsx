@@ -2,7 +2,7 @@ import { useController, useFormContext } from "react-hook-form";
 import { Center, Group } from "@mantine/core";
 import { LanguageSelect } from "#language/components/LanguageSelect/LanguageSelect";
 import { OpenLanguageFormButton } from "../../OpenLanguageFormButton";
-import type { CreateBookForm } from "#book/api/types";
+import type { CreateBookForm } from "#book/forms/schemas";
 
 export function Step1() {
   const {

@@ -1,4 +1,4 @@
-import type { Bookmarks } from "#book/api/types";
+import type { Bookmarks } from "#book/resources/types";
 import { BookmarksButton } from "#book/components/common/BookmarksButton";
 import { BookmarksMenu } from "#book/components/common/BookmarksMenu";
 

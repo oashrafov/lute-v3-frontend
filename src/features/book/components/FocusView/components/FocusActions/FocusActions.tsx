@@ -4,7 +4,7 @@ import { MarkRestAsKnownButton } from "#book/components/common/MarkRestAsKnownBu
 import { ShowDictionariesChip } from "./ShowDictionariesChip";
 import { FocusToolbar } from "../FocusToolbar/FocusToolbar";
 import { FocusBookmarksButton } from "../FocusBookmarksButton";
-import type { Bookmarks } from "#book/api/types";
+import type { Bookmarks } from "#book/resources/types";
 
 interface FocusActions {
   bookmarks: Bookmarks | null;

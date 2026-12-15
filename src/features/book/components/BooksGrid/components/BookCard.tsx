@@ -12,6 +12,7 @@ import {
   UnstyledButton,
 } from "@mantine/core";
 import { modals } from "@mantine/modals";
+import { notifications } from "@mantine/notifications";
 import {
   IconArchiveFilled,
   IconArchiveOff,
@@ -26,31 +27,23 @@ dayjs.extend(relativeTime);
 import { StatsChart } from "./StatsChart";
 import { TagsGroup } from "#common/TagsGroup/TagsGroup";
 import { deleteBookConfirm } from "#resources/modals";
-import { mutation } from "#book/api/mutation";
-import type { EditAction, BooksListItem } from "#book/api/types";
+import { mutation } from "#book/api/mutations";
+import { bookDeleted } from "#book/resources/notifications";
+import type { BookListItem } from "#api/types";
 
-interface BookCard {
-  book: BooksListItem;
-  onEditSuccess: () => void;
-}
+export function BookCard({ book }: { book: BookListItem }) {
+  const { mutate: deleteBook } = mutation.useDeleteBook();
+  const { mutate: updateBook } = mutation.useUpdateBook();
+  const params = { path: { bookId: book.id } };
 
-export function BookCard({ book, onEditSuccess }: BookCard) {
-  const { mutate: deleteMutate } = mutation.useDeleteBook();
-  const { mutate: editMutate } = mutation.useEditBook();
+  function setArchived(archived: boolean) {
+    updateBook({ params, body: { archived } });
+  }
 
-  function handleEdit(data: EditAction) {
-    editMutate(
-      {
-        id: book.id,
-        data: data,
-      },
-      {
-        onSuccess: (response) => {
-          if (response.archivedCount === 0) {
-            onEditSuccess();
-          }
-        },
-      }
+  function handleDelete() {
+    deleteBook(
+      { params },
+      { onSuccess: () => notifications.show(bookDeleted(book.title)) }
     );
   }
 
@@ -87,7 +80,7 @@ export function BookCard({ book, onEditSuccess }: BookCard) {
           <ThemeIcon
             style={{ alignItems: "flex-end" }}
             size="sm"
-            color={book.isCompleted ? "green.6" : "dark.1"}
+            color={book.completed ? "green.6" : "dark.1"}
             variant="transparent">
             <IconCircleCheckFilled />
           </ThemeIcon>
@@ -112,8 +105,8 @@ export function BookCard({ book, onEditSuccess }: BookCard) {
             </Text>
 
             <Box>
-              {book.audioName && headphonesIcon}
-              {book.isArchived && archivedIcon}
+              {book.audioFilename !== null && headphonesIcon}
+              {book.archived && archivedIcon}
             </Box>
           </div>
 
@@ -139,18 +132,18 @@ export function BookCard({ book, onEditSuccess }: BookCard) {
             </ActionIcon>
           </Menu.Target>
           <Menu.Dropdown>
-            {book.isArchived ? (
+            {book.archived ? (
               <Menu.Item
                 color="orange"
                 leftSection={<IconArchiveOff />}
-                onClick={() => handleEdit({ action: "unarchive" })}>
+                onClick={() => setArchived(false)}>
                 Unarchive
               </Menu.Item>
             ) : (
               <Menu.Item
                 color="orange"
                 leftSection={<IconArchiveFilled />}
-                onClick={() => handleEdit({ action: "archive" })}>
+                onClick={() => setArchived(true)}>
                 Archive
               </Menu.Item>
             )}
@@ -159,7 +152,7 @@ export function BookCard({ book, onEditSuccess }: BookCard) {
               leftSection={<IconTrashFilled />}
               onClick={() =>
                 modals.openConfirmModal(
-                  deleteBookConfirm(book.title, () => deleteMutate(book.id))
+                  deleteBookConfirm(book.title, handleDelete)
                 )
               }>
               Delete

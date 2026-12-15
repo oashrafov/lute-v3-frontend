@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { Button, Group, Modal, Stack, type ModalProps } from "@mantine/core";
 import { IconArrowRight } from "@tabler/icons-react";
-import type { CreateBookResponse } from "#book/api/types";
+import type { Book } from "#api/types";
 
 interface BookCreatedModal extends ModalProps {
-  book?: CreateBookResponse;
+  book?: Book;
 }
 
 export function BookCreatedModal({ book, ...props }: BookCreatedModal) {

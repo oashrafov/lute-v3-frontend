@@ -1,7 +1,7 @@
 import { useParams } from "@tanstack/react-router";
 import { Accordion, Stack, type AccordionProps } from "@mantine/core";
 import { BookmarkButton } from "./BookmarkButton";
-import type { Bookmarks } from "#book/api/types";
+import type { Bookmarks } from "#book/resources/types";
 
 interface BookmarksAccordion extends AccordionProps {
   bookmarks: Bookmarks;

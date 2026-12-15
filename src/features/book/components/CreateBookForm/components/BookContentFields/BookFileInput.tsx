@@ -1,10 +1,12 @@
 import { Button, Group, InputClearButton } from "@mantine/core";
 import { IconBookDownload } from "@tabler/icons-react";
 import { useFormContext } from "react-hook-form";
+import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import { FileInput } from "#common/FileInput/FileInput";
-import { mutation } from "#book/api/mutation";
-import type { CreateBookForm } from "#book/api/types";
+import { mutation } from "#book/api/mutations";
+import { textImported } from "#book/resources/notifications";
+import type { CreateBookForm } from "#book/forms/schemas";
 
 export function BookFileInput() {
   const {
@@ -18,14 +20,15 @@ export function BookFileInput() {
   const { t } = useTranslation("form", { keyPrefix: "newBook" });
   const hasTextFile = !!watch("textFile");
 
-  const { mutate, isPending } = mutation.useParseContentFromFile();
+  const { mutate, isPending } = mutation.useImportFile();
 
   function handleParseFile() {
     const file = getValues().textFile;
     if (file) {
       mutate(file, {
-        onSuccess: (data) => {
-          setValue("text", data.text);
+        onSuccess: ({ text, notice }) => {
+          setValue("text", text, { shouldValidate: true });
+          if (notice) notifications.show(textImported(notice));
         },
       });
     }

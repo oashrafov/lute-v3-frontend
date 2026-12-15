@@ -15,7 +15,7 @@ import { Select } from "#common/Select/Select";
 import { TagsInput } from "#common/TagsInput/TagsInput";
 import { TextInput } from "#common/TextInput/TextInput";
 import { query } from "#settings/api/queries";
-import type { CreateBookForm } from "#book/api/types";
+import type { CreateBookForm } from "#book/forms/schemas";
 
 export function BookExtraOptions() {
   const { t } = useTranslation("form", { keyPrefix: "newBook" });

@@ -3,9 +3,9 @@ import { useSearch } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { HoverCard, ScrollAreaAutosize } from "@mantine/core";
 import { SentenceTextPreview } from "../SentenceTextPreview/SentenceTextPreview";
-import { query } from "#book/api/query";
+import { query } from "#book/api/queries";
 import type { SentenceReferenceData } from "#term/api/types";
-import type { Page } from "#book/api/types";
+import type { Page } from "#api/types";
 
 interface SentenceReferenceHoverCard {
   children: ReactNode;
@@ -20,22 +20,16 @@ export function SentenceReferenceHoverCard({
   const { textDir } = useSearch({ strict: false });
   const [pageData, setPageData] = useState<Page>();
 
-  const queryOptions = query.page(
-    referenceData.bookId,
-    referenceData.pageNumber
-  );
-
   async function handleFetchPageData() {
-    setPageData(
-      await queryClient.fetchQuery({
-        ...queryOptions,
-        queryKey: [
-          ...queryOptions.queryKey,
-          "sentenceId",
-          referenceData.sentenceId,
-        ],
-      })
-    );
+    try {
+      setPageData(
+        await queryClient.fetchQuery(
+          query.page(referenceData.bookId, referenceData.pageNumber)
+        )
+      );
+    } catch {
+      setPageData(undefined);
+    }
   }
 
   return (

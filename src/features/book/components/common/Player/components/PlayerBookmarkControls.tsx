@@ -28,7 +28,7 @@ export function PlayerBookmarkControls() {
       newBookmarks = [...bookmarks, rounded].sort((a, b) => a - b);
     }
 
-    mutateAudioData(audioData.id, newBookmarks.join(";"));
+    mutateAudioData(audioData.bookId, newBookmarks);
   }
 
   function handleSkipToBookmark(direction: "next" | "prev") {
@@ -43,7 +43,7 @@ export function PlayerBookmarkControls() {
     if (!val) return;
 
     player.currentTime = val;
-    mutateAudioData(audioData.id, undefined, val);
+    mutateAudioData(audioData.bookId, undefined, val);
   }
 
   useEffect(() => {

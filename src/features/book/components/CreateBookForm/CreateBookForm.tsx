@@ -5,7 +5,7 @@ import { Button, Group } from "@mantine/core";
 import { BookCreatedModal } from "./components/BookCreatedModal";
 import { useCreateBookForm } from "./useCreateBookForm";
 import { CreateBookFormStepper } from "./components/CreateBookFormStepper/CreateBookFormStepper";
-import type { CreateBookForm } from "#book/api/types";
+import type { CreateBookForm } from "#book/forms/schemas";
 
 const route = getRouteApi("/create-book");
 

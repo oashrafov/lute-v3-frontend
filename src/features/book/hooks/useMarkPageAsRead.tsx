@@ -1,17 +1,16 @@
 import { getRouteApi } from "@tanstack/react-router";
-import { mutation } from "../api/mutation";
+import { mutation } from "../api/mutations";
 
 const route = getRouteApi("/books/$bookId/pages/$pageNum/");
 
 export function useMarkPageAsRead() {
   const { bookId, pageNum } = route.useParams();
-  const { mutate } = mutation.useEditBook();
+  const { mutate } = mutation.useMarkPageRead();
 
   return function (markRestAsKnown: boolean = false) {
     mutate({
-      id: bookId,
-      data: { action: "markPageAsRead", pageNum, markRestAsKnown },
-      userData: { showNotification: false },
+      params: { path: { bookId, pageNum } },
+      body: { markRestAsKnown },
     });
   };
 }

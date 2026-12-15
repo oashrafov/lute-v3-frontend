@@ -6,10 +6,10 @@ import {
 } from "#helpers/interactions-desktop";
 import { TermPopup } from "#term/components/TermPopup/TermPopup";
 import { TextItem } from "./TextItem";
-import type { WordTextitem } from "#book/api/types";
+import type { WordTextItem as WordTextItemData } from "#api/types";
 
 interface WordTextItemProps extends ComponentProps<typeof TextItem> {
-  data: WordTextitem;
+  data: WordTextItemData;
 }
 
 export function WordTextItem({ data, ...props }: WordTextItemProps) {
@@ -22,8 +22,8 @@ export function WordTextItem({ data, ...props }: WordTextItemProps) {
       onMouseOut={handleMouseOut}
     />
   );
-  return data.wordId ? (
-    <TermPopup id={data.wordId}>{textitem}</TermPopup>
+  return data.word.id ? (
+    <TermPopup id={data.word.id}>{textitem}</TermPopup>
   ) : (
     textitem
   );

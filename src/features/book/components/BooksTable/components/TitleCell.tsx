@@ -6,10 +6,10 @@ import {
   IconHeadphonesFilled,
 } from "@tabler/icons-react";
 import type { MRT_Row } from "mantine-react-table";
-import type { BooksListItem } from "#book/api/types";
+import type { BookListItem } from "#api/types";
 
 interface TitleCell {
-  row: MRT_Row<BooksListItem>;
+  row: MRT_Row<BookListItem>;
 }
 
 export function TitleCell({ row }: TitleCell) {
@@ -17,9 +17,9 @@ export function TitleCell({ row }: TitleCell) {
   const title = row.original.title;
   const currentPage = row.original.currentPage;
   const pageCount = row.original.pageCount;
-  const isCompleted = row.original.isCompleted;
-  const isArchived = row.original.isArchived;
-  const hasAudio = row.original.audioName;
+  const isCompleted = row.original.completed;
+  const isArchived = row.original.archived;
+  const hasAudio = row.original.audioFilename !== null;
 
   return (
     <Group gap={5} align="center" wrap="nowrap" maw={400}>

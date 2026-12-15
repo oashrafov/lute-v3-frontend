@@ -3,8 +3,8 @@ import { IconWorldWww } from "@tabler/icons-react";
 import { useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { TextInput } from "#common/TextInput/TextInput";
-import { mutation } from "#book/api/mutation";
-import type { CreateBookForm } from "#book/api/types";
+import { mutation } from "#book/api/mutations";
+import type { CreateBookForm } from "#book/forms/schemas";
 
 export function BookURLInput() {
   const { t } = useTranslation("form", { keyPrefix: "newBook" });
@@ -13,17 +13,26 @@ export function BookURLInput() {
     watch,
     setValue,
     getValues,
-    reset,
     clearErrors,
     formState: { errors },
   } = useFormContext<CreateBookForm>();
   const hasImportURL = !!watch("importUrl");
-  const { mutate, isPending } = mutation.useGenerateContentFromURL();
+  const { mutate, isPending } = mutation.useImportUrl();
 
   function handlePopulateFromUrl() {
     const url = getValues().importUrl;
     if (url) {
-      mutate(url, { onSuccess: (data) => reset(data) });
+      mutate(
+        { body: { url } },
+        {
+          // Fill in the imported fields and keep the rest of the form.
+          onSuccess: ({ title, text, sourceUri }) => {
+            setValue("title", title, { shouldValidate: true });
+            setValue("text", text, { shouldValidate: true });
+            setValue("source", sourceUri, { shouldValidate: true });
+          },
+        }
+      );
       setValue("importUrl", "");
     }
   }

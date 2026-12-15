@@ -1,21 +1,22 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { mutation } from "#book/api/mutation";
-import { query } from "#book/api/query";
-import { CreateBookFormSchema } from "#book/api/schemas";
+import { mutation } from "#book/api/mutations";
+import {
+  CreateBookFormSchema,
+  createBookFormDefaults,
+  toBookCreate,
+} from "#book/forms/schemas";
 
 export function useCreateBookForm(onSubmitSuccess: () => void) {
   const createBookMutation = mutation.useCreateBook();
-  const { data: formValues } = useSuspenseQuery(query.form());
 
   const methods = useForm<
     z.input<typeof CreateBookFormSchema>,
     unknown,
     z.output<typeof CreateBookFormSchema>
   >({
-    defaultValues: formValues,
+    defaultValues: createBookFormDefaults,
     resolver: zodResolver(CreateBookFormSchema),
     mode: "onBlur",
   });
@@ -29,7 +30,9 @@ export function useCreateBookForm(onSubmitSuccess: () => void) {
     methods,
     createBookMutation,
     onSubmit: methods.handleSubmit((data) =>
-      createBookMutation.mutate(data, { onSuccess: handleResetForm })
+      createBookMutation.mutate(toBookCreate(data), {
+        onSuccess: handleResetForm,
+      })
     ),
   };
 }

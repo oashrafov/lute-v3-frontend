@@ -24,16 +24,16 @@ export function TimeSlider(props: SliderProps) {
   function handleChangeTime(v: number) {
     player.currentTime = v;
     // optimize. changing currentTime triggers ontimeupdate cb and it causes another post request
-    mutateAudioData(audioData.id, undefined, v);
+    mutateAudioData(audioData.bookId, undefined, v);
   }
 
   useEffect(() => {
     const updateAudioPosition = throttle(() => {
-      mutateAudioData(audioData.id, undefined, player.currentTime);
+      mutateAudioData(audioData.bookId, undefined, player.currentTime);
     }, 2000);
     player.addEventListener("timeupdate", updateAudioPosition);
     return () => player.removeEventListener("timeupdate", updateAudioPosition);
-  }, [audioData.id, mutateAudioData, player]);
+  }, [audioData.bookId, mutateAudioData, player]);
 
   useEffect(() => {
     function resetPlayer() {

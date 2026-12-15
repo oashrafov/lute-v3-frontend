@@ -14,14 +14,12 @@ import { StatusCell } from "./components/StatusCell/StatusCell";
 import { TitleCell } from "./components/TitleCell";
 import { ActionsCell } from "./components/ActionsCell";
 import { query } from "#settings/api/queries";
-import type { BooksListItem } from "#book/api/types";
-import type { Shelf } from "#book/resources/types";
+import type { BookListItem } from "#api/types";
 
 export function useColumnDefinition(
   onSetColumnFilters: Dispatch<SetStateAction<MRT_ColumnFiltersState>>,
-  setEditedRow: Dispatch<SetStateAction<MRT_Row<BooksListItem> | null>>,
-  setShelf: Dispatch<SetStateAction<Shelf>>
-): MRT_ColumnDef<BooksListItem>[] {
+  setEditedRow: Dispatch<SetStateAction<MRT_Row<BookListItem> | null>>
+): MRT_ColumnDef<BookListItem>[] {
   const { data: appState } = useSuspenseQuery(query.appState());
   return useMemo(
     () => [
@@ -101,15 +99,9 @@ export function useColumnDefinition(
         header: "",
         columnDefType: "display",
         size: 0,
-        Cell: ({ row }) => (
-          <ActionsCell
-            row={row}
-            onEditedRow={setEditedRow}
-            onSetShelf={setShelf}
-          />
-        ),
+        Cell: ({ row }) => <ActionsCell row={row} onEditedRow={setEditedRow} />,
       },
     ],
-    [appState, onSetColumnFilters, setEditedRow, setShelf]
+    [appState, onSetColumnFilters, setEditedRow]
   );
 }

@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { getRouteApi } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useBookQuery } from "./useBookQuery";
-import { query } from "../api/query";
+import { query } from "../api/queries";
 
 const route = getRouteApi("/books/$bookId/pages/$pageNum/");
 

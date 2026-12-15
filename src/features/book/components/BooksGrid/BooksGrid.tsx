@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import {
   Group,
   InputLabel,
@@ -12,8 +12,11 @@ import { BooksGridTopToolbar } from "./components/BooksGridTopToolbar";
 import { BookCards } from "./components/BookCards";
 import { TABLE_PAGE_SIZE } from "#resources/constants";
 import { useMediaQuery } from "#hooks/useMediaQuery";
-import { query } from "#book/api/query";
+import { query } from "#book/api/queries";
+import { query as settingsQuery } from "#settings/api/queries";
 import type { Shelf } from "#book/resources/types";
+
+export type SortField = "title" | "lastRead" | "wordCount" | "unknownPercent";
 
 const PAGINATION = {
   pageIndex: 0,
@@ -28,23 +31,27 @@ export function BooksGrid() {
   const [pageSize, setPageSize] = useState(PAGINATION.pageSize);
   const [activeLang, setActiveLang] = useState("");
   const [globalFilter, setGlobalFilter] = useState("");
-  const [sorting, setSorting] = useState("");
-  const [sortingDirection, setSortDirection] = useState("desc");
+  const [sorting, setSorting] = useState<SortField | "">("");
+  const [sortingDirection, setSortDirection] = useState<"asc" | "desc">("desc");
+  const { data: appState } = useSuspenseQuery(settingsQuery.appState());
 
-  const searchParams = new URLSearchParams({
-    shelf: shelf,
-    start: `${(activePage - 1) * pageSize}`,
-    size: String(pageSize),
-    filters: JSON.stringify(
-      activeLang ? [{ id: "language", value: activeLang }] : []
-    ),
-    globalFilter: globalFilter ?? "",
-    sorting: JSON.stringify(
-      sorting ? [{ id: sorting, desc: sortingDirection === "desc" }] : []
-    ),
-  });
+  const { data } = useQuery(
+    query.list({
+      shelf,
+      page: activePage,
+      pageSize,
+      q: globalFilter || undefined,
+      languageId: appState.languageChoices.find(
+        (lang) => lang.name === activeLang
+      )?.id,
+      sort: sorting ? [`${sorting}:${sortingDirection}`] : undefined,
+    })
+  );
 
-  const { data } = useQuery(query.list(searchParams.toString()));
+  // The archived shelves are disabled once nothing is archived.
+  useEffect(() => {
+    if (data?.archivedCount === 0) setShelf("active");
+  }, [data?.archivedCount]);
 
   if (!data) return;
 
@@ -65,7 +72,7 @@ export function BooksGrid() {
       />
 
       <SimpleGrid cols={{ base: 1, xs: 2 }} mt={20}>
-        <BookCards books={data.data} onEditSuccess={() => setShelf("active")} />
+        <BookCards books={data.data} />
       </SimpleGrid>
 
       <Group justify="space-between" mt={20} style={{ rowGap: "10px" }}>

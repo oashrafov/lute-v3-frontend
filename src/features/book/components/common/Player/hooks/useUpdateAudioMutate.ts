@@ -1,34 +1,25 @@
 import { useCallback } from "react";
-import { mutation } from "#book/api/mutation";
-import { query } from "#book/api/query";
+import { mutation } from "#book/api/mutations";
 
+/**
+ * Save the player's audio data. Bookmarks are saved with a book update, which
+ * refetches the book so the player shows them. The position, saved over and
+ * over while the audio plays, is saved without refetching anything.
+ */
 export function useUpdateAudioMutate() {
-  const { mutate } = mutation.useEditBook();
+  const { mutate: updateBook } = mutation.useUpdateBook();
+  const { mutate: savePosition } = mutation.useSaveAudioPosition();
+
   return useCallback(
-    (id: number, bookmarks?: string, position?: number) => {
-      mutate(
-        {
-          id,
-          data: {
-            action: "updateAudioData",
-            bookmarks,
-            position,
-          },
-          userData: {
-            showNotification: false,
-          },
-        },
-        {
-          onSuccess: (...[, , , context]) => {
-            if (position == undefined) {
-              context.client.invalidateQueries({
-                queryKey: query.detail(id).queryKey,
-              });
-            }
-          },
-        }
-      );
+    (bookId: number, bookmarks?: number[], position?: number) => {
+      const params = { path: { bookId } };
+      if (bookmarks !== undefined) {
+        updateBook({ params, body: { audioBookmarks: bookmarks } });
+      }
+      if (position !== undefined) {
+        savePosition({ params, body: { audioPosition: position } });
+      }
     },
-    [mutate]
+    [updateBook, savePosition]
   );
 }
