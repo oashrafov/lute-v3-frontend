@@ -33,6 +33,16 @@ npx playwright test --project chromium -g "<test title>"   # one test
 
 The e2e run starts its own Lute backend (`e2e/start-backend.mjs`, port 5099, fresh demo data in a temp dir, from `LUTE_BACKEND_DIR`, default `../lute-v3`, using `LUTE_PYTHON`) and a production build served by `vite preview` (port 5175, built to `node_modules/.tmp/e2e-dist`). Tests share one backend and mutate its data, so they run with one worker. `demo.spec.ts` clears the demo data and is a separate project that depends on the `chromium` project — pass `--project chromium` when running a subset so it doesn't run. `e2e/helpers.ts` `failOnAppErrors()` fails a test on any page error, any `/api` response ≥ 400, or an error notification.
 
+Fresh demo data only has the shortcuts, settings and records a *new* Lute database creates, so the e2e run doesn't cover data that older Lute versions saved in other formats (see "Lute's shortcut format" below). When code reads stored data, think about how existing databases store it too, and add a test that saves the older format through the API.
+
+### Running e2e from Linux against the Windows checkout
+The repos live on a Windows host and are mounted into Linux (e.g. a sandbox). Both dependency installs are Windows-only. Leave them alone and set up Linux equivalents outside the repos:
+- **Backend:** `../lute-v3/.venv` is a Windows venv, so never recreate or modify it. Make a separate venv (`uv venv --python 3.12`), install `../lute-v3/pyproject.toml`'s `[project].dependencies` into it, and pass `LUTE_BACKEND_DIR=<abs path to lute-v3> LUTE_PYTHON=<venv>/bin/python`.
+- **Frontend:** `node_modules` comes from a Windows `npm install`. Its `.bin` shims exec `node.exe`, and it has no Linux rollup/esbuild binaries. Don't reinstall it. Instead:
+  - Put a `node.exe` shim (`#!/bin/sh` + `exec node "$@"`) on `PATH`.
+  - `npm install` `@rollup/rollup-linux-x64-gnu` and `@esbuild/linux-x64`, at the versions of `node_modules/rollup` and `node_modules/esbuild`, into a separate directory.
+  - Run Playwright directly: `NODE_PATH=<dir>/node_modules ESBUILD_BINARY_PATH=<dir>/node_modules/@esbuild/linux-x64/bin/esbuild node node_modules/@playwright/test/cli.js test …`. The same approach works for `tsc` and `eslint` (`node node_modules/typescript/bin/tsc -b`, `node node_modules/eslint/bin/eslint.js .`).
+
 ## Generated files — don't edit by hand
 
 - `src/api/schema.d.ts` — generated from `openapi/lute.json` by `scripts/api-types.mjs` (uses openapi-typesafe's Node API so `format: binary` becomes `Blob`). Both files are committed; when the backend API changes, run `api:sync` and commit both.
@@ -61,11 +71,18 @@ File-based routes in `src/routes/` are thin: they validate search params, prefet
 
 For router/query work, load the matching Intent skills (see above), e.g. `@tanstack/react-router#compositions/router-query`, `@tanstack/router-core#router-core/data-loading`, `#router-core/search-params`.
 
+### Lute's shortcut format
+Lute stores each shortcut as modifiers plus the physical key (`KeyboardEvent.code`), joined by `+` (`"Digit1"`, `"shift+KeyT"`), with sequence steps separated by spaces. The server-rendered Lute UI reads the same settings. Before LuteOrg/lute-v3#541, Lute stored the lowercased `KeyboardEvent.key` (`"1"`, `"shift+t"`, `"escape"`), and existing databases can still hold those values. `src/helpers/hotkeys.ts` converts both formats to TanStack hotkeys, but writes only the code format. It treats an unreadable key as unbound, and `ShortcutsProvider` doesn't rewrite a saved key the user hasn't changed.
+
 ### Other shared code
 - `src/resources/` — constants, menus, modals, notification builders (`errorMessage`), default table options (mantine-react-table), shared types.
 - `src/helpers/` — pure logic (reading-page interactions, statuses, text, bookmarks, table filters).
 - `src/store/globalContext.tsx` — app-wide UI state (main side menu).
 - `src/utils/i18n` + `src/locales/en/*.json` — i18next setup.
+
+## Known issues
+
+- **Dev only: the reader's loading overlay can stick on a page's first open.** In `npm run dev`, StrictMode runs `useProcessPage`'s effect twice. Both runs send `POST /api/books/{id}/pages/{n}/open` at the same time. If the page has words that aren't saved yet, the backend fails one of them with `UNIQUE constraint failed: words.WoTextLC, words.WoLgID` (500), and the overlay follows that request. Production builds, and so the e2e run, aren't affected. React 18 had it too, so it isn't a regression. It's unfixed because the fix (a frontend guard, or an idempotent open on the backend) is still undecided. When checking reader changes in dev, use a page that has been opened before.
 
 ## Conventions
 
