@@ -1,4 +1,8 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { AreaChart } from "@mantine/charts";
+import { Box } from "@mantine/core";
+import { ReadingStreak } from "#components/ReadingStreak/ReadingStreak";
+import { query } from "#settings/api/queries";
 
 const rawData = [
   {
@@ -525,20 +529,26 @@ const languages = ["spanish", "german", "greek", "russian", "italian"];
 // console.log(Object.keys(data).map((lang) => ({ data: data[lang] })));
 
 export function StatisticsPage() {
+  const { data: appState } = useSuspenseQuery(query.appState());
   return (
-    <AreaChart
-      // maxBarWidth={15}
-      p="lg"
-      type="stacked"
-      withLegend
-      // withPointLabels
-      areaProps={{ isAnimationActive: true }}
-      tooltipAnimationDuration={200}
-      h={300}
-      data={data}
-      dataKey="date"
-      series={languages.map((lang) => ({ name: lang, color: colors[lang] }))}
-      // curveType="linear"
-    />
+    <>
+      <Box pt="lg">
+        <ReadingStreak days={appState.readingStreak} />
+      </Box>
+      <AreaChart
+        // maxBarWidth={15}
+        p="lg"
+        type="stacked"
+        withLegend
+        // withPointLabels
+        areaProps={{ isAnimationActive: true }}
+        tooltipAnimationDuration={200}
+        h={300}
+        data={data}
+        dataKey="date"
+        series={languages.map((lang) => ({ name: lang, color: colors[lang] }))}
+        // curveType="linear"
+      />
+    </>
   );
 }

@@ -21,5 +21,10 @@
   },
   "settings": {
     "title": "General settings"
+  },
+  "readingStreak": {
+    "days_one": "{{count}}-day reading streak",
+    "days_other": "{{count}}-day reading streak",
+    "description": "Days in a row with a page read"
   }
 }
