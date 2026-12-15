@@ -72,4 +72,6 @@ For router/query work, load the matching Intent skills (see above), e.g. `@tanst
 - Prettier: double quotes, semicolons, `trailingComma: es5`, `bracketSameLine: true`, 80 cols. ESLint includes `@tanstack/eslint-plugin-query` strict config.
 - TypeScript is strict with `verbatimModuleSyntax` and `erasableSyntaxOnly` — use `import type` for types; no enums/namespaces/parameter properties.
 - Commits follow Conventional Commits with optional feature scope (`feat:`, `fix:`, `refactor(terms):`, `build:`, `test:`, `chore:`).
+- **No AI attribution:** never add a `Co-Authored-By: Claude …` trailer to commits, or a "Generated with Claude Code" footer to PRs.
+- **Author identity:** commits are authored as the user. If `git config user.name`/`user.email` are empty or a sandbox default (such as "agent"), take them from the user's own recent commits (`git log -1 --format='%an <%ae>'`) and pass them for that commit only: `git -c user.name=… -c user.email=… commit …`. Don't edit the repo's git config.
 - Docker: `docker/Dockerfile` builds the app and serves it with nginx on port 1007, proxying `/api` to `LUTE_BACKEND_URL` (template in `docker/nginx/`).
