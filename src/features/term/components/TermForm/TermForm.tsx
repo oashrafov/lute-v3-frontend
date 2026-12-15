@@ -26,7 +26,7 @@ import classes from "./TermForm.module.css";
 interface TermFormProps {
   /** Omit for a blank new term. */
   term?: Term;
-  translationFieldRef?: RefObject<HTMLTextAreaElement>;
+  translationFieldRef?: RefObject<HTMLTextAreaElement | null>;
   onSetTermText?: (text: string) => void;
   onSubmitSuccess?: () => void;
   /**

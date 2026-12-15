@@ -1,4 +1,4 @@
-import { cloneElement, type ReactElement } from "react";
+import { cloneElement, type HTMLAttributes, type ReactElement } from "react";
 import { Popover } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { useQuery } from "@tanstack/react-query";
@@ -7,7 +7,7 @@ import { query } from "#term/api/queries";
 
 interface TermPopupProps {
   id: number;
-  children: ReactElement;
+  children: ReactElement<HTMLAttributes<HTMLElement>>;
 }
 
 export function TermPopup({ children, id }: TermPopupProps) {

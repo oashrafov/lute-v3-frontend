@@ -7,7 +7,7 @@ import { TEXTITEM_CLASS } from "#resources/constants";
 import type { TextitemElement } from "#resources/types";
 
 interface ContextMenu {
-  areaRef: RefObject<HTMLDivElement>;
+  areaRef: RefObject<HTMLDivElement | null>;
 }
 
 interface Coords {

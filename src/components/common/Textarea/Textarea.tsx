@@ -10,7 +10,7 @@ import {
 interface Textarea<T extends FieldValues> extends TextareaProps {
   name: Path<T>;
   control: Control<T>;
-  inputRef?: RefObject<HTMLTextAreaElement>;
+  inputRef?: RefObject<HTMLTextAreaElement | null>;
 }
 
 export function Textarea<T extends FieldValues>({

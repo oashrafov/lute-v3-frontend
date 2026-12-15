@@ -1,4 +1,4 @@
-import type { Dispatch, SetStateAction } from "react";
+import type { Dispatch, ReactElement, SetStateAction } from "react";
 import { Badge } from "@mantine/core";
 import { IconCheck, IconMinus } from "@tabler/icons-react";
 import type { MRT_ColumnFiltersState } from "mantine-react-table";
@@ -9,7 +9,7 @@ interface StatusCell {
   badgeLabel: string;
 }
 
-const statusObj: Record<number, { id: number; icon: JSX.Element }> = {
+const statusObj: Record<number, { id: number; icon: ReactElement }> = {
   98: {
     id: 7,
     icon: <IconMinus size={16} />,

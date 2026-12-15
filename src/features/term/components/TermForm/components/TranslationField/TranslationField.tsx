@@ -9,7 +9,7 @@ import classes from "../../TermForm.module.css";
 
 interface TranslationField extends Omit<TextareaProps, "name"> {
   control: Control<TermForm>;
-  inputRef?: RefObject<HTMLTextAreaElement>;
+  inputRef?: RefObject<HTMLTextAreaElement | null>;
 }
 
 export function TranslationField({

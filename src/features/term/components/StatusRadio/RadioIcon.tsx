@@ -1,7 +1,8 @@
+import type { ReactNode } from "react";
 import { Text } from "@mantine/core";
 
 interface RadioIcon {
-  label: string | JSX.Element;
+  label: ReactNode;
 }
 
 export function RadioIcon({ label, ...props }: RadioIcon) {

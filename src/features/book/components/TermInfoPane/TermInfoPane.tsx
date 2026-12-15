@@ -12,7 +12,7 @@ import { useTermDeletedHandler } from "#book/hooks/useTermDeletedHandler";
 
 interface TermInfoPane {
   term: Term;
-  translationFieldRef: RefObject<HTMLTextAreaElement>;
+  translationFieldRef: RefObject<HTMLTextAreaElement | null>;
   showPronunciationField?: boolean;
 }
 

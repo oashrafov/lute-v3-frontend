@@ -10,7 +10,7 @@ interface ContextMenuArea {
 
 export function ContextMenuArea({ children }: ContextMenuArea) {
   const { clearActiveTerm } = useActiveTermContext();
-  const contextMenuAreaRef = useRef(null);
+  const contextMenuAreaRef = useRef<HTMLDivElement>(null);
 
   function handleClickOutside(e: MouseEvent) {
     const res = hasClickedOutsideText(e);
