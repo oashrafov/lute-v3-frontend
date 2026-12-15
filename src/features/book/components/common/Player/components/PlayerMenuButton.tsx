@@ -1,14 +1,10 @@
-import { forwardRef, type ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithRef } from "react";
 import { ActionIcon } from "@mantine/core";
 import { IconChevronDown } from "@tabler/icons-react";
 
-export const PlayerMenuButton = forwardRef<
-  HTMLButtonElement,
-  ComponentPropsWithoutRef<"button">
->(function PlayerMenuButton(props, ref) {
+export function PlayerMenuButton(props: ComponentPropsWithRef<"button">) {
   return (
     <ActionIcon
-      ref={ref}
       size={24}
       p={0}
       variant="transparent"
@@ -19,4 +15,4 @@ export const PlayerMenuButton = forwardRef<
       <IconChevronDown />
     </ActionIcon>
   );
-});
+}

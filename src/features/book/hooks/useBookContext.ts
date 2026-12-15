@@ -1,8 +1,8 @@
-import { useContext } from "react";
+import { use } from "react";
 import { BookContext } from "../store/bookContext";
 
 export function useBookContext() {
-  const context = useContext(BookContext);
+  const context = use(BookContext);
 
   if (!context) {
     throw new Error("Can't use outside of context");

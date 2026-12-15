@@ -24,9 +24,9 @@ function PlayerProvider({ children }: { children: ReactNode }) {
   const [skipAmount, setSkipAmount] = useState(initialState.skipAmount);
 
   return (
-    <PlayerContext.Provider value={{ skipAmount, setSkipAmount, player }}>
+    <PlayerContext value={{ skipAmount, setSkipAmount, player }}>
       {children}
-    </PlayerContext.Provider>
+    </PlayerContext>
   );
 }
 

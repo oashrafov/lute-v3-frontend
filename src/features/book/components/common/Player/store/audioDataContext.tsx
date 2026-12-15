@@ -12,11 +12,7 @@ function AudioDataProvider({ children }: { children: ReactNode }) {
     () => (data.audio ? { ...data.audio, bookId: data.id } : null),
     [data]
   );
-  return (
-    <AudioDataContext.Provider value={audioData}>
-      {children}
-    </AudioDataContext.Provider>
-  );
+  return <AudioDataContext value={audioData}>{children}</AudioDataContext>;
 }
 
 export { AudioDataProvider, AudioDataContext };

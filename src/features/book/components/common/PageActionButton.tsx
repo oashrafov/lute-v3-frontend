@@ -1,15 +1,13 @@
-import { forwardRef, type ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithRef } from "react";
 import { ActionIcon } from "@mantine/core";
 import type { TablerIcon } from "@tabler/icons-react";
 
-export const PageActionButton = forwardRef<
-  HTMLButtonElement,
-  ComponentPropsWithoutRef<"button"> & { icon: TablerIcon }
->(function PageActionButton(props, ref) {
-  const { icon: Icon, ...rest } = props;
+export function PageActionButton({
+  icon: Icon,
+  ...rest
+}: ComponentPropsWithRef<"button"> & { icon: TablerIcon }) {
   return (
     <ActionIcon
-      ref={ref}
       size={24}
       {...rest}
       variant="transparent"
@@ -19,4 +17,4 @@ export const PageActionButton = forwardRef<
       <Icon />
     </ActionIcon>
   );
-});
+}

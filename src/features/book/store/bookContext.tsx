@@ -29,7 +29,7 @@ function BookContextProvider({ children }: { children: ReactNode }) {
   ] = useDisclosure(false);
 
   return (
-    <BookContext.Provider
+    <BookContext
       value={{
         drawer: {
           isOpen: isDrawerOpen,
@@ -45,7 +45,7 @@ function BookContextProvider({ children }: { children: ReactNode }) {
         },
       }}>
       {children}
-    </BookContext.Provider>
+    </BookContext>
   );
 }
 

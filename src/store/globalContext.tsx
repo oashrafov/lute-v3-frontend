@@ -23,7 +23,7 @@ function GlobalContextProvider({ children }: { children: ReactNode }) {
   ] = useDisclosure(false);
 
   return (
-    <GlobalContext.Provider
+    <GlobalContext
       value={{
         mainSideMenu: {
           isOpen: isMainSideMenuOpen,
@@ -33,7 +33,7 @@ function GlobalContextProvider({ children }: { children: ReactNode }) {
         },
       }}>
       {children}
-    </GlobalContext.Provider>
+    </GlobalContext>
   );
 }
 

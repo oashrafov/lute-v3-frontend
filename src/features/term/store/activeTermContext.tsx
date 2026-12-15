@@ -87,11 +87,7 @@ function ActiveTermProvider({ children }: { children: ReactNode }) {
     [activeTerm, functions]
   );
 
-  return (
-    <ActiveTermContext.Provider value={value}>
-      {children}
-    </ActiveTermContext.Provider>
-  );
+  return <ActiveTermContext value={value}>{children}</ActiveTermContext>;
 }
 
 export { ActiveTermProvider, ActiveTermContext };

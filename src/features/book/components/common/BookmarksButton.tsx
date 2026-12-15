@@ -1,10 +1,7 @@
-import { forwardRef, type ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithRef } from "react";
 import { IconBookmarksFilled } from "@tabler/icons-react";
 import { PageActionButton } from "./PageActionButton";
 
-export const BookmarksButton = forwardRef<
-  HTMLButtonElement,
-  ComponentPropsWithoutRef<"button">
->(function BookmarksButton(props, ref) {
-  return <PageActionButton ref={ref} icon={IconBookmarksFilled} {...props} />;
-});
+export function BookmarksButton(props: ComponentPropsWithRef<"button">) {
+  return <PageActionButton icon={IconBookmarksFilled} {...props} />;
+}

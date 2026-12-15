@@ -1,12 +1,13 @@
-import { forwardRef, type ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithRef } from "react";
 import type { TextItem as TextItemData } from "#api/types";
 import { DEFAULT_HIGHLIGHT_TYPE, TEXTITEM_CLASS } from "#resources/constants";
 
-export const TextItem = forwardRef<
-  HTMLSpanElement,
-  ComponentPropsWithoutRef<"span"> & { data: TextItemData }
->(function TextItem(props, ref) {
-  const { data, id, className, ...restProps } = props;
+export function TextItem({
+  data,
+  id,
+  className,
+  ...restProps
+}: ComponentPropsWithRef<"span"> & { data: TextItemData }) {
   const { word } = data;
 
   const classes =
@@ -17,7 +18,6 @@ export const TextItem = forwardRef<
 
   return (
     <span
-      ref={ref}
       id={String(data.id)}
       className={classes}
       data-lang-id={word?.languageId}
@@ -34,4 +34,4 @@ export const TextItem = forwardRef<
       {data.displayText}
     </span>
   );
-});
+}
