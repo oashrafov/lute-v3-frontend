@@ -1817,6 +1817,8 @@ export interface components {
             tutorialBookId: number | null;
             languageChoices: components["schemas"]["LanguageChoice"][];
             bookTags: string[];
+            /** @description Consecutive days with a page read, up to today (or yesterday, if nothing is read yet today). */
+            readingStreak: number;
         };
         AppInfo: {
             version: string;
@@ -1828,6 +1830,7 @@ export interface components {
         Settings: {
             openDictionaryPopupInNewTab: boolean;
             stopAudioOnTermSelection: boolean;
+            showStreakOnHome: boolean;
             statsCalculationSampleSize: number;
             termPopupPromoteParentTranslation: boolean;
             termPopupShowComponents: boolean;
@@ -2005,7 +2008,7 @@ export interface components {
             splitBy: "paragraphs" | "sentences";
             /**
              * Format: binary
-             * @description One of: mp3, m4a, wav, ogg, opus, aac, flac, webm.
+             * @description One of: mp3, m4a, m4b, wav, ogg, opus, aac, flac, webm.
              */
             audioFile?: Blob;
         };
@@ -2052,7 +2055,7 @@ export interface components {
         AudioFile: {
             /**
              * Format: binary
-             * @description One of: mp3, m4a, wav, ogg, opus, aac, flac, webm.
+             * @description One of: mp3, m4a, m4b, wav, ogg, opus, aac, flac, webm.
              */
             audioFile: Blob;
         };

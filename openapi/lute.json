@@ -2360,6 +2360,12 @@
             "items": {
               "type": "string"
             }
+          },
+          "readingStreak": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9223372036854776000,
+            "description": "Consecutive days with a page read, up to today (or yesterday, if nothing is read yet today)."
           }
         },
         "required": [
@@ -2368,6 +2374,7 @@
           "hasLanguages",
           "isDemoData",
           "languageChoices",
+          "readingStreak",
           "tutorialBookId"
         ],
         "additionalProperties": false
@@ -2404,6 +2411,9 @@
             "type": "boolean"
           },
           "stopAudioOnTermSelection": {
+            "type": "boolean"
+          },
+          "showStreakOnHome": {
             "type": "boolean"
           },
           "statsCalculationSampleSize": {
@@ -2465,6 +2475,7 @@
           "openDictionaryPopupInNewTab",
           "shouldAutoBackup",
           "shouldBackupWarn",
+          "showStreakOnHome",
           "statsCalculationSampleSize",
           "stopAudioOnTermSelection",
           "termPopupPromoteParentTranslation",
@@ -3056,7 +3067,7 @@
             ]
           },
           "audioFile": {
-            "description": "One of: mp3, m4a, wav, ogg, opus, aac, flac, webm.",
+            "description": "One of: mp3, m4a, m4b, wav, ogg, opus, aac, flac, webm.",
             "type": "string",
             "format": "binary"
           }
@@ -3232,7 +3243,7 @@
         "type": "object",
         "properties": {
           "audioFile": {
-            "description": "One of: mp3, m4a, wav, ogg, opus, aac, flac, webm.",
+            "description": "One of: mp3, m4a, m4b, wav, ogg, opus, aac, flac, webm.",
             "type": "string",
             "format": "binary"
           }
