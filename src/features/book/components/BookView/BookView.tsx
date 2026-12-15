@@ -5,12 +5,14 @@ import { PlayerProvider } from "../common/Player/store/playerContext";
 import { AudioDataProvider } from "../common/Player/store/audioDataContext";
 import { usePrefetchPages } from "#book/hooks/usePrefetchPages";
 import { useReaderHotkeys } from "#book/hooks/useReaderHotkeys";
+import { useResetOnPageChange } from "#book/hooks/useResetOnPageChange";
 import { useView } from "#book/hooks/useView";
 
 export function BookView() {
   const { view } = useView();
   usePrefetchPages();
   useReaderHotkeys();
+  useResetOnPageChange();
 
   return (
     <>

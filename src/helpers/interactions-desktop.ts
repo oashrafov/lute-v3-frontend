@@ -170,6 +170,15 @@ function _singleWordClicked(e: MouseEvent): ActiveTerm {
   return null;
 }
 
+/** Forget the cursor and every selection, e.g. when the page changes. */
+export function resetCursor() {
+  currentTermOrder = -1;
+  clearAllMarked();
+  clearAllHovered();
+  _clearRangeSelection();
+  selectionStart = null;
+}
+
 function _updateSelection(textitem: WordElement) {
   clearAllMarked();
   clearAllMultiterm();

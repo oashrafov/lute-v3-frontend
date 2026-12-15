@@ -54,3 +54,34 @@ test("mark the rest as known, then mark the page read and go to the next", async
     })
     .toBe(2);
 });
+
+test("the term picked on a page is cleared on the next page", async ({
+  page,
+  request,
+}) => {
+  const [first, second] = [newWord(), newWord()];
+  const bookId = await createBook(request, {
+    title: `Page change ${first}`,
+    text: `${first} ${newWord()}.\n---\n${second} ${newWord()}.`,
+  });
+  const termField = page.getByPlaceholder("Term", { exact: true });
+
+  await openReader(page, bookId, 1);
+  await word(page, first).click();
+  await expect(termField).toHaveValue(first);
+
+  // Next page, without marking this one read.
+  await page
+    .locator("button:has(svg.tabler-icon-square-rounded-chevron-right-filled)")
+    .first()
+    .click();
+  await page.waitForURL(`**/books/${bookId}/pages/2`);
+  await expect(word(page, second)).toBeVisible();
+  await expect(termField).toBeHidden();
+  await expect(page.locator(".textitem.marked")).toHaveCount(0);
+
+  // The cursor starts again from the page's first word.
+  await page.mouse.move(0, 0);
+  await page.keyboard.press("ArrowRight");
+  await expect(word(page, second)).toHaveClass(/\bmarked\b/);
+});
