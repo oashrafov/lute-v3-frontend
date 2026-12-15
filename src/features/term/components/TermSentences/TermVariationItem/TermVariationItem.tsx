@@ -1,11 +1,11 @@
 import { Divider, List, ListItem, Paper, Text } from "@mantine/core";
-import type { SentenceReferenceData } from "#term/api/types";
+import type { Reference } from "#api/types";
 import { SentenceReference } from "../SentenceReference/SentenceReference";
 import classes from "./TermVariationItem.module.css";
 
 interface TermVariationItem {
   term: string;
-  references: SentenceReferenceData[];
+  references: Reference[];
 }
 
 export function TermVariationItem({ term, references }: TermVariationItem) {
@@ -15,7 +15,9 @@ export function TermVariationItem({ term, references }: TermVariationItem) {
       <Divider />
       <List px={16} py={8} listStyleType="disc" spacing="sm">
         {references.map((reference) => (
-          <ListItem key={reference.id} pl={0}>
+          <ListItem
+            key={`${reference.bookId}-${reference.pageNumber}-${reference.sentenceId}`}
+            pl={0}>
             <SentenceReference data={reference} />
           </ListItem>
         ))}

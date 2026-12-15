@@ -1,8 +1,8 @@
 import type { MRT_ColumnDef } from "mantine-react-table";
 import { EditButtonsCell } from "../EditButtonsCell/EditButtonsCell";
-import type { Tag } from "#term/api/types";
+import type { TermTag } from "#api/types";
 
-export const columnDefinition = (): MRT_ColumnDef<Tag>[] => [
+export const columnDefinition = (): MRT_ColumnDef<TermTag>[] => [
   {
     accessorKey: "text",
     header: "TAG",

@@ -191,8 +191,7 @@ function _getFirstSelectedElementOrder() {
 
 function _getRangeSelectionText(selected: TextitemElement[]) {
   const textParts = selected.map((el) => el.dataset.text);
-  const cleanText = textParts.join("").trim();
-  return cleanText.replace(/\//g, "LUTESLASH");
+  return textParts.join("").trim();
 }
 
 function _clearRangeSelection() {

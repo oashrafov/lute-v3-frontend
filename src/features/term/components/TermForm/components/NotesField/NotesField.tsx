@@ -2,7 +2,7 @@ import type { Control } from "react-hook-form";
 import type { TextareaProps } from "@mantine/core";
 import { IconNote } from "@tabler/icons-react";
 import { Textarea } from "#common/Textarea/Textarea";
-import type { TermForm } from "#term/api/types";
+import type { TermForm } from "#term/forms/schemas";
 import classes from "../../TermForm.module.css";
 
 interface NotesField extends Omit<TextareaProps, "name"> {

@@ -10,11 +10,11 @@ import { useActiveTermContext } from "#term/hooks/useActiveTermContext";
 import { useBookContext } from "./useBookContext";
 import { useView } from "./useView";
 import { query } from "#settings/api/queries";
-import { mutation } from "#term/api/mutation";
+import { mutation } from "#term/api/mutations";
 import { getHovered, getMarked } from "#helpers/text";
 import { copyUnitText } from "#helpers/copy";
 import type { TextitemElement } from "#resources/types";
-import type { TermForm } from "#term/api/types";
+import type { StatusUpdate } from "#helpers/status";
 
 type TextResult = { text: string; textitems: TextitemElement[] };
 type FnResult<T> = T | Promise<T>;
@@ -40,7 +40,7 @@ export function useShortcutCallbackMapping() {
   });
   const { setView, toggleFocus } = useView();
   const { setActiveTerm, clearActiveTerm } = useActiveTermContext();
-  const { mutate: editTerm } = mutation.useEditTerm();
+  const { mutate: updateStatuses } = mutation.useBulkUpdateStatus();
 
   const moveCursorToPrevItem = useCallback(
     (elementType: Parameters<typeof handleMoveSelection>[0]) => () => {
@@ -64,17 +64,18 @@ export function useShortcutCallbackMapping() {
 
   const withPost = useCallback(
     <Args extends number>(
-      fn: (arg: Args) => Pick<TermForm, "id" | "status">[] | undefined,
+      fn: (arg: Args) => StatusUpdate[] | undefined,
       arg: Args
     ) => {
       return () => {
         const data = fn(arg);
-        if (data) {
-          editTerm(data);
+        // The bulk update needs at least one term.
+        if (data?.length) {
+          updateStatuses(data);
         }
       };
     },
-    [editTerm]
+    [updateStatuses]
   );
 
   // Shortcut ids to their actions.

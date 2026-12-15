@@ -12,6 +12,7 @@ import { useView } from "#book/hooks/useView";
 import { useBookQuery } from "#book/hooks/useBookQuery";
 import { useTermQuery } from "#term/hooks/useTermQuery";
 import { useBookContext } from "#book/hooks/useBookContext";
+import { useTermDeletedHandler } from "#book/hooks/useTermDeletedHandler";
 import { query } from "#language/api/queries";
 
 export function FocusView() {
@@ -22,6 +23,7 @@ export function FocusView() {
   const { data: language } = useSuspenseQuery(query.detail(book.languageId));
   const { activeTerm } = useActiveTermContext();
   const [showDicts, setShowDicts] = useState(false);
+  const handleTermDeleted = useTermDeletedHandler();
 
   const show = view === "focus";
   const isTermActive =
@@ -52,6 +54,7 @@ export function FocusView() {
               term={term}
               showPronunciation={language.showPronunciation}
               languageId={book.languageId}
+              onDeleteSuccess={handleTermDeleted}
             />
           )}
         </Paper>

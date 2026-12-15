@@ -1,12 +1,11 @@
-import type { TermSuggestion } from "#term/api/types";
+import type { TermMatch } from "#api/types";
 import { TERM_SUGGESTION_STR_MAX_LEN } from "#resources/constants";
 
-function _createSuggestionString(suggestion: TermSuggestion) {
-  const txt = decodeURIComponent(suggestion.text);
-  let t = suggestion.translation ?? "";
+function _createSuggestionString(match: TermMatch) {
+  let t = match.translation;
 
   if (t == "") {
-    return txt;
+    return match.text;
   }
 
   t = t.replaceAll("\n", "; ").replaceAll("\r", "");
@@ -14,13 +13,13 @@ function _createSuggestionString(suggestion: TermSuggestion) {
     t = t.substring(0, TERM_SUGGESTION_STR_MAX_LEN) + "...";
   }
 
-  return `${txt} (${t})`;
+  return `${match.text} (${t})`;
 }
 
-export function buildSuggestionsList(suggestions: TermSuggestion[]) {
-  return suggestions.map((suggestion) => ({
-    value: suggestion.text,
-    suggestion: _createSuggestionString(suggestion),
-    status: suggestion.status,
+export function buildSuggestionsList(matches: TermMatch[]) {
+  return matches.map((match) => ({
+    value: match.text,
+    suggestion: _createSuggestionString(match),
+    status: match.status,
   }));
 }

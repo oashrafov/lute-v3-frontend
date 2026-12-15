@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { query as termQuery } from "#term/api/query";
+import { query as termQuery } from "#term/api/queries";
 import { NewTermPage } from "#pages/NewTermPage";
 
 export const Route = createFileRoute("/terms/create-new")({

@@ -1,7 +1,11 @@
 import type { Status, TextitemElement } from "#resources/types";
-import type { TermForm } from "#term/api/types";
 import { clamp } from "#utils/utils";
 import { getHovered, getMarked } from "./text";
+
+export interface StatusUpdate {
+  id: number;
+  status: Status;
+}
 
 function _getTextitemsStatusData(textitems: TextitemElement[]) {
   type Data = Record<string, number[]>;
@@ -43,7 +47,7 @@ function _getShiftedStatusData(
 
 export function shiftStatusForSelected(
   shiftBy: number
-): Pick<TermForm, "id" | "status">[] | undefined {
+): StatusUpdate[] | undefined {
   const textitems = getMarked().concat(getHovered());
   if (!textitems.length) return;
 
@@ -59,7 +63,7 @@ export function shiftStatusForSelected(
 
 export function setStatusForSelected(
   status: Status
-): Pick<TermForm, "id" | "status">[] | undefined {
+): StatusUpdate[] | undefined {
   const termIds = getMarked()
     .concat(getHovered())
     .map((textitem) => Number(textitem.dataset.wordId));
@@ -69,7 +73,7 @@ export function setStatusForSelected(
   const res = termIds.map((id) => ({
     id,
     status,
-  })) as Pick<TermForm, "id" | "status">[];
+  })) as StatusUpdate[];
 
   return res;
 }

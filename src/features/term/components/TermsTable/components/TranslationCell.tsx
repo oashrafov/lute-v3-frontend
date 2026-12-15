@@ -1,26 +1,20 @@
 import { Text } from "@mantine/core";
 import type { MRT_Row } from "mantine-react-table";
-import type { TermsListItem } from "#term/api/types";
+import type { TermListItem } from "#api/types";
 import { TermImagePopover } from "../../TermImagePopover/TermImagePopover";
 
 interface TranslationCell {
-  row: MRT_Row<TermsListItem>;
+  row: MRT_Row<TermListItem>;
 }
 
 export function TranslationCell({ row }: TranslationCell) {
-  const img = row.original.imageSource;
-  const langId = row.original.languageId;
+  const img = row.original.imageUrl;
   return (
     <>
       <Text size="sm" component="span" style={{ whiteSpace: "pre" }}>
         {row.original.translation}
       </Text>
-      {img && (
-        <TermImagePopover
-          position="right"
-          imageName={`userimages/${langId}/${img}`}
-        />
-      )}
+      {img && <TermImagePopover position="right" src={img} />}
     </>
   );
 }

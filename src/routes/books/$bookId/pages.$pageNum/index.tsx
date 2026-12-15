@@ -11,7 +11,7 @@ import { isApiError } from "#api/errors";
 import { query as bookQuery } from "#book/api/queries";
 import { query as settingsQuery } from "#settings/api/queries";
 import { query as langQuery } from "#language/api/queries";
-import { query as termQuery } from "#term/api/query";
+import { query as termQuery } from "#term/api/queries";
 
 type TermIds = number[];
 

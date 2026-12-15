@@ -5,7 +5,7 @@ import { IconSitemap } from "@tabler/icons-react";
 import { MAX_TERM_SUGGESTIONS } from "#resources/constants";
 import { TagsField } from "#common/TagsField/TagsField";
 import { useParentTagsFieldOptionsQuery } from "./useParentTagsFieldOptionsQuery";
-import type { TermForm } from "#term/api/types";
+import type { TermForm } from "#term/forms/schemas";
 import classes from "../../TermForm.module.css";
 
 interface ParentTagsField {

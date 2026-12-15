@@ -1,8 +1,7 @@
 import { Box, Group, Image, Text, Tooltip } from "@mantine/core";
 import { TagsGroup } from "#common/TagsGroup/TagsGroup";
 import { TermPopupContentSection } from "./TermPopupContentSection";
-import type { TermPopup } from "#term/api/types";
-import { BACKEND_URL } from "#resources/constants";
+import type { TermPopup } from "#api/types";
 
 interface TermPopupContent {
   data: TermPopup;
@@ -20,12 +19,11 @@ export function TermPopupContent({ data }: TermPopupContent) {
 
       {data.pronunciation && <em>{data.pronunciation}</em>}
 
-      {data.imageData &&
-        Object.entries(data.imageData).map(([img, tooltip]) => (
-          <Tooltip key={img} label={tooltip}>
-            <Image fit="cover" w={150} h={150} src={`${BACKEND_URL}${img}`} />
-          </Tooltip>
-        ))}
+      {data.images.map((image) => (
+        <Tooltip key={image.url} label={image.terms.join(", ")}>
+          <Image fit="cover" w={150} h={150} src={image.url} />
+        </Tooltip>
+      ))}
 
       {data.translation && (
         <Text mt="sm" dangerouslySetInnerHTML={{ __html: data.translation }} />

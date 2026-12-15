@@ -6,10 +6,10 @@ import type { MRT_TableInstance } from "mantine-react-table";
 import { TermActions } from "./TermActions";
 import { TableTopToolbar } from "#common/TableTopToolbar/TableTopToolbar";
 import { TableTopToolbarDefaultItems } from "#common/TableTopToolbarDefaultItems/TableTopToolbarDefaultItems";
-import type { TermsListItem } from "#term/api/types";
+import type { TermListItem } from "#api/types";
 
 interface TopToolbar {
-  table: MRT_TableInstance<TermsListItem>;
+  table: MRT_TableInstance<TermListItem>;
   showParentsOnly: boolean;
   onShowParentsOnly: Dispatch<SetStateAction<boolean>>;
   onSetEditModalOpened: (state: boolean) => void;

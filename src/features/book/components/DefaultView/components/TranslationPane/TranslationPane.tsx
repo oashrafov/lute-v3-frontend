@@ -5,12 +5,12 @@ import { Box, ScrollAreaAutosize } from "@mantine/core";
 import { VerticalPanels } from "../ResizablePanels/VerticalPanels";
 import { DictsPane } from "#language/components/DictsPane/DictsPane";
 import { TermInfoPane } from "#book/components/TermInfoPane/TermInfoPane";
-import type { TermForm } from "#term/api/types";
+import type { Term } from "#api/types";
 import { query } from "#language/api/queries";
 import classes from "./TranslationPane.module.css";
 
 interface TranslationPane {
-  term: TermForm;
+  term: Term;
 }
 
 export function TranslationPane({ term }: TranslationPane) {

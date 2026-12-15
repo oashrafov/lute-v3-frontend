@@ -3,14 +3,15 @@ import { useQuery } from "@tanstack/react-query";
 import { Box, Tabs } from "@mantine/core";
 import { TermForm } from "#term/components/TermForm/TermForm";
 import { useActiveTermContext } from "#term/hooks/useActiveTermContext";
-import type { TermForm as TTermForm } from "#term/api/types";
-import { query } from "#term/api/query";
+import type { Term } from "#api/types";
+import { query } from "#term/api/queries";
 import { TermVariationsList } from "#term/components/TermSentences/TermVariationsList/TermVariationsList";
 import { PageSpinner } from "#common/PageSpinner/PageSpinner";
 import { useBookQuery } from "#book/hooks/useBookQuery";
+import { useTermDeletedHandler } from "#book/hooks/useTermDeletedHandler";
 
 interface TermInfoPane {
-  term: TTermForm;
+  term: Term;
   translationFieldRef: RefObject<HTMLTextAreaElement>;
   showPronunciationField?: boolean;
 }
@@ -21,8 +22,9 @@ export function TermInfoPane({
   showPronunciationField,
 }: TermInfoPane) {
   const { data: book } = useBookQuery();
-  const { data } = useQuery(query.sentences(term.text, book.languageId));
+  const { data } = useQuery(query.references(book.languageId, term.text));
   const { clearActiveTerm } = useActiveTermContext();
+  const handleTermDeleted = useTermDeletedHandler();
 
   return (
     <Tabs defaultValue="termform">
@@ -41,6 +43,7 @@ export function TermInfoPane({
             showPronunciation={showPronunciationField}
             translationFieldRef={translationFieldRef}
             onSubmitSuccess={clearActiveTerm}
+            onDeleteSuccess={handleTermDeleted}
             languageId={book.languageId}
           />
         </Box>

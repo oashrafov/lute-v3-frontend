@@ -18,15 +18,24 @@ import { TermImagePopover } from "../TermImagePopover/TermImagePopover";
 import { FormButtons } from "#common/FormButtons/FormButtons";
 import { StatusRadio } from "../StatusRadio/StatusRadio";
 import { useTermForm } from "./useTermForm";
-import { query } from "#term/api/query";
-import type { TermForm } from "#term/api/types";
+import { query } from "#term/api/queries";
+import { toSavedStatus } from "#term/forms/schemas";
+import type { Term, TermStatus } from "#api/types";
 import classes from "./TermForm.module.css";
 
 interface TermFormProps {
-  term?: TermForm;
+  /** Omit for a blank new term. */
+  term?: Term;
   translationFieldRef?: RefObject<HTMLTextAreaElement>;
   onSetTermText?: (text: string) => void;
   onSubmitSuccess?: () => void;
+  /**
+   * Called after the term is deleted (DELETE, not a status change). It must
+   * stop showing the term's data (close the form, leave the term's page)
+   * before the form drops the term's cached data. Without it,
+   * onSubmitSuccess is called.
+   */
+  onDeleteSuccess?: () => void | Promise<unknown>;
   showPronunciation?: boolean;
   showNotes?: boolean;
   languageId?: number;
@@ -39,39 +48,39 @@ export function TermForm({
   translationFieldRef,
   onSetTermText,
   onSubmitSuccess,
+  onDeleteSuccess,
   languageId,
 }: TermFormProps) {
   const { textDirectionMap } = useRouteContext({ from: "__root__" });
   const textDirection = languageId ? textDirectionMap[languageId] : "ltr";
 
   const { data: tags } = useSuspenseQuery(query.tagSuggestions());
-  const editMode = !!(term && term.id !== null);
-  const prefilledMode = !!(term && term.id === null && term.originalText);
+  const editMode = term !== undefined && term.id !== null;
+  const prefilledMode = term !== undefined && term.id === null;
 
   const {
     methods: { control, getValues, setValue, watch },
     onSubmit,
     handleDeleteTerm,
-  } = useTermForm(editMode, prefilledMode, term, onSubmitSuccess);
+  } = useTermForm(term, languageId, onSubmitSuccess, onDeleteSuccess);
 
-  const hasText = !!watch("originalText");
-  const numOfParents = watch("parents", []).length;
-  const termImage = getValues().imageSource;
+  const hasText = !!watch("text");
+  const numOfParents = watch("parents").length;
 
   const [notesOpened, setNotesOpened] = useState(showNotes);
   const [pronunciationOpened, setPronunciationOpened] =
     useState(showPronunciation);
 
   function handleParentSubmit(val: string) {
-    const obj = JSON.parse(val);
+    const parent: { value: string; status: TermStatus } = JSON.parse(val);
 
-    const parents = [...getValues().parents, obj.value];
+    const parents = [...getValues().parents, parent.value];
     const hasSingleParent = parents.length === 1;
 
     if (hasSingleParent) {
-      setValue("status", obj.status);
+      setValue("status", toSavedStatus(parent.status));
     }
-    setValue("shouldSyncStatus", hasSingleParent);
+    setValue("syncStatus", hasSingleParent);
     setValue("parents", parents);
   }
 
@@ -129,7 +138,7 @@ export function TermForm({
         {!prefilledMode && !editMode && (
           <LoadDictsButton
             disabled={!hasText}
-            onClick={() => onSetTermText?.(getValues().originalText)}
+            onClick={() => onSetTermText?.(getValues().text)}
           />
         )}
         {editMode && (
@@ -147,7 +156,7 @@ export function TermForm({
       </div>
       <ParentTagsField
         control={control}
-        termText={getValues().originalText}
+        termText={getValues().text}
         onOptionSubmit={handleParentSubmit}
         onTagClick={handleParentClick}
         languageId={languageId}
@@ -161,7 +170,7 @@ export function TermForm({
           wrapperProps={{ dir: textDirection }}
           inputRef={translationFieldRef}
         />
-        {termImage && <TermImagePopover imageName={termImage} />}
+        {term?.imageUrl && <TermImagePopover src={term.imageUrl} />}
       </div>
       <Collapse in={notesOpened}>
         <NotesField control={control} disabled />
@@ -170,20 +179,24 @@ export function TermForm({
         <Controller
           name="status"
           control={control}
-          render={({ field: { value, ref, ...field } }) => (
-            <StatusRadio {...field} value={String(value)} />
+          render={({ field: { value, ref, onChange, ...field } }) => (
+            <StatusRadio
+              {...field}
+              value={String(value)}
+              onChange={(status) => onChange(Number(status))}
+            />
           )}
         />
         <SyncStatusCheckbox control={control} disabled={numOfParents !== 1} />
       </Group>
       <TermTagsField
         control={control}
-        data={tags || []}
+        data={tags}
         rightSection={<InputClearButton onClick={handleClearTags} />}
       />
 
       <FormButtons
-        okDisabled={!hasText}
+        okDisabled={!hasText || (!editMode && languageId === undefined)}
         discardLabel={editMode ? "Delete" : undefined}
         discardCallback={handleDeleteTerm}
       />

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { buildSuggestionsList } from "#helpers/term";
 import { MAX_TERM_SUGGESTIONS } from "#resources/constants";
-import { query } from "#term/api/query";
+import { query } from "#term/api/queries";
 
 export function useParentTagsFieldOptionsQuery(
   search: string,
@@ -9,9 +9,11 @@ export function useParentTagsFieldOptionsQuery(
   existingParents: string[],
   languageId?: number
 ) {
-  const { data, isFetching } = useQuery(
-    query.termSuggestions(search, languageId)
-  );
+  const q = search.trim();
+  const { data, isFetching } = useQuery({
+    ...query.search(languageId ?? 0, q),
+    enabled: languageId !== undefined && q !== "",
+  });
   const suggestions = data
     ? buildSuggestionsList(data.filter((d) => d.text !== termText))
     : [];
@@ -19,9 +21,7 @@ export function useParentTagsFieldOptionsQuery(
   return {
     data: suggestions
       .slice(0, MAX_TERM_SUGGESTIONS)
-      .filter((item) =>
-        item.suggestion.toLowerCase().includes(search.trim().toLowerCase())
-      )
+      .filter((item) => item.suggestion.toLowerCase().includes(q.toLowerCase()))
       .filter((item) => !existingParents.includes(item.value))
       .map((item) => JSON.stringify({ ...item, option: item.suggestion })),
     isFetching,

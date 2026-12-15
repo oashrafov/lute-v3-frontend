@@ -1,9 +1,9 @@
-import type { TermInflection } from "#term/api/types";
+import type { Inflection } from "#api/types";
 import { TermVariationItem } from "../TermVariationItem/TermVariationItem";
 import classes from "./TermVariationsList.module.css";
 
 interface TermVariationsList {
-  data: TermInflection[];
+  data: Inflection[];
 }
 
 export function TermVariationsList({ data }: TermVariationsList) {

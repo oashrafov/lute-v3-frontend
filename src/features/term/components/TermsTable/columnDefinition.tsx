@@ -15,7 +15,7 @@ import { TranslationEdit } from "./components/TranslationEdit";
 import { TagsEdit } from "./components/TagsEdit";
 import { STATUS_LABEL } from "#resources/constants";
 import type { Status } from "#resources/types";
-import type { TermsListItem } from "#term/api/types";
+import type { TermListItem } from "#api/types";
 import type { LanguageChoice } from "#api/types";
 
 const statusLabel = {
@@ -34,7 +34,7 @@ export const columnDefinition = (
   languageChoices: LanguageChoice[],
   tagChoices: string[],
   setColumnFilters: Dispatch<SetStateAction<MRT_ColumnFiltersState>>
-): MRT_ColumnDef<TermsListItem>[] => [
+): MRT_ColumnDef<TermListItem>[] => [
   {
     header: "TERM",
     accessorKey: "text",
@@ -153,7 +153,7 @@ export const columnDefinition = (
     Cell: ({ cell }) => {
       const cellValue = cell.getValue();
       return (
-        typeof cellValue === "number" && (
+        cellValue instanceof Date && (
           <span>{dateFormatter.format(cellValue)}</span>
         )
       );

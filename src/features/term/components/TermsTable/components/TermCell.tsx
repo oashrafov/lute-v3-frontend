@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { Button, Text } from "@mantine/core";
 import type { MRT_Row } from "mantine-react-table";
-import type { TermsListItem } from "#term/api/types";
+import type { TermListItem } from "#api/types";
 
 interface TermCell {
-  row: MRT_Row<TermsListItem>;
+  row: MRT_Row<TermListItem>;
 }
 
 export function TermCell({ row }: TermCell) {

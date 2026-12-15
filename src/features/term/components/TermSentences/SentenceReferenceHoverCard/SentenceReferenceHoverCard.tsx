@@ -4,12 +4,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { HoverCard, ScrollAreaAutosize } from "@mantine/core";
 import { SentenceTextPreview } from "../SentenceTextPreview/SentenceTextPreview";
 import { query } from "#book/api/queries";
-import type { SentenceReferenceData } from "#term/api/types";
-import type { Page } from "#api/types";
+import type { Page, Reference } from "#api/types";
 
 interface SentenceReferenceHoverCard {
   children: ReactNode;
-  referenceData: SentenceReferenceData;
+  referenceData: Reference;
 }
 
 export function SentenceReferenceHoverCard({

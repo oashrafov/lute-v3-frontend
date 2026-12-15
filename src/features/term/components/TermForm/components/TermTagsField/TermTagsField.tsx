@@ -2,7 +2,7 @@ import type { Control } from "react-hook-form";
 import type { TagsInputProps } from "@mantine/core";
 import { IconTags } from "@tabler/icons-react";
 import { TagsInput } from "#common/TagsInput/TagsInput";
-import type { TermForm } from "#term/api/types";
+import type { TermForm } from "#term/forms/schemas";
 import classes from "../../TermForm.module.css";
 
 interface TermTagsField extends Omit<TagsInputProps, "name"> {

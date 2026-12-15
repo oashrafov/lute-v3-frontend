@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import type { SentenceReferenceData } from "#term/api/types";
+import type { Reference } from "#api/types";
 import { SentenceReferenceHoverCard } from "../SentenceReferenceHoverCard/SentenceReferenceHoverCard";
 import classes from "./SentenceReference.module.css";
 
 interface SentenceReference {
-  data: SentenceReferenceData;
+  data: Reference;
 }
 
 export function SentenceReference({ data }: SentenceReference) {

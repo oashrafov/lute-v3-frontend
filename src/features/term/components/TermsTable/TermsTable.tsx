@@ -17,11 +17,12 @@ import { TopToolbar } from "./components/TopToolbar";
 import { EmptyRow } from "#common/EmptyRow/EmptyRow";
 import { getDefaultTableOptions } from "#resources/table-options-default";
 import { columnDefinition } from "./columnDefinition";
-import { query as termQuery } from "#term/api/query";
-import type { TermsListItem } from "#term/api/types";
+import { toTermListQuery } from "./termListQuery";
+import { query as termQuery } from "#term/api/queries";
+import type { TermListItem } from "#api/types";
 import { query as settingsQuery } from "#settings/api/queries";
 
-const defaultOptions = getDefaultTableOptions<TermsListItem>();
+const defaultOptions = getDefaultTableOptions<TermListItem>();
 
 const PAGINATION = {
   pageIndex: 0,
@@ -67,25 +68,26 @@ export function TermsTable() {
     [appState, termTags]
   );
 
-  const searchParams = new URLSearchParams({
-    ids: termIds ? JSON.stringify(termIds) : "[]",
-    parentsOnly: showParentsOnly ? "true" : "false",
-    start: `${pagination.pageIndex * pagination.pageSize}`,
-    size: `${pagination.pageSize}`,
-    filters: JSON.stringify(columnFilters ?? []),
-    filterModes: JSON.stringify(columnFilterFns ?? {}),
-    globalFilter: globalFilter ?? "",
-    sorting: JSON.stringify(sorting ?? []),
-  });
-
-  const { data } = useQuery(termQuery.list(searchParams.toString()));
+  const listQuery = toTermListQuery(
+    {
+      pagination,
+      sorting,
+      globalFilter,
+      columnFilters,
+      columnFilterFns,
+      parentsOnly: showParentsOnly,
+      ids: termIds,
+    },
+    appState.languageChoices
+  );
+  const { data } = useQuery(termQuery.list(listQuery));
 
   const handleSaveRow = async ({
     table,
     values,
   }: {
-    table: MRT_TableInstance<TermsListItem>;
-    values: TermsListItem;
+    table: MRT_TableInstance<TermListItem>;
+    values: TermListItem;
   }) => {
     //if using flat data and simple accessorKeys/ids, you can just do a simple assignment here.
     // tableData[row.index] = values;

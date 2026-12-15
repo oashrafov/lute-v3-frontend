@@ -2,7 +2,7 @@ import { IconBubbleText } from "@tabler/icons-react";
 import type { TextInputProps } from "@mantine/core";
 import type { Control } from "react-hook-form";
 import { TextInput } from "#common/TextInput/TextInput";
-import type { TermForm } from "#term/api/types";
+import type { TermForm } from "#term/forms/schemas";
 import classes from "../../TermForm.module.css";
 
 interface TermField extends Omit<TextInputProps, "name"> {
@@ -12,7 +12,7 @@ interface TermField extends Omit<TextInputProps, "name"> {
 export function TermField({ control, ...props }: TermField) {
   return (
     <TextInput
-      name="originalText"
+      name="text"
       control={control}
       placeholder="Term"
       flex={1}

@@ -8,10 +8,10 @@ import { TableTopToolbar } from "#common/TableTopToolbar/TableTopToolbar";
 import { TableTopToolbarDefaultItems } from "#common/TableTopToolbarDefaultItems/TableTopToolbarDefaultItems";
 import { getDefaultTableOptions } from "#resources/table-options-default";
 import { columnDefinition } from "./columnDefinition";
-import { query } from "#term/api/query";
-import type { Tag } from "#term/api/types";
+import { query } from "#term/api/queries";
+import type { TermTag } from "#api/types";
 
-const defaultOptions = getDefaultTableOptions<Tag>();
+const defaultOptions = getDefaultTableOptions<TermTag>();
 
 export function TagsTable() {
   const { data } = useSuspenseQuery(query.tags());

@@ -4,23 +4,22 @@ import {
   Image,
   type PopoverProps,
 } from "@mantine/core";
-import { BACKEND_URL } from "#resources/constants";
 
 interface TermImagePopover extends PopoverProps {
-  imageName: string;
+  /** The term's imageUrl. */
+  src: string;
 }
 
-export function TermImagePopover({ imageName, ...props }: TermImagePopover) {
-  const imageSrc = `${BACKEND_URL}/${imageName}`;
+export function TermImagePopover({ src, ...props }: TermImagePopover) {
   return (
     <Popover position="left" {...props}>
       <Popover.Target>
         <UnstyledButton display="block">
-          <Image radius={5} w={50} h={50} src={imageSrc} />
+          <Image radius={5} w={50} h={50} src={src} />
         </UnstyledButton>
       </Popover.Target>
       <Popover.Dropdown p={0}>
-        <Image radius={5} mah="200px" src={imageSrc} />
+        <Image radius={5} mah="200px" src={src} />
       </Popover.Dropdown>
     </Popover>
   );

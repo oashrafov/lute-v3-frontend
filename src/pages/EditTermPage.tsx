@@ -3,7 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { DictsPane } from "#language/components/DictsPane/DictsPane";
 import { TermForm } from "#term/components/TermForm/TermForm";
-import { query as termQuery } from "#term/api/query";
+import { query as termQuery } from "#term/api/queries";
 import { TermPageLayout } from "./TermPage/TermPageLayout";
 import { query } from "#language/api/queries";
 
@@ -11,13 +11,13 @@ const route = getRouteApi("/terms/$termId");
 
 export function EditTermPage() {
   const { t } = useTranslation("page", { keyPrefix: "newEditTerm" });
-  const { termId: id } = route.useParams();
+  const { termId } = route.useParams();
+  const navigate = route.useNavigate();
   const { textDirection } = route.useRouteContext();
-  const { data: term } = useSuspenseQuery(termQuery.detail({ id }));
+  const { data: term } = useSuspenseQuery(termQuery.detail(termId));
   const { data: language } = useSuspenseQuery(query.detail(term.languageId));
 
-  const show = !!id && language && term;
-  const dictTabs = show && language && (
+  const dictTabs = (
     <DictsPane
       key={term.text}
       dictionaries={language.dictionaries.filter(
@@ -26,12 +26,18 @@ export function EditTermPage() {
       termText={term.text}
     />
   );
-  const termForm = show && <TermForm term={term} />;
+  const termForm = (
+    <TermForm
+      term={term}
+      languageId={term.languageId}
+      onDeleteSuccess={() => navigate({ to: "/terms" })}
+    />
+  );
 
   return (
     <TermPageLayout
       title={t("titleEdit")}
-      showAll={!!show}
+      showAll
       dictTabs={dictTabs}
       termForm={termForm}
       showLanguageCards={false}

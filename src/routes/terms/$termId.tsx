@@ -1,7 +1,8 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { isApiError } from "#api/errors";
 import { EditTermPage } from "#pages/EditTermPage";
 import { query as langQuery } from "#language/api/queries";
-import { query as termQuery } from "#term/api/query";
+import { query as termQuery } from "#term/api/queries";
 
 export const Route = createFileRoute("/terms/$termId")({
   component: EditTermPage,
@@ -10,15 +11,20 @@ export const Route = createFileRoute("/terms/$termId")({
   },
   beforeLoad: async ({ context, params }) => {
     try {
-      const termData = await context.queryClient.ensureQueryData(
-        termQuery.detail({ id: params.termId })
+      // fetchQuery, not ensureQueryData: the form reads the term once, when
+      // it mounts, and ensureQueryData would return cached data even when
+      // it's out of date (e.g. the term was edited elsewhere since).
+      // fetchQuery refetches it.
+      const termData = await context.queryClient.fetchQuery(
+        termQuery.detail(params.termId)
       );
       return {
         textDirection: context.textDirectionMap[termData.languageId],
         termData,
       };
-    } catch {
-      throw redirect({ to: "/" });
+    } catch (error) {
+      // Anything but a missing term reaches the route's error component.
+      throw isApiError(error, 404) ? notFound() : error;
     }
   },
   loader: async ({ context }) => {

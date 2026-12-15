@@ -5,7 +5,7 @@ import { Checkbox } from "#common/Checkbox/Checkbox";
 import { TagsInput } from "#common/TagsInput/TagsInput";
 import { FormButtons } from "#common/FormButtons/FormButtons";
 import { StatusRadio } from "../StatusRadio/StatusRadio";
-import { query } from "#term/api/query";
+import { query } from "#term/api/queries";
 
 interface BulkTermForm {
   terms: number[];

@@ -10,11 +10,11 @@ import {
 } from "@tabler/icons-react";
 import type { MRT_TableInstance } from "mantine-react-table";
 import { TermImportForm } from "./TermImportForm";
-import { API_BASE_URL } from "#resources/constants";
-import type { TermsListItem } from "#term/api/types";
+import { apiUrl } from "#api/client";
+import type { TermListItem } from "#api/types";
 
 interface TermActions {
-  table: MRT_TableInstance<TermsListItem>;
+  table: MRT_TableInstance<TermListItem>;
   onSetEditModalOpened: (state: boolean) => void;
 }
 
@@ -50,7 +50,7 @@ export function TermActions({ table, onSetEditModalOpened }: TermActions) {
           {/* sorting, filtering, etc.) */}
           <Menu.Item
             component="a"
-            href={`${API_BASE_URL}/terms/export`}
+            href={apiUrl("/terms/export")}
             leftSection={<IconUpload style={iconSize} />}>
             All
           </Menu.Item>
