@@ -91,7 +91,7 @@ npm run api:sync -- ../lute-v3/openapi.json  # from the spec in a lute-v3 checko
 
 Then commit both files.
 
-`npm run api:types` regenerates the types from the snapshot alone. It runs openapi-typescript through its Node API rather than its CLI, so that file uploads and downloads (`format: binary`) are typed as `Blob` instead of `string`. To check that the committed types match the snapshot:
+`npm run api:types` regenerates the types from the snapshot alone. It runs openapi-typesafe through its Node API rather than its CLI, so that file uploads and downloads (`format: binary`) are typed as `Blob` instead of `string`. To check that the committed types match the snapshot:
 
 ```sh
 npm run api:types && git diff --exit-code src/api/schema.d.ts

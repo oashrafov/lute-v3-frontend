@@ -3,8 +3,8 @@ import createFetchClient, {
   createQuerySerializer,
   defaultPathSerializer,
   type Middleware,
-} from "openapi-fetch";
-import createClient from "openapi-react-query";
+} from "openapi-typesafe-fetch";
+import createClient from "openapi-typesafe-react-query";
 import type { paths } from "./schema";
 import { ApiError } from "./errors";
 

@@ -5,8 +5,8 @@ export type ProblemError = components["schemas"]["ProblemError"];
 
 /**
  * A non-2xx response from the api, which answers errors with RFC 9457 problem
- * details. openapi-react-query types query and mutation errors as `Problem`,
- * so ApiError has all of its fields. They have defaults when something else
+ * details. openapi-typesafe-react-query types query and mutation errors as
+ * `Problem` (or an `Error`), so ApiError has all of its fields. They have defaults when something else
  * answered, such as the dev proxy when Lute isn't running.
  */
 export class ApiError extends Error implements Problem {
