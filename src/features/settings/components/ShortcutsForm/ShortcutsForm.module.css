@@ -1,0 +1,4 @@
+/* A disabled subtle icon keeps no background, like an enabled one at rest. */
+.action:where(:disabled, [data-disabled]) {
+  background-color: transparent;
+}

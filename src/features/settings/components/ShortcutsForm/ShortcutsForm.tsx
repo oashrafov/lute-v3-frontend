@@ -4,7 +4,6 @@ import {
   Button,
   Fieldset,
   Group,
-  Kbd,
   SimpleGrid,
   Stack,
   Text,
@@ -23,6 +22,7 @@ import {
 import { bindSymbolsToPosition, toLuteKey } from "#helpers/hotkeys";
 import { useGroupedAppHotkeys } from "#settings/hooks/useGroupedAppHotkeys";
 import { useShortcutLabels } from "#settings/hooks/useShortcutLabels";
+import classes from "./ShortcutsForm.module.css";
 
 const REJECTIONS: Partial<Record<RecorderRejection["reason"], string>> = {
   "alt-graph": "That key can't be used in a shortcut.",
@@ -130,7 +130,9 @@ function ShortcutRow({ item }: { item: RegisteredAppHotkeyListItem }) {
             {recorder.isRecording ? (
               recordingLabel()
             ) : label ? (
-              <Kbd dir="ltr">{label}</Kbd>
+              <Text span size="sm" fw={600} dir="ltr">
+                {label}
+              </Text>
             ) : (
               <Text span size="xs" c="dimmed">
                 Unassigned
@@ -139,6 +141,7 @@ function ShortcutRow({ item }: { item: RegisteredAppHotkeyListItem }) {
           </Button>
           <Tooltip label="Remove the shortcut" openDelay={500}>
             <ActionIcon
+              className={classes.action}
               variant="subtle"
               color="gray"
               aria-label={`Remove the shortcut for "${appHotkey.meta?.name}"`}
@@ -153,6 +156,7 @@ function ShortcutRow({ item }: { item: RegisteredAppHotkeyListItem }) {
           </Tooltip>
           <Tooltip label="Reset to the default" openDelay={500}>
             <ActionIcon
+              className={classes.action}
               variant="subtle"
               color="gray"
               aria-label={`Reset the shortcut for "${appHotkey.meta?.name}"`}
