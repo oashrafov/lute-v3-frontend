@@ -27,7 +27,7 @@ import { getErrorMessage } from "./api/errors";
 
 const bookPageRouteMask = createRouteMask({
   routeTree,
-  from: "/books/$bookId/pages/$pageNum",
+  from: "/books/$bookId/pages/$pageNum/",
   to: "/books/$bookId/pages/$pageNum",
   search: { view: "default", termIds: [] },
 });
