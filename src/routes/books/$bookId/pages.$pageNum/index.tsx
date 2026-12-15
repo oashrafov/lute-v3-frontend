@@ -28,15 +28,26 @@ const defaultSearch = {
 };
 
 export const Route = createFileRoute("/books/$bookId/pages/$pageNum/")({
-  component: BookPage,
   params: {
     parse: (params) => ({ pageNum: Number(params.pageNum) }),
   },
+  validateSearch: (
+    search: Record<string, unknown> & SearchSchemaInput
+  ): Search => ({
+    view: (search.view as View) ?? defaultSearch.view,
+    termIds: (search.termIds as TermIds) ?? defaultSearch.termIds,
+    sentenceId: Number(search.sentenceId ?? defaultSearch.sentenceId),
+  }),
+  search: {
+    middlewares: [stripSearchParams(defaultSearch)],
+  },
+  loaderDeps: ({ search: { textDir } }) => ({ textDir }),
   beforeLoad: async ({ context, params }) => {
     try {
-      const bookData = await context.queryClient.ensureQueryData(
-        bookQuery.detail(params.bookId)
-      );
+      const bookData = await context.queryClient.query({
+        ...bookQuery.detail(params.bookId),
+        staleTime: "static",
+      });
       return {
         langId: bookData.languageId,
         textDirection: bookData.textDirection,
@@ -46,11 +57,11 @@ export const Route = createFileRoute("/books/$bookId/pages/$pageNum/")({
       throw isApiError(error, 404) ? notFound() : error;
     }
   },
-  loaderDeps: ({ search: { textDir } }) => ({ textDir }),
   loader: async ({ context, params, deps: { textDir } }) => {
-    const bookData = await context.queryClient.ensureQueryData(
-      bookQuery.detail(params.bookId)
-    );
+    const bookData = await context.queryClient.query({
+      ...bookQuery.detail(params.bookId),
+      staleTime: "static",
+    });
 
     if (params.pageNum > bookData.pageCount) {
       throw redirect({
@@ -68,28 +79,28 @@ export const Route = createFileRoute("/books/$bookId/pages/$pageNum/")({
       });
     }
 
-    const responses = await Promise.all([
-      context.queryClient.ensureQueryData(
-        bookQuery.page(params.bookId, params.pageNum)
-      ),
-      context.queryClient.ensureQueryData(settingsQuery.settings()),
-      context.queryClient.ensureQueryData(settingsQuery.shortcuts()),
-      context.queryClient.ensureQueryData(termQuery.tagSuggestions()),
-      context.queryClient.ensureQueryData(
-        langQuery.detail(bookData.languageId)
-      ),
+    await Promise.all([
+      context.queryClient.query({
+        ...bookQuery.page(params.bookId, params.pageNum),
+        staleTime: "static",
+      }),
+      context.queryClient.query({
+        ...settingsQuery.settings(),
+        staleTime: "static",
+      }),
+      context.queryClient.query({
+        ...settingsQuery.shortcuts(),
+        staleTime: "static",
+      }),
+      context.queryClient.query({
+        ...termQuery.tagSuggestions(),
+        staleTime: "static",
+      }),
+      context.queryClient.query({
+        ...langQuery.detail(bookData.languageId),
+        staleTime: "static",
+      }),
     ]);
-
-    return [bookData, ...responses];
   },
-  validateSearch: (
-    search: Record<string, unknown> & SearchSchemaInput
-  ): Search => ({
-    view: (search.view as View) ?? defaultSearch.view,
-    termIds: (search.termIds as TermIds) ?? defaultSearch.termIds,
-    sentenceId: Number(search.sentenceId ?? defaultSearch.sentenceId),
-  }),
-  search: {
-    middlewares: [stripSearchParams(defaultSearch)],
-  },
+  component: BookPage,
 });

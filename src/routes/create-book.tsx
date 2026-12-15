@@ -19,9 +19,15 @@ const defaultSearch = {
 export const Route = createFileRoute("/create-book")({
   component: CreateBookPage,
   loader: async ({ context }) => {
-    return await Promise.all([
-      context.queryClient.ensureQueryData(langQuery.defaults()),
-      context.queryClient.ensureQueryData(langQuery.parsers()),
+    await Promise.all([
+      context.queryClient.query({
+        ...langQuery.defaults(),
+        staleTime: "static",
+      }),
+      context.queryClient.query({
+        ...langQuery.parsers(),
+        staleTime: "static",
+      }),
     ]);
   },
   validateSearch: (

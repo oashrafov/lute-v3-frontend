@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { getRouteApi } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { noop, useQueryClient } from "@tanstack/react-query";
 import { useBookQuery } from "./useBookQuery";
 import { query } from "../api/queries";
 
@@ -17,7 +17,7 @@ export function usePrefetchPages() {
     );
 
     for (const page of neighbours) {
-      queryClient.prefetchQuery(query.page(bookId, page));
+      void queryClient.query(query.page(bookId, page)).catch(noop);
     }
   }, [book.pageCount, bookId, pageNum, queryClient]);
 }

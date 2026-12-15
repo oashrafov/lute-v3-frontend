@@ -4,9 +4,13 @@ import { TermsPage } from "#pages/TermsPage";
 
 export const Route = createFileRoute("/terms/")({
   component: TermsPage,
-  loader: async ({ context }) =>
+  loader: async ({ context }) => {
     await Promise.all([
-      context.queryClient.ensureQueryData(termQuery.tagSuggestions()),
-      context.queryClient.ensureQueryData(termQuery.tags()),
-    ]),
+      context.queryClient.query({
+        ...termQuery.tagSuggestions(),
+        staleTime: "static",
+      }),
+      context.queryClient.query({ ...termQuery.tags(), staleTime: "static" }),
+    ]);
+  },
 });

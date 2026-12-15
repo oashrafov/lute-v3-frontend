@@ -5,9 +5,15 @@ import { LanguagesPage } from "#pages/LanguagesPage/LanguagesPage";
 export const Route = createFileRoute("/languages")({
   component: LanguagesPage,
   loader: async ({ context }) => {
-    return await Promise.all([
-      context.queryClient.ensureQueryData(langQuery.defaults()),
-      context.queryClient.ensureQueryData(langQuery.parsers()),
+    await Promise.all([
+      context.queryClient.query({
+        ...langQuery.defaults(),
+        staleTime: "static",
+      }),
+      context.queryClient.query({
+        ...langQuery.parsers(),
+        staleTime: "static",
+      }),
     ]);
   },
 });

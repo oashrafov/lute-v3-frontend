@@ -50,6 +50,11 @@
     "api:sync": "node scripts/api-sync.mjs",
     "test:e2e": "playwright test"
   },
+  "intent": {
+    "skills": [
+      "@tanstack/*"
+    ]
+  },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
@@ -63,10 +68,10 @@
     "@mantine/notifications": "^7.17.0",
     "@mantine/nprogress": "^7.17.0",
     "@tabler/icons-react": "3.17.0",
-    "@tanstack/react-query": "^5.90.3",
-    "@tanstack/react-query-devtools": "^5.90.2",
-    "@tanstack/react-router": "^1.132.47",
-    "@tanstack/react-router-devtools": "^1.133.1",
+    "@tanstack/react-query": "^5.108.7",
+    "@tanstack/react-query-devtools": "^5.108.7",
+    "@tanstack/react-router": "^1.171.0",
+    "@tanstack/react-router-devtools": "^1.167.5",
     "dayjs": "^1.11.13",
     "i18next": "^25.5.2",
     "mantine-react-table": "^2.0.0-beta.8",
@@ -83,8 +88,9 @@
   "devDependencies": {
     "@eslint/js": "^9.11.1",
     "@playwright/test": "^1.66.0",
-    "@tanstack/eslint-plugin-query": "^5.64.2",
-    "@tanstack/router-plugin": "^1.132.56",
+    "@tanstack/eslint-plugin-query": "^5.108.7",
+    "@tanstack/intent": "^0.5.7",
+    "@tanstack/router-plugin": "^1.170.1",
     "@types/node": "^22.20.8",
     "@types/react": "^18.3.23",
     "@types/react-dom": "^18.3.7",

@@ -17,7 +17,7 @@ export default tseslint.config([
       tseslint.configs.recommended,
       reactHooks.configs["recommended-latest"],
       reactRefresh.configs.vite,
-      tanstackQuery.configs["flat/recommended"],
+      tanstackQuery.configs["flat/recommended-strict"],
       react.configs.flat.recommended,
       react.configs.flat["jsx-runtime"],
       prettier,

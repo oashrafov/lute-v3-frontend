@@ -4,6 +4,7 @@ import { query } from "#term/api/queries";
 
 export const Route = createFileRoute("/terms/tags")({
   component: TagsPage,
-  loader: async ({ context }) =>
-    await context.queryClient.ensureQueryData(query.tags()),
+  loader: async ({ context }) => {
+    await context.queryClient.query({ ...query.tags(), staleTime: "static" });
+  },
 });

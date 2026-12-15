@@ -30,32 +30,6 @@ const defaultSearch: Search = {
 };
 
 export const Route = createRootRouteWithContext<RouteContext>()({
-  beforeLoad: async ({ context }) => {
-    const languages = await context.queryClient.ensureQueryData(
-      langQuery.list()
-    );
-    return {
-      textDirectionMap: Object.fromEntries(
-        languages.map((language) => [language.id, language.textDirection])
-      ),
-    };
-  },
-  loader: async ({ context }) => {
-    const responses = await Promise.all([
-      context.queryClient.ensureQueryData(settingsQuery.appState()),
-      context.queryClient.ensureQueryData(settingsQuery.appInfo()),
-      context.queryClient.ensureQueryData(langQuery.presets()),
-      context.queryClient.ensureQueryData(langQuery.list()),
-    ]);
-
-    const appState = responses[0];
-    if (!appState.hasBooks && appState.hasLanguages) {
-      throw redirect({ to: "/create-book" });
-    }
-
-    return responses;
-  },
-  component: RouteComponent,
   validateSearch: (search: Record<string, unknown>): Search => ({
     langId:
       search.langId !== undefined
@@ -73,6 +47,41 @@ export const Route = createRootRouteWithContext<RouteContext>()({
   search: {
     middlewares: [stripSearchParams(defaultSearch)],
   },
+  beforeLoad: async ({ context }) => {
+    const languages = await context.queryClient.query({
+      ...langQuery.list(),
+      staleTime: "static",
+    });
+    return {
+      textDirectionMap: Object.fromEntries(
+        languages.map((language) => [language.id, language.textDirection])
+      ),
+    };
+  },
+  loader: async ({ context }) => {
+    // Components read these with useSuspenseQuery; the loader only makes sure
+    // they are cached before the first render.
+    const [appState] = await Promise.all([
+      context.queryClient.query({
+        ...settingsQuery.appState(),
+        staleTime: "static",
+      }),
+      context.queryClient.query({
+        ...settingsQuery.appInfo(),
+        staleTime: "static",
+      }),
+      context.queryClient.query({
+        ...langQuery.presets(),
+        staleTime: "static",
+      }),
+      context.queryClient.query({ ...langQuery.list(), staleTime: "static" }),
+    ]);
+
+    if (!appState.hasBooks && appState.hasLanguages) {
+      throw redirect({ to: "/create-book" });
+    }
+  },
+  component: RouteComponent,
 });
 
 function RouteComponent() {

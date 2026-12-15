@@ -4,6 +4,10 @@ import { SettingsPage } from "#pages/SettingsPage";
 
 export const Route = createFileRoute("/settings/")({
   component: SettingsPage,
-  loader: async ({ context }) =>
-    await context.queryClient.ensureQueryData(query.settings()),
+  loader: async ({ context }) => {
+    await context.queryClient.query({
+      ...query.settings(),
+      staleTime: "static",
+    });
+  },
 });

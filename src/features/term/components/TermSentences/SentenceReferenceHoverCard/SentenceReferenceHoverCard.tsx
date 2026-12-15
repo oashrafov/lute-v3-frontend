@@ -1,10 +1,11 @@
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { useSearch } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { HoverCard, ScrollAreaAutosize } from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
 import { SentenceTextPreview } from "../SentenceTextPreview/SentenceTextPreview";
 import { query } from "#book/api/queries";
-import type { Page, Reference } from "#api/types";
+import type { Reference } from "#api/types";
 
 interface SentenceReferenceHoverCard {
   children: ReactNode;
@@ -15,24 +16,16 @@ export function SentenceReferenceHoverCard({
   children,
   referenceData,
 }: SentenceReferenceHoverCard) {
-  const queryClient = useQueryClient();
+  const [opened, { close, open }] = useDisclosure(false);
   const { textDir } = useSearch({ strict: false });
-  const [pageData, setPageData] = useState<Page>();
-
-  async function handleFetchPageData() {
-    try {
-      setPageData(
-        await queryClient.fetchQuery(
-          query.page(referenceData.bookId, referenceData.pageNumber)
-        )
-      );
-    } catch {
-      setPageData(undefined);
-    }
-  }
+  // The page is fetched the first time the card opens.
+  const { data: pageData } = useQuery({
+    ...query.page(referenceData.bookId, referenceData.pageNumber),
+    enabled: opened,
+  });
 
   return (
-    <HoverCard width={280} shadow="md" onOpen={handleFetchPageData}>
+    <HoverCard width={280} shadow="md" onOpen={open} onClose={close}>
       <HoverCard.Target>{children}</HoverCard.Target>
       <HoverCard.Dropdown w={600} hidden={!pageData}>
         {pageData && textDir && (

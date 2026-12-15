@@ -38,7 +38,7 @@ function isClientError(error: unknown) {
   return error instanceof ApiError && error.status < 500;
 }
 
-export const queryClient: QueryClient = new QueryClient({
+export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 30_000,
@@ -57,17 +57,17 @@ export const queryClient: QueryClient = new QueryClient({
     },
   }),
   mutationCache: new MutationCache({
-    async onSuccess(_data, _variables, _context, mutation) {
+    async onSuccess(_data, _variables, _onMutateResult, mutation, { client }) {
       const { invalidates, removes, successNotification } = mutation.meta ?? {};
-      removes?.forEach((queryKey) => queryClient.removeQueries({ queryKey }));
+      removes?.forEach((queryKey) => client.removeQueries({ queryKey }));
       await Promise.all(
         (invalidates ?? []).map((queryKey) =>
-          queryClient.invalidateQueries({ queryKey })
+          client.invalidateQueries({ queryKey })
         )
       );
       if (successNotification) notifications.show(successNotification);
     },
-    onError(error, _variables, _context, mutation) {
+    onError(error, _variables, _onMutateResult, mutation) {
       if (mutation.meta?.errorNotification === false) return;
       notifications.show(errorMessage(getErrorMessage(error)));
     },
