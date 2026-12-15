@@ -75,6 +75,11 @@ export const Route = createRootRouteWithContext<RouteContext>()({
         staleTime: "static",
       }),
       context.queryClient.query({ ...langQuery.list(), staleTime: "static" }),
+      // The app hotkeys, in the provider above the router.
+      context.queryClient.query({
+        ...settingsQuery.shortcuts(),
+        staleTime: "static",
+      }),
     ]);
 
     if (!appState.hasBooks && appState.hasLanguages) {

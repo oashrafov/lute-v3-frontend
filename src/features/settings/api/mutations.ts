@@ -39,4 +39,13 @@ export const mutation = {
       },
     });
   },
+
+  /** Saves the given shortcuts' keys, in Lute's format. */
+  useUpdateShortcuts() {
+    return $api.useMutation("put", "/shortcuts", {
+      meta: {
+        invalidates: [query.shortcuts().queryKey],
+      },
+    });
+  },
 } as const;

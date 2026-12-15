@@ -18,6 +18,7 @@ import "mantine-react-table/styles.css";
 import "./styles/index.css";
 import "./styles/highlight.css";
 import { GlobalContextProvider } from "./store/globalContext";
+import { ShortcutsProvider } from "#settings/components/ShortcutsProvider/ShortcutsProvider";
 import { AppInfo } from "./components/AppInfo/AppInfo";
 import { ErrorPage } from "./pages/ErrorPage/ErrorPage";
 import { routeTree } from "./routeTree.gen";
@@ -67,11 +68,13 @@ export function App() {
       <MantineProvider theme={theme}>
         <Notifications />
         <NavigationProgress />
-        <ModalsProvider modals={{ about: AppInfo }}>
-          <GlobalContextProvider>
-            <RouterProvider router={router} />
-          </GlobalContextProvider>
-        </ModalsProvider>
+        <ShortcutsProvider>
+          <ModalsProvider modals={{ about: AppInfo }}>
+            <GlobalContextProvider>
+              <RouterProvider router={router} />
+            </GlobalContextProvider>
+          </ModalsProvider>
+        </ShortcutsProvider>
       </MantineProvider>
     </QueryClientProvider>
   );
