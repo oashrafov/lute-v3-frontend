@@ -71,6 +71,11 @@ export function SettingsForm() {
               control={control}
               label={t("stopAudioLabel")}
             />
+            <Checkbox
+              name="showStreakOnHome"
+              control={control}
+              label={t("showStreakOnHomeLabel")}
+            />
             {/* <Checkbox
               name="focusActiveSentence"
               control={control}

@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Box } from "@mantine/core";
+import { Box, Text } from "@mantine/core";
 import { BooksTable } from "#book/components/BooksTable/BooksTable";
 import { BooksGrid } from "#book/components/BooksGrid/BooksGrid";
 import { PageTitle } from "#common/PageTitle/PageTitle";
@@ -12,6 +12,8 @@ import { query } from "#settings/api/queries";
 export function HomePage() {
   const media = useMediaQuery();
   const { data } = useSuspenseQuery(query.appState());
+  const { data: settings } = useSuspenseQuery(query.settings());
+  const streak = data.readingStreak;
   return (
     <>
       {data.isDemoData && data.tutorialBookId !== null && (
@@ -27,6 +29,12 @@ export function HomePage() {
           <PageTitle>Books</PageTitle>
           {!media || media === "desktop" ? <BooksTable /> : <BooksGrid />}
         </PageContainer>
+      )}
+
+      {settings.showStreakOnHome && streak > 0 && (
+        <Text ta="center" size="lg" fw={700} mt={20}>
+          Reading streak: {streak} {streak === 1 ? "day" : "days"}
+        </Text>
       )}
     </>
   );

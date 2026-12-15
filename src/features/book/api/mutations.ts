@@ -97,6 +97,8 @@ export const mutation = {
           query.allPages(),
           query.allStats(),
           termQuery.allList(),
+          // The reading streak.
+          settingsQuery.appState().queryKey,
         ],
       },
     });

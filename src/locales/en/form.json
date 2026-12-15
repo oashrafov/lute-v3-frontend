@@ -58,6 +58,7 @@
     "behaviourLabel": "Behaviour",
     "openInNewTabLabel": "Open translation popup in new tab",
     "stopAudioLabel": "Stop audio on term form open",
+    "showStreakOnHomeLabel": "Show reading streak on home page",
     "focusActiveSentenceLabel": "Focus active sentence",
     "statsSampleSizeLabel": "Book stats page sample size",
 
