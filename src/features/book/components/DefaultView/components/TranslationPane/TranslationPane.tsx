@@ -6,7 +6,7 @@ import { VerticalPanels } from "../ResizablePanels/VerticalPanels";
 import { DictsPane } from "#language/components/DictsPane/DictsPane";
 import { TermInfoPane } from "#book/components/TermInfoPane/TermInfoPane";
 import type { TermForm } from "#term/api/types";
-import { query } from "#language/api/query";
+import { query } from "#language/api/queries";
 import classes from "./TranslationPane.module.css";
 
 interface TranslationPane {

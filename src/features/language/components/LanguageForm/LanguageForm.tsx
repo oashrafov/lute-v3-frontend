@@ -17,7 +17,7 @@ import { Dictionaries } from "./components/Dictionaries";
 import { PresetsMenu } from "./components/PresetsMenu";
 import { usePopulateForm } from "./hooks/usePopulateForm";
 import { useLanguageForm } from "./hooks/useLanguageForm";
-import { query } from "#language/api/query";
+import { query } from "#language/api/queries";
 
 export function LanguageForm() {
   const { t } = useTranslation("form", { keyPrefix: "language" });
@@ -71,7 +71,10 @@ export function LanguageForm() {
             name="parserType"
             control={control}
             label={t("parseLabel")}
-            data={parsers}
+            data={parsers.map((parser) => ({
+              value: parser.type,
+              label: parser.name,
+            }))}
             w="fit-content"
             searchable={false}
             allowDeselect={false}

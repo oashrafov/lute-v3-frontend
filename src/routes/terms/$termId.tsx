@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { EditTermPage } from "#pages/EditTermPage";
-import { query as langQuery } from "#language/api/query";
+import { query as langQuery } from "#language/api/queries";
 import { query as termQuery } from "#term/api/query";
 
 export const Route = createFileRoute("/terms/$termId")({

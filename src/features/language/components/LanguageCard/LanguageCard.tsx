@@ -1,9 +1,9 @@
 import { Group, Stack, Text } from "@mantine/core";
-import type { UserLanguagesListItem } from "#language/api/types";
+import type { LanguageListItem } from "#api/types";
 import classes from "./LanguageCard.module.css";
 
 interface LanguageCard {
-  data: UserLanguagesListItem;
+  data: LanguageListItem;
 }
 
 export function LanguageCard({ data }: LanguageCard) {

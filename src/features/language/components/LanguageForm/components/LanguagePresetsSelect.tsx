@@ -14,13 +14,13 @@ import {
   useCombobox,
 } from "@mantine/core";
 import { IconLanguage } from "@tabler/icons-react";
-import { query } from "#language/api/query";
+import { query } from "#language/api/queries";
 
 export const LanguagePresetsSelect = memo(function LanguagePresetsSelect() {
   const { langId, langName } = useSearch({ strict: false });
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate({ from: pathname as ValidateFromPath });
-  const { data: presets } = useSuspenseQuery(query.presetsList());
+  const { data: presets } = useSuspenseQuery(query.presets());
 
   const combobox = useCombobox({
     onDropdownClose: () => combobox.resetSelectedOption(),

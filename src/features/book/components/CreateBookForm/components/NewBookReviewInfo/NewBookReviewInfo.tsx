@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Paper } from "@mantine/core";
 import { InfoRow } from "./InfoRow";
 import { Label } from "./Label";
-import { query } from "#language/api/query";
+import { query } from "#language/api/queries";
 import type { CreateBookForm } from "#book/api/types";
 
 export function NewBookReviewInfo() {

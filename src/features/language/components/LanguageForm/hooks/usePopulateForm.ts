@@ -2,22 +2,25 @@ import { useEffect } from "react";
 import { useSearch } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import type { UseFormReset } from "react-hook-form";
-import type { LanguageForm } from "#language/api/types";
-import { query } from "#language/api/query";
+import type { LanguageForm } from "#language/forms/schemas";
+import { query } from "#language/api/queries";
 
 export function usePopulateForm(reset: UseFormReset<LanguageForm>) {
   const { langName, langId } = useSearch({ strict: false });
-  const { data: initialValues } = useSuspenseQuery(query.form());
+  const { data: defaults } = useSuspenseQuery(query.defaults());
   const {
     data: preset,
     isSuccess: presetIsSuccess,
     isLoading: presetIsLoading,
-  } = useQuery(query.presetDetail(langName));
+  } = useQuery({ ...query.preset(langName ?? ""), enabled: !!langName });
   const {
     data: lang,
     isSuccess: langIsSuccess,
     isLoading: langIsLoading,
-  } = useQuery(query.detailSkippable(langId));
+  } = useQuery({
+    ...query.detail(langId ?? 0),
+    enabled: langId !== undefined && langId > 0,
+  });
 
   const values = preset || lang;
   const isSuccess = presetIsSuccess || langIsSuccess;
@@ -31,15 +34,15 @@ export function usePopulateForm(reset: UseFormReset<LanguageForm>) {
 
   useEffect(() => {
     if (!langId) {
-      reset(initialValues);
+      reset(defaults);
     }
-  }, [langId, reset, initialValues]);
+  }, [langId, reset, defaults]);
 
   useEffect(() => {
     if (!langName) {
-      reset(initialValues);
+      reset(defaults);
     }
-  }, [langName, reset, initialValues]);
+  }, [langName, reset, defaults]);
 
   return { isSuccess, isLoading };
 }

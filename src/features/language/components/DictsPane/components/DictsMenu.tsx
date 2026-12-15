@@ -3,7 +3,7 @@ import { ActionIcon, Menu } from "@mantine/core";
 import { IconChevronDown } from "@tabler/icons-react";
 import { DictTabExternal } from "./DictTabExternal";
 import { DictTabEmbedded } from "./DictTabEmbedded";
-import type { Dictionary } from "#language/api/types";
+import type { Dictionary } from "#api/types";
 
 interface DictsMenu {
   termText: string;
@@ -26,7 +26,7 @@ export function DictsMenu({ termText, dicts, tabValue, onClick }: DictsMenu) {
       </Menu.Target>
       <Menu.Dropdown>
         {dicts.map((dict) => (
-          <Fragment key={dict.label}>
+          <Fragment key={dict.id ?? dict.url}>
             {dict.type === "popup" ? (
               <DictTabExternal
                 dict={dict}

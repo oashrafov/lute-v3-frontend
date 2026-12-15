@@ -7,7 +7,7 @@ import {
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Group, Radio, ScrollArea, type RadioGroupProps } from "@mantine/core";
 import { LanguageCard } from "../LanguageCard/LanguageCard";
-import { query } from "#language/api/query";
+import { query } from "#language/api/queries";
 import classes from "./LanguageCards.module.css";
 
 export function LanguageCards({

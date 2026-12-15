@@ -12,7 +12,7 @@ import { useView } from "#book/hooks/useView";
 import { useBookQuery } from "#book/hooks/useBookQuery";
 import { useTermQuery } from "#term/hooks/useTermQuery";
 import { useBookContext } from "#book/hooks/useBookContext";
-import { query } from "#language/api/query";
+import { query } from "#language/api/queries";
 
 export function FocusView() {
   const { view } = useView();

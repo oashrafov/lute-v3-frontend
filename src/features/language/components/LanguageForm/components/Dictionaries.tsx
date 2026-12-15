@@ -3,15 +3,16 @@ import { Fieldset, Group } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { DictionaryBars } from "./DictionaryBars";
 import { AddDictionaryButton } from "./AddDictionaryButton";
-import type { Dictionary, LanguageForm } from "#language/api/types";
-const emptyDictionary: Dictionary = {
+import type { DictionaryForm, LanguageForm } from "#language/forms/schemas";
+
+const emptyDictionary: DictionaryForm = {
   id: null,
   usedFor: "terms",
   type: "embedded",
   url: "",
   isActive: false,
-  hostname: "",
-  label: "",
+  hostname: null,
+  label: null,
 };
 
 interface Dictionaries {

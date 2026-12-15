@@ -3,7 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Select, type SelectProps } from "@mantine/core";
 import { IconSelector } from "@tabler/icons-react";
 import { LoadSampleBooksButton } from "./LoadSampleBooksButton";
-import { query as langQuery } from "#language/api/query";
+import { query as langQuery } from "#language/api/queries";
 import { query as settingsQuery } from "#settings/api/queries";
 
 interface SampleBooksSelect extends SelectProps {
@@ -17,7 +17,7 @@ export function SampleBooksSelect({
   ...props
 }: SampleBooksSelect) {
   const { data: appState } = useSuspenseQuery(settingsQuery.appState());
-  const { data: languagePresets } = useSuspenseQuery(langQuery.presetsList());
+  const { data: languagePresets } = useSuspenseQuery(langQuery.presets());
   const [langName, setLangName] = useState<string | null>("");
 
   const rightSection = langName ? (

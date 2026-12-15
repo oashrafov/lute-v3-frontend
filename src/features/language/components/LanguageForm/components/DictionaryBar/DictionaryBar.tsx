@@ -4,12 +4,12 @@ import { TextInput } from "#common/TextInput/TextInput";
 import { Checkbox } from "#common/Checkbox/Checkbox";
 import { Select } from "#common/Select/Select";
 import { TestDictionaryButton } from "./components/TestDictionaryButton";
-import type { Dictionary, LanguageForm } from "#language/api/types";
+import type { DictionaryForm, LanguageForm } from "#language/forms/schemas";
 
 export interface DictionaryBar {
   control: Control<LanguageForm>;
   name: `dictionaries.${number}`;
-  dict: Dictionary;
+  dict: DictionaryForm;
   editable: boolean;
 }
 

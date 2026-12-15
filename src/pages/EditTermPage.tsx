@@ -5,7 +5,7 @@ import { DictsPane } from "#language/components/DictsPane/DictsPane";
 import { TermForm } from "#term/components/TermForm/TermForm";
 import { query as termQuery } from "#term/api/query";
 import { TermPageLayout } from "./TermPage/TermPageLayout";
-import { query } from "#language/api/query";
+import { query } from "#language/api/queries";
 
 const route = getRouteApi("/terms/$termId");
 

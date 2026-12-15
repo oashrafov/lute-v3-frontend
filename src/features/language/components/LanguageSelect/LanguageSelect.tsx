@@ -6,7 +6,7 @@ import {
 } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Select, type SelectProps } from "@mantine/core";
-import { query } from "#language/api/query";
+import { query } from "#language/api/queries";
 
 export function LanguageSelect(props: SelectProps) {
   const { langId } = useSearch({ strict: false });

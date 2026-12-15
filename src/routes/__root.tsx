@@ -10,7 +10,7 @@ import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Layout } from "../components/Layout/Layout";
 import { query as settingsQuery } from "#settings/api/queries";
-import { query as langQuery } from "#language/api/query";
+import { query as langQuery } from "#language/api/queries";
 import type { TextDirection } from "#resources/types";
 
 interface RouteContext {
@@ -44,7 +44,7 @@ export const Route = createRootRouteWithContext<RouteContext>()({
     const responses = await Promise.all([
       context.queryClient.ensureQueryData(settingsQuery.appState()),
       context.queryClient.ensureQueryData(settingsQuery.appInfo()),
-      context.queryClient.ensureQueryData(langQuery.presetsList()),
+      context.queryClient.ensureQueryData(langQuery.presets()),
       context.queryClient.ensureQueryData(langQuery.list()),
     ]);
 

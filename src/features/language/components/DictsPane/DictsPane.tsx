@@ -9,7 +9,7 @@ import { DictsTabs } from "./components/DictsTabs";
 import { IFramePanel } from "./components/IFramePanel";
 import { DictTab } from "./components/DictTab";
 import { Tab } from "./components/Tab";
-import type { Dictionary } from "#language/api/types";
+import type { Dictionary } from "#api/types";
 import classes from "./DictsPane.module.css";
 
 interface DictsPane {
@@ -41,7 +41,7 @@ export function DictsPane({
         <VisibleDictsContainer>
           {visibleDicts.map((dict) => (
             <DictTab
-              key={dict.label}
+              key={dict.id ?? dict.url}
               dict={dict}
               value={String(dict.id)}
               termText={termText}
@@ -63,7 +63,7 @@ export function DictsPane({
 
       {embeddedVisibleDicts.map((dict) => (
         <IFramePanel
-          key={dict.label}
+          key={dict.id ?? dict.url}
           frameSrc={getLookupURL(dict.url, termText)}
           value={String(dict.id)}
           onFrameLoad={onReturnFocusToForm} // !fix: calling this causes loss of dict scroll position

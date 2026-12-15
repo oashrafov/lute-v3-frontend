@@ -9,10 +9,10 @@ import {
   TextInput,
 } from "@mantine/core";
 import { IconChevronDown } from "@tabler/icons-react";
-import { query } from "#language/api/query";
+import { query } from "#language/api/queries";
 
 export function PresetsMenu() {
-  const { data: presets } = useSuspenseQuery(query.presetsList());
+  const { data: presets } = useSuspenseQuery(query.presets());
   const [filter, setFilter] = useState("");
   const presetsFiltered = presets.filter((preset) =>
     preset.toLowerCase().includes(filter.toLowerCase())

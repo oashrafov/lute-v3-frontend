@@ -18,7 +18,7 @@ import { RemoveDictionaryButton } from "./DictionaryBar/components/RemoveDiction
 import { DraggableContainer } from "./DraggableContainer";
 import { DictionaryBar } from "./DictionaryBar/DictionaryBar";
 import { MIN_LANGUAGE_DICTS } from "#resources/constants";
-import type { LanguageForm } from "#language/api/types";
+import type { LanguageForm } from "#language/forms/schemas";
 
 interface DictionaryBars {
   dictionaries: FieldArrayWithId<LanguageForm>[];

@@ -8,7 +8,7 @@ import type { View } from "#resources/types";
 import { BookPage } from "#pages/BookPage";
 import { query as bookQuery } from "#book/api/query";
 import { query as settingsQuery } from "#settings/api/queries";
-import { query as langQuery } from "#language/api/query";
+import { query as langQuery } from "#language/api/queries";
 import { query as termQuery } from "#term/api/query";
 
 type TermIds = number[];
