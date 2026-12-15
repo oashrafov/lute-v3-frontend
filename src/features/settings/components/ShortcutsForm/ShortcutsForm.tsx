@@ -5,20 +5,18 @@ import { Fieldset, Group, InputClearButton, rem } from "@mantine/core";
 import { TextInput } from "#common/TextInput/TextInput";
 import { FormButtons } from "#common/FormButtons/FormButtons";
 import { getPressedKeysAsString } from "#utils/utils";
-import type { ShortcutsForm } from "#settings/api/types";
-import { query } from "#settings/api/query";
+import type { Shortcut } from "#api/types";
+import { query } from "#settings/api/queries";
 
-function getShortcutsInCategory(category: string, data: ShortcutsForm) {
-  return Object.entries(data)
-    .map(([id, shortcut]) => ({ ...shortcut, id: id }))
-    .filter((shortcut) => shortcut.category === category);
+function getShortcutsInCategory(category: string, data: Shortcut[]) {
+  return data.filter((shortcut) => shortcut.category === category);
 }
 
 export function ShortcutsForm() {
   const { data } = useSuspenseQuery(query.shortcuts());
   const { setValue, control, watch } = useForm({
     defaultValues: Object.fromEntries(
-      Object.entries(data).map(([key, value]) => [key, value.key])
+      data.map((shortcut) => [shortcut.id, shortcut.key ?? ""])
     ),
   });
 

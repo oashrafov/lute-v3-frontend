@@ -6,11 +6,13 @@ import { appInfo } from "#resources/modals";
 import { menu } from "#resources/menus";
 import { DropdownMenu } from "./components/DropdownMenu";
 import { LinkMenuItem } from "./components/LinkMenuItem";
-import { query } from "#settings/api/query";
+import { query } from "#settings/api/queries";
+import { mutation } from "#settings/api/mutations";
 import classes from "./NavigationBar.module.css";
 
 export function NavigationBar(props: GroupProps) {
-  const { data: settings } = useSuspenseQuery(query.settingsForm());
+  const { data: settings } = useSuspenseQuery(query.settings());
+  const { mutate: createBackup } = mutation.useCreateBackup();
   const createBackupMenu =
     settings.isBackupEnabled && settings.backupDirectory != "";
 
@@ -53,11 +55,8 @@ export function NavigationBar(props: GroupProps) {
             key={menu.backup.children[0].label}
             item={menu.backup.children[0]}
           />
-          <Menu.Item
-            component="a"
-            href={menu.backup.children[1].action}
-            target="_blank">
-            {menu.backup.children[1].label}
+          <Menu.Item onClick={() => createBackup({})}>
+            {menu.createBackup.label}
           </Menu.Item>
         </DropdownMenu>
       )}

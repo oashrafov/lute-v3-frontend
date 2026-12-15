@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Code, Group, Stack, Text } from "@mantine/core";
-import { query } from "#settings/api/query";
+import { query } from "#settings/api/queries";
 import { DockerPathInfo } from "./DockerPathInfo";
 
 export function AppInfo() {

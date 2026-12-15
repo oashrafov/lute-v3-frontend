@@ -4,7 +4,7 @@ import { Select, type SelectProps } from "@mantine/core";
 import { IconSelector } from "@tabler/icons-react";
 import { LoadSampleBooksButton } from "./LoadSampleBooksButton";
 import { query as langQuery } from "#language/api/query";
-import { query as settingsQuery } from "#settings/api/query";
+import { query as settingsQuery } from "#settings/api/queries";
 
 interface SampleBooksSelect extends SelectProps {
   onSuccess?: (arg: string) => void;
@@ -16,7 +16,7 @@ export function SampleBooksSelect({
   onConfirm,
   ...props
 }: SampleBooksSelect) {
-  const { data: globalData } = useSuspenseQuery(settingsQuery.globalData());
+  const { data: appState } = useSuspenseQuery(settingsQuery.appState());
   const { data: languagePresets } = useSuspenseQuery(langQuery.presetsList());
   const [langName, setLangName] = useState<string | null>("");
 
@@ -41,7 +41,7 @@ export function SampleBooksSelect({
       searchable={true}
       value={langName}
       onChange={setLangName}
-      comboboxProps={{ withinPortal: !globalData.hasLanguages }}
+      comboboxProps={{ withinPortal: !appState.hasLanguages }}
       rightSection={rightSection}
       rightSectionPointerEvents={langName === null ? "none" : "all"}
     />

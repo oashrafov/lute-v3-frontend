@@ -14,7 +14,8 @@ export function getPressedKeysAsString(
   if (event.altKey) keys.push("alt");
   if (event.metaKey) keys.push("meta");
 
-  keys.push(event.key.toLowerCase());
+  // The physical key, as Lute stores shortcuts: "Digit1", "shift+KeyT".
+  keys.push(event.code);
 
   return keys.join("+");
 }

@@ -7,15 +7,14 @@ import { PageContainer } from "#common/PageContainer/PageContainer";
 import { DemoNotice } from "#components/DemoNotice/DemoNotice";
 import { WelcomeAlert } from "#components/WelcomeAlert/WelcomeAlert";
 import { useMediaQuery } from "#hooks/useMediaQuery";
-import { query } from "#settings/api/query";
+import { query } from "#settings/api/queries";
 
 export function HomePage() {
   const media = useMediaQuery();
-  const { data } = useSuspenseQuery(query.globalData());
+  const { data } = useSuspenseQuery(query.appState());
   return (
     <>
-      {/* after user wipes off or deactivates demo mode tutorialBookId is set to null */}
-      {data.tutorialBookId && (
+      {data.isDemoData && data.tutorialBookId !== null && (
         <Box px={20} pb={10}>
           <DemoNotice tutorialBookId={data.tutorialBookId} />
         </Box>

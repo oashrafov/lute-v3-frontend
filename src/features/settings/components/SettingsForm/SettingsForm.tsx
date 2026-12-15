@@ -15,11 +15,11 @@ import { Select } from "#common/Select/Select";
 import { FormButtons } from "#common/FormButtons/FormButtons";
 import { MeCabInfo } from "./MeCabInfo";
 import { FormFieldset } from "./FormFieldset";
-import { query } from "#settings/api/query";
+import { query } from "#settings/api/queries";
 
 export function SettingsForm() {
   const { t } = useTranslation("form", { keyPrefix: "settings" });
-  const { data: settings } = useSuspenseQuery(query.settingsForm());
+  const { data: settings } = useSuspenseQuery(query.settings());
   const { control, watch } = useForm({ defaultValues: settings });
   const isBackupEnabled = watch("isBackupEnabled", true);
   return (
@@ -123,7 +123,7 @@ export function SettingsForm() {
               data={[
                 { label: t("katakana"), value: "katakana" },
                 { label: t("hiragana"), value: "hiragana" },
-                { label: t("romaji"), value: "romaji" },
+                { label: t("romaji"), value: "alphabet" },
               ]}
             />
           </Stack>

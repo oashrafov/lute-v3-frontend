@@ -36,6 +36,16 @@ export const demoDeactivated: NotificationData = {
   color: "green",
 };
 
+export const backupCreated: NotificationData = {
+  title: "Backup created",
+  message: null,
+  position: "bottom-right",
+  autoClose: 3000,
+  withBorder: true,
+  icon: <IconDatabase />,
+  color: "green",
+};
+
 export const errorMessage = (message: string): NotificationData => ({
   title: "Something went wrong",
   message: (

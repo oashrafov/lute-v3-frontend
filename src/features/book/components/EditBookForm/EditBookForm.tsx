@@ -15,7 +15,7 @@ import { FormButtons } from "#common/FormButtons/FormButtons";
 import { mutation } from "#book/api/mutation";
 import type { EditAction, EditBookForm } from "#book/api/types";
 import type { TextDirection } from "#resources/types";
-import { query } from "#settings/api/query";
+import { query } from "#settings/api/queries";
 
 interface EditBookFormProps {
   book: EditBookForm;
@@ -28,7 +28,7 @@ export function EditBookForm({
   onAction,
   textDirection,
 }: EditBookFormProps) {
-  const { data: globalData } = useSuspenseQuery(query.globalData());
+  const { data: appState } = useSuspenseQuery(query.appState());
   const { id, ...defaultValues } = book;
   const { mutate } = mutation.useEditBook();
   const [existingAudioName, setExistingAudioName] = useState(book.audioName);
@@ -105,7 +105,7 @@ export function EditBookForm({
         name="tags"
         control={control}
         label="Tags"
-        data={globalData.bookTags}
+        data={appState.bookTags}
         leftSection={<IconTags />}
       />
 

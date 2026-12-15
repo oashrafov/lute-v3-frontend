@@ -16,7 +16,7 @@ import { TagsEdit } from "./components/TagsEdit";
 import { STATUS_LABEL } from "#resources/constants";
 import type { Status } from "#resources/types";
 import type { TermsListItem } from "#term/api/types";
-import type { LanguageChoice } from "#settings/api/types";
+import type { LanguageChoice } from "#api/types";
 
 const statusLabel = {
   ...STATUS_LABEL,

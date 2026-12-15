@@ -9,15 +9,11 @@ import {
   IconLanguage,
   type Icon,
 } from "@tabler/icons-react";
-import { DOCS_URL, DISCORD_URL, MANUAL_BACKUP_URL } from "./constants";
+import { DOCS_URL, DISCORD_URL } from "./constants";
 
 interface MenuItem {
   label: string;
-  action:
-    | ValidateToPath
-    | typeof DISCORD_URL
-    | typeof DOCS_URL
-    | typeof MANUAL_BACKUP_URL;
+  action: ValidateToPath | typeof DISCORD_URL | typeof DOCS_URL;
   icon?: Icon;
   children?: MenuItem[];
 }
@@ -86,11 +82,12 @@ export const menu = {
         label: "Backups",
         action: "/backups",
       },
-      {
-        label: "Create backup",
-        action: MANUAL_BACKUP_URL,
-      },
     ],
+  },
+
+  createBackup: {
+    label: "Create backup",
+    action: "/backups",
   },
 
   about: {

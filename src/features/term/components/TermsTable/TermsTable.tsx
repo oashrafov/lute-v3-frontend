@@ -19,7 +19,7 @@ import { getDefaultTableOptions } from "#resources/table-options-default";
 import { columnDefinition } from "./columnDefinition";
 import { query as termQuery } from "#term/api/query";
 import type { TermsListItem } from "#term/api/types";
-import { query as settingsQuery } from "#settings/api/query";
+import { query as settingsQuery } from "#settings/api/queries";
 
 const defaultOptions = getDefaultTableOptions<TermsListItem>();
 
@@ -39,7 +39,7 @@ const COLUMN_FILTERS = [{ id: "status", value: [0, 6] }];
 
 export function TermsTable() {
   const { termIds } = useSearch({ strict: false });
-  const { data: globalData } = useSuspenseQuery(settingsQuery.globalData());
+  const { data: appState } = useSuspenseQuery(settingsQuery.appState());
   const { data: termTags } = useSuspenseQuery(termQuery.tagSuggestions());
   const [editModalOpened, setEditModalOpened] = useState(false);
 
@@ -63,8 +63,8 @@ export function TermsTable() {
 
   const columns = useMemo(
     () =>
-      columnDefinition(globalData.languageChoices, termTags, setColumnFilters),
-    [globalData, termTags]
+      columnDefinition(appState.languageChoices, termTags, setColumnFilters),
+    [appState, termTags]
   );
 
   const searchParams = new URLSearchParams({

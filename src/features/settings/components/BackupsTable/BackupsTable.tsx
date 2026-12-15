@@ -1,4 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
+import dayjs from "dayjs";
 import { Button, Text, Tooltip } from "@mantine/core";
 import { IconPlus } from "@tabler/icons-react";
 import {
@@ -8,9 +9,10 @@ import {
 } from "mantine-react-table";
 import { TableTopToolbar } from "#common/TableTopToolbar/TableTopToolbar";
 import { getDefaultTableOptions } from "#resources/table-options-default";
-import { DOWNLOAD_BACKUP_URL, MANUAL_BACKUP_URL } from "#resources/constants";
-import { query } from "#settings/api/query";
-import type { Backup } from "#settings/api/types";
+import { apiUrl } from "#api/client";
+import type { Backup } from "#api/types";
+import { query } from "#settings/api/queries";
+import { mutation } from "#settings/api/mutations";
 
 const defaultOptions = getDefaultTableOptions<Backup>();
 
@@ -26,7 +28,9 @@ const columns: MRT_ColumnDef<Backup>[] = [
           size="compact-sm"
           variant="subtle"
           component="a"
-          href={`${DOWNLOAD_BACKUP_URL}${row.original.name}`}>
+          href={apiUrl("/backups/{name}/download", {
+            path: { name: row.original.name },
+          })}>
           {row.original.name}
         </Button>
       </Tooltip>
@@ -39,11 +43,14 @@ const columns: MRT_ColumnDef<Backup>[] = [
   {
     accessorKey: "lastModified",
     header: "LAST MODIFIED",
+    Cell: ({ row }) =>
+      dayjs(row.original.lastModified).format("YYYY-MM-DD HH:mm:ss"),
   },
 ];
 
 export function BackupsTable() {
   const { data } = useSuspenseQuery(query.backups());
+  const { mutate: createBackup, isPending } = mutation.useCreateBackup();
 
   const table = useMantineReactTable({
     ...defaultOptions,
@@ -57,10 +64,10 @@ export function BackupsTable() {
     renderTopToolbar: () => (
       <TableTopToolbar>
         <Button
-          component="a"
           color="green"
           size="xs"
-          href={MANUAL_BACKUP_URL}
+          onClick={() => createBackup({})}
+          loading={isPending}
           leftSection={<IconPlus size={22} />}>
           New
         </Button>

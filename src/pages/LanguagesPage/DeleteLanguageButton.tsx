@@ -5,13 +5,13 @@ import { useTranslation } from "react-i18next";
 import { modals } from "@mantine/modals";
 import { IconSquareRoundedMinusFilled } from "@tabler/icons-react";
 import { deleteLanguageConfirm } from "#resources/modals";
-import { query } from "#settings/api/query";
+import { query } from "#settings/api/queries";
 
 export function DeleteLanguageButton() {
   const { t } = useTranslation("page", { keyPrefix: "languages" });
   const { langId } = useSearch({ from: "/languages" });
-  const { data: initial } = useSuspenseQuery(query.globalData());
-  const selectedLangName = initial.languageChoices.filter(
+  const { data: appState } = useSuspenseQuery(query.appState());
+  const selectedLangName = appState.languageChoices.filter(
     (lang) => lang.id === langId
   )[0]?.name;
 

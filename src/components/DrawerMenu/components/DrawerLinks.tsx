@@ -4,11 +4,13 @@ import { modals } from "@mantine/modals";
 import { MenuLink } from "./MenuLink";
 import { appInfo } from "#resources/modals";
 import { menu } from "#resources/menus";
+import { mutation } from "#settings/api/mutations";
 import { CollapsingMenu } from "./CollapsingMenu";
 import { MenuSection } from "./MenuSection";
 import classes from "../DrawerMenu.module.css";
 
 export function DrawerLinks() {
+  const { mutate: createBackup } = mutation.useCreateBackup();
   return (
     <nav className={classes.nav}>
       <ul>
@@ -21,11 +23,18 @@ export function DrawerLinks() {
           </UnstyledButton>
         ))}
 
-        {[menu.terms, menu.backup, menu.settings].map((menu) => (
-          <CollapsingMenu key={menu.label} section={menu}>
-            {menu.children.map((link) => (
+        {[menu.terms, menu.backup, menu.settings].map((section) => (
+          <CollapsingMenu key={section.label} section={section}>
+            {section.children.map((link) => (
               <MenuLink key={link.action} item={link} />
             ))}
+            {section === menu.backup && (
+              <UnstyledButton
+                className={classes.link}
+                onClick={() => createBackup({})}>
+                {menu.createBackup.label}
+              </UnstyledButton>
+            )}
           </CollapsingMenu>
         ))}
 

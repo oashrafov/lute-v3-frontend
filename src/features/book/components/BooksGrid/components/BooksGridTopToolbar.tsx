@@ -14,7 +14,7 @@ import {
   IconSortAscending,
   IconSortDescending,
 } from "@tabler/icons-react";
-import { query } from "#settings/api/query";
+import { query } from "#settings/api/queries";
 import type { Shelf } from "#book/resources/types";
 
 interface BooksGridTopToolbar {
@@ -44,7 +44,7 @@ export function BooksGridTopToolbar({
   onSetGlobalFilter,
   hasArchived,
 }: BooksGridTopToolbar) {
-  const { data: globalData } = useSuspenseQuery(query.globalData());
+  const { data: appState } = useSuspenseQuery(query.appState());
 
   const shelfSelectData = [
     { label: "Show: Active", value: "active" },
@@ -136,7 +136,7 @@ export function BooksGridTopToolbar({
           onChange={(v) => setActiveLang(v ?? "")}
           placeholder="All languages"
           allowDeselect={false}
-          data={globalData.languageChoices.map((language) => language.name)}
+          data={appState.languageChoices.map((language) => language.name)}
           clearable
           w="100%"
         />

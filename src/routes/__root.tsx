@@ -9,7 +9,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Layout } from "../components/Layout/Layout";
-import { query as settingsQuery } from "#settings/api/query";
+import { query as settingsQuery } from "#settings/api/queries";
 import { query as langQuery } from "#language/api/query";
 import type { TextDirection } from "#resources/types";
 
@@ -42,14 +42,14 @@ export const Route = createRootRouteWithContext<RouteContext>()({
   },
   loader: async ({ context }) => {
     const responses = await Promise.all([
-      context.queryClient.ensureQueryData(settingsQuery.globalData()),
+      context.queryClient.ensureQueryData(settingsQuery.appState()),
       context.queryClient.ensureQueryData(settingsQuery.appInfo()),
       context.queryClient.ensureQueryData(langQuery.presetsList()),
       context.queryClient.ensureQueryData(langQuery.list()),
     ]);
 
-    const globalData = responses[0];
-    if (!globalData.hasBooks && globalData.hasLanguages) {
+    const appState = responses[0];
+    if (!appState.hasBooks && appState.hasLanguages) {
       throw redirect({ to: "/create-book" });
     }
 

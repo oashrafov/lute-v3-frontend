@@ -1,18 +1,15 @@
 import { Alert, Button, rem, Text } from "@mantine/core";
 import { Link } from "@tanstack/react-router";
 import { IconInfoCircle } from "@tabler/icons-react";
-import {
-  useDeactivateDemoMode,
-  useClearDemoData,
-} from "#settings/api/mutation";
+import { mutation } from "#settings/api/mutations";
 
 interface DemoNotice {
   tutorialBookId: number;
 }
 
 export function DemoNotice({ tutorialBookId }: DemoNotice) {
-  const { mutate: clearDemoDataMutate } = useClearDemoData();
-  const { mutate: deactiveDemoModeMutate } = useDeactivateDemoMode();
+  const { mutate: clearDemoData } = mutation.useClearDemoData();
+  const { mutate: dismissDemo } = mutation.useDismissDemo();
   return (
     <Alert
       styles={{ wrapper: { alignItems: "center" }, body: { gap: rem(5) } }}
@@ -41,7 +38,7 @@ export function DemoNotice({ tutorialBookId }: DemoNotice) {
         <Button
           p={0}
           styles={{ root: { verticalAlign: "unset" } }}
-          onClick={() => clearDemoDataMutate()}
+          onClick={() => clearDemoData({})}
           size="compact-sm"
           variant="transparent"
           fw="normal">
@@ -51,7 +48,7 @@ export function DemoNotice({ tutorialBookId }: DemoNotice) {
         <Button
           p={0}
           styles={{ root: { verticalAlign: "unset" } }}
-          onClick={() => deactiveDemoModeMutate()}
+          onClick={() => dismissDemo({})}
           size="compact-sm"
           variant="transparent"
           fw="normal">

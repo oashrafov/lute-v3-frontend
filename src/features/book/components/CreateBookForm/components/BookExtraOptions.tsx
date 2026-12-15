@@ -14,12 +14,12 @@ import { NumberInput } from "#common/NumberInput/NumberInput";
 import { Select } from "#common/Select/Select";
 import { TagsInput } from "#common/TagsInput/TagsInput";
 import { TextInput } from "#common/TextInput/TextInput";
-import { query } from "#settings/api/query";
+import { query } from "#settings/api/queries";
 import type { CreateBookForm } from "#book/api/types";
 
 export function BookExtraOptions() {
   const { t } = useTranslation("form", { keyPrefix: "newBook" });
-  const { data: globalData } = useSuspenseQuery(query.globalData());
+  const { data: appState } = useSuspenseQuery(query.appState());
   const {
     control,
     setValue,
@@ -87,7 +87,7 @@ export function BookExtraOptions() {
         name="tags"
         control={control}
         label="Tags"
-        data={globalData.bookTags}
+        data={appState.bookTags}
         clearable
         leftSection={<IconTags />}
         error={errors.tags?.message}

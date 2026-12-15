@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Button, Text } from "@mantine/core";
-import { query } from "#settings/api/query";
+import { query } from "#settings/api/queries";
 
 interface EmptyRow {
   tableName: "terms" | "books";
@@ -9,7 +9,7 @@ interface EmptyRow {
 }
 
 export function EmptyRow({ tableName, language }: EmptyRow) {
-  const { data } = useSuspenseQuery(query.globalData());
+  const { data } = useSuspenseQuery(query.appState());
   const langId = data.languageChoices.filter(
     (lang) => lang.name === language
   )[0].id;

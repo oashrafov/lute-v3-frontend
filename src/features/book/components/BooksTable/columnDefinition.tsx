@@ -13,7 +13,7 @@ import { LanguageCell } from "#common/LanguageCell/LanguageCell";
 import { StatusCell } from "./components/StatusCell/StatusCell";
 import { TitleCell } from "./components/TitleCell";
 import { ActionsCell } from "./components/ActionsCell";
-import { query } from "#settings/api/query";
+import { query } from "#settings/api/queries";
 import type { BooksListItem } from "#book/api/types";
 import type { Shelf } from "#book/resources/types";
 
@@ -22,7 +22,7 @@ export function useColumnDefinition(
   setEditedRow: Dispatch<SetStateAction<MRT_Row<BooksListItem> | null>>,
   setShelf: Dispatch<SetStateAction<Shelf>>
 ): MRT_ColumnDef<BooksListItem>[] {
-  const { data: globalData } = useSuspenseQuery(query.globalData());
+  const { data: appState } = useSuspenseQuery(query.appState());
   return useMemo(
     () => [
       {
@@ -38,7 +38,7 @@ export function useColumnDefinition(
         filterVariant: "select",
         columnFilterModeOptions: null,
         mantineFilterSelectProps: {
-          data: globalData.languageChoices.map((lang) => lang.name),
+          data: appState.languageChoices.map((lang) => lang.name),
         },
         Cell: ({ row }) => (
           <LanguageCell
@@ -77,7 +77,7 @@ export function useColumnDefinition(
         header: "TAGS",
         id: "tags",
         mantineFilterSelectProps: {
-          data: globalData.bookTags,
+          data: appState.bookTags,
         },
         filterVariant: "select",
         columnFilterModeOptions: null,
@@ -110,6 +110,6 @@ export function useColumnDefinition(
         ),
       },
     ],
-    [globalData, onSetColumnFilters, setEditedRow, setShelf]
+    [appState, onSetColumnFilters, setEditedRow, setShelf]
   );
 }

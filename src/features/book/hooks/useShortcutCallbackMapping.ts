@@ -9,7 +9,7 @@ import { translateTextContent } from "#helpers/translation";
 import { useActiveTermContext } from "#term/hooks/useActiveTermContext";
 import { useBookContext } from "./useBookContext";
 import { useView } from "./useView";
-import { query } from "#settings/api/query";
+import { query } from "#settings/api/queries";
 import { mutation } from "#term/api/mutation";
 import { getHovered, getMarked } from "#helpers/text";
 import { copyUnitText } from "#helpers/copy";
@@ -77,57 +77,51 @@ export function useShortcutCallbackMapping() {
     [editTerm]
   );
 
-  return useMemo(
+  // Shortcut ids to their actions.
+  const actions: Record<string, () => void> = useMemo(
     () => ({
-      [data.hotkey_StartHover.key]: () => {
+      hotkey_StartHover: () => {
         clearActiveTerm();
         themeForm.close();
       },
-      [data.hotkey_PrevWord.key]: moveCursorToPrevItem("word"),
-      [data.hotkey_NextWord.key]: moveCursorToNextItem("word"),
-      [data.hotkey_PrevUnknownWord.key]: moveCursorToPrevItem("unknownWord"),
-      [data.hotkey_NextUnknownWord.key]: moveCursorToNextItem("unknownWord"),
-      [data.hotkey_PrevSentence.key]: moveCursorToPrevItem("sentenceStart"),
-      [data.hotkey_NextSentence.key]: moveCursorToNextItem("sentenceStart"),
-      [data.hotkey_CopySentence.key]: withSelection(copyUnitText, "sentence"),
-      [data.hotkey_CopyPara.key]: withSelection(copyUnitText, "paragraph"),
-      [data.hotkey_CopyPage.key]: withSelection(copyUnitText),
-      [data.hotkey_TranslateSentence.key]: withSelection(
-        translateTextContent,
-        "sentence"
-      ),
-      [data.hotkey_TranslatePara.key]: withSelection(
-        translateTextContent,
-        "paragraph"
-      ),
-      [data.hotkey_TranslatePage.key]: withSelection(translateTextContent),
+      hotkey_PrevWord: moveCursorToPrevItem("word"),
+      hotkey_NextWord: moveCursorToNextItem("word"),
+      hotkey_PrevUnknownWord: moveCursorToPrevItem("unknownWord"),
+      hotkey_NextUnknownWord: moveCursorToNextItem("unknownWord"),
+      hotkey_PrevSentence: moveCursorToPrevItem("sentenceStart"),
+      hotkey_NextSentence: moveCursorToNextItem("sentenceStart"),
+      hotkey_CopySentence: withSelection(copyUnitText, "sentence"),
+      hotkey_CopyPara: withSelection(copyUnitText, "paragraph"),
+      hotkey_CopyPage: withSelection(copyUnitText),
+      hotkey_TranslateSentence: withSelection(translateTextContent, "sentence"),
+      hotkey_TranslatePara: withSelection(translateTextContent, "paragraph"),
+      hotkey_TranslatePage: withSelection(translateTextContent),
 
-      [data.hotkey_StatusUp.key]: withPost(shiftStatusForSelected, 1),
-      [data.hotkey_StatusDown.key]: withPost(shiftStatusForSelected, -1),
+      hotkey_StatusUp: withPost(shiftStatusForSelected, 1),
+      hotkey_StatusDown: withPost(shiftStatusForSelected, -1),
 
-      [data.hotkey_Status1.key]: withPost(setStatusForSelected, 1),
-      [data.hotkey_Status2.key]: withPost(setStatusForSelected, 2),
-      [data.hotkey_Status3.key]: withPost(setStatusForSelected, 3),
-      [data.hotkey_Status4.key]: withPost(setStatusForSelected, 4),
-      [data.hotkey_Status5.key]: withPost(setStatusForSelected, 5),
-      [data.hotkey_StatusIgnore.key]: withPost(setStatusForSelected, 98),
-      [data.hotkey_StatusWellKnown.key]: withPost(setStatusForSelected, 99),
-      [data.hotkey_DeleteTerm.key]: withPost(setStatusForSelected, 0),
+      hotkey_Status1: withPost(setStatusForSelected, 1),
+      hotkey_Status2: withPost(setStatusForSelected, 2),
+      hotkey_Status3: withPost(setStatusForSelected, 3),
+      hotkey_Status4: withPost(setStatusForSelected, 4),
+      hotkey_Status5: withPost(setStatusForSelected, 5),
+      hotkey_StatusIgnore: withPost(setStatusForSelected, 98),
+      hotkey_StatusWellKnown: withPost(setStatusForSelected, 99),
+      hotkey_DeleteTerm: withPost(setStatusForSelected, 0),
 
-      // [settings.hotkey_Bookmark.key]: () => handleAddBookmark(book),
-      [data.hotkey_EditPage.key]: () => {
+      // hotkey_Bookmark: () => handleAddBookmark(book),
+      hotkey_EditPage: () => {
         setView("edit");
         clearActiveTerm();
       },
-      [data.hotkey_NextTheme.key]: () => {
+      hotkey_NextTheme: () => {
         themeForm.toggle();
         clearActiveTerm();
       },
-      [data.hotkey_ToggleHighlight.key]: handleToggleHighlights,
-      [data.hotkey_ToggleFocus.key]: toggleFocus,
+      hotkey_ToggleHighlight: handleToggleHighlights,
+      hotkey_ToggleFocus: toggleFocus,
     }),
     [
-      data,
       clearActiveTerm,
       setView,
       themeForm,
@@ -136,5 +130,16 @@ export function useShortcutCallbackMapping() {
       moveCursorToPrevItem,
       withPost,
     ]
+  );
+
+  // The keys the user set, to their actions.
+  return useMemo(
+    () =>
+      Object.fromEntries(
+        data.flatMap(({ id, key }) =>
+          key && actions[id] ? [[key, actions[id]]] : []
+        )
+      ),
+    [data, actions]
   );
 }
