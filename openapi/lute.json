@@ -127,6 +127,43 @@
         "tags": [
           "Settings"
         ]
+      },
+      "put": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Shortcut"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Shortcuts"
+              }
+            }
+          }
+        },
+        "summary": "Set the key combinations of shortcuts. Returns every shortcut.",
+        "tags": [
+          "Settings"
+        ]
       }
     },
     "/backups": {
@@ -2571,6 +2608,24 @@
         ],
         "additionalProperties": false
       },
+      "Shortcuts": {
+        "type": "object",
+        "properties": {
+          "keys": {
+            "type": "object",
+            "description": "Shortcut id to its key combination, e.g. {\"hotkey_NextWord\": \"ArrowRight\"}. Null or \"\" unsets it. Shortcuts not given are unchanged.",
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 100,
+              "nullable": true
+            }
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "additionalProperties": false
+      },
       "Backup": {
         "type": "object",
         "properties": {
@@ -3965,6 +4020,16 @@
           }
         }
       },
+      "UNPROCESSABLE_ENTITY": {
+        "description": "Unprocessable Entity",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
       "CONFLICT": {
         "description": "Conflict",
         "content": {
@@ -3977,16 +4042,6 @@
       },
       "NOT_FOUND": {
         "description": "Not Found",
-        "content": {
-          "application/problem+json": {
-            "schema": {
-              "$ref": "#/components/schemas/Problem"
-            }
-          }
-        }
-      },
-      "UNPROCESSABLE_ENTITY": {
-        "description": "Unprocessable Entity",
         "content": {
           "application/problem+json": {
             "schema": {

@@ -184,7 +184,33 @@ export interface paths {
                 default: components["responses"]["DEFAULT_ERROR"];
             };
         };
-        put?: never;
+        /** Set the key combinations of shortcuts. Returns every shortcut. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["Shortcuts"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Shortcut"][];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_ENTITY"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
         post?: never;
         delete?: never;
         options?: never;
@@ -1851,6 +1877,12 @@ export interface components {
             category: string;
             description: string;
         };
+        Shortcuts: {
+            /** @description Shortcut id to its key combination, e.g. {"hotkey_NextWord": "ArrowRight"}. Null or "" unsets it. Shortcuts not given are unchanged. */
+            keys: {
+                [key: string]: string | null;
+            };
+        };
         Backup: {
             name: string;
             /** @description Human readable, e.g. "4 kB". */
@@ -2217,6 +2249,15 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
+        /** @description Unprocessable Entity */
+        UNPROCESSABLE_ENTITY: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
         /** @description Conflict */
         CONFLICT: {
             headers: {
@@ -2228,15 +2269,6 @@ export interface components {
         };
         /** @description Not Found */
         NOT_FOUND: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/problem+json": components["schemas"]["Problem"];
-            };
-        };
-        /** @description Unprocessable Entity */
-        UNPROCESSABLE_ENTITY: {
             headers: {
                 [name: string]: unknown;
             };
