@@ -96,3 +96,19 @@ Then commit both files.
 ```sh
 npm run api:types && git diff --exit-code src/api/schema.d.ts
 ```
+
+## End-to-end tests
+
+The Playwright tests click through the app in Chromium. They start their own Lute, from your lute-v3 checkout, on fresh demo data in a temporary folder, and the app's production build, so neither has to be running. They use ports 5099 (Lute) and 5175 (the app).
+
+Install the browser once:
+
+```sh
+npx playwright install chromium
+```
+
+If the checkout isn't at `../lute-v3`, or its Python isn't in the checkout's `.venv`, set `LUTE_BACKEND_DIR` and `LUTE_PYTHON` in `.env` (see `.env.example`). Then run the tests:
+
+```sh
+npm run test:e2e
+```

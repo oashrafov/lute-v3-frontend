@@ -5,6 +5,9 @@
     "useDefineForClassFields": true,
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "module": "ESNext",
+    // Don't load every installed @types package: @types/node is installed for
+    // the e2e tests, and the app runs in the browser.
+    "types": [],
     "skipLibCheck": true,
 
     /* Bundler mode */
