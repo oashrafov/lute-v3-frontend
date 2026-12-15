@@ -144,6 +144,7 @@ function ShortcutRow({ item }: { item: RegisteredAppHotkeyListItem }) {
               aria-label={`Remove the shortcut for "${appHotkey.meta?.name}"`}
               disabled={!appHotkey.hotkey}
               onClick={() => {
+                recorder.stopRecording();
                 setError(null);
                 setCustomHotkey(id, null);
               }}>
@@ -157,6 +158,7 @@ function ShortcutRow({ item }: { item: RegisteredAppHotkeyListItem }) {
               aria-label={`Reset the shortcut for "${appHotkey.meta?.name}"`}
               disabled={!isCustom}
               onClick={() => {
+                recorder.stopRecording();
                 setError(null);
                 resetCustomHotkey(id);
               }}>

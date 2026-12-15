@@ -120,6 +120,25 @@ test("a key that another shortcut uses is rejected", async ({ page }) => {
   expect(puts).toBe(0);
 });
 
+test("removing a shortcut while recording ends the recording", async ({
+  page,
+}) => {
+  await page.goto("/settings/shortcuts");
+  const button = keyButton(page, "Set status to 3");
+  await button.click();
+  await expect(button).toHaveText("Press keys…");
+
+  const saving = saved(page);
+  await page
+    .getByRole("button", { name: 'Remove the shortcut for "Set status to 3"' })
+    .click();
+  const body = (await (await saving).request().postDataJSON()) as {
+    keys: Record<string, string | null>;
+  };
+  expect(body.keys).toEqual({ hotkey_Status3: null });
+  await expect(button).toHaveText("Unassigned");
+});
+
 test("? opens the list of shortcuts, and ? or Escape closes it", async ({
   page,
 }) => {
