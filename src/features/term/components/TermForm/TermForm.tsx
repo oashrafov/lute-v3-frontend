@@ -57,6 +57,8 @@ export function TermForm({
   const { data: tags } = useSuspenseQuery(query.tagSuggestions());
   const editMode = term !== undefined && term.id !== null;
   const prefilledMode = term !== undefined && term.id === null;
+  // A blank new term starts at its text; otherwise at the translation.
+  const blankMode = term === undefined;
 
   const {
     methods: { control, getValues, setValue, watch },
@@ -125,6 +127,7 @@ export function TermForm({
       <div className={`${classes.termBox} ${classes.fieldBox}`}>
         <TermField
           control={control}
+          autoFocus={blankMode}
           readOnly={editMode}
           variant={editMode ? "filled" : "default"}
           wrapperProps={{ dir: textDirection }}
@@ -167,6 +170,7 @@ export function TermForm({
       <div className={`${classes.translationBox} ${classes.fieldBox}`}>
         <TranslationField
           control={control}
+          autoFocus={!blankMode}
           wrapperProps={{ dir: textDirection }}
           inputRef={translationFieldRef}
         />

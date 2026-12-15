@@ -12,6 +12,8 @@ test("create, find, edit and delete a term with a / in it", async ({
 
   await page.goto("/terms/create-new");
   await page.getByText("English", { exact: true }).first().click();
+  // A new term starts at its text.
+  await expect(page.getByPlaceholder("Term", { exact: true })).toBeFocused();
   await page.getByPlaceholder("Term", { exact: true }).fill(text);
   await page.getByPlaceholder("Translation").fill("first translation");
   const created = page.waitForResponse(
