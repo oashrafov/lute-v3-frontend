@@ -75,7 +75,7 @@
     "@tanstack/react-router-devtools": "^1.167.5",
     "@tanstack/react-table": "^9.3.1",
     "dayjs": "^1.11.13",
-    "i18next": "^25.10.10",
+    "i18next": "^26.7.2",
     "openapi-typesafe-fetch": "1.0.0-rc.16",
     "openapi-typesafe-react-query": "1.0.0-rc.16",
     "react": "^19.3.1",
