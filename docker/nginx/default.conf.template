@@ -1,0 +1,18 @@
+server {
+  listen 1007;
+
+  root /usr/share/nginx/html;
+  index index.html;
+
+  location / {
+    try_files $uri $uri/ /index.html =404;
+  }
+
+  # The api, same-origin. LUTE_BACKEND_URL is filled in when the container
+  # starts (the nginx image runs envsubst on /etc/nginx/templates).
+  location /api/ {
+    proxy_pass ${LUTE_BACKEND_URL};
+    # Book audio uploads can be large, and the backend sets no limit.
+    client_max_body_size 0;
+  }
+}

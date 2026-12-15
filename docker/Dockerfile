@@ -15,7 +15,11 @@ FROM nginx:stable-alpine
 
 COPY --from=builder /app/dist /usr/share/nginx/html
 
-COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+# The backend's URL, as the container reaches it: by default Lute's port on
+# the Docker host. Override with `docker run -e LUTE_BACKEND_URL=...`.
+ENV LUTE_BACKEND_URL=http://host.docker.internal:5001
+
+COPY docker/nginx/default.conf.template /etc/nginx/templates/default.conf.template
 
 EXPOSE 1007
 

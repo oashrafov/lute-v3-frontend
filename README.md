@@ -49,13 +49,11 @@ git clone https://github.com/oashrafov/lute-v3-frontend.git
 npm install
 ```
 
-Create an `.env` file in the root folder and fill in the backend url.
+The app calls the backend at `/api` on its own address, and the dev and preview servers forward those requests to the backend. If the backend doesn't run at `http://localhost:5001`, create an `.env` file in the root folder (see `.env.example`) with its url:
 
-```js
-VITE_BACKEND_URL=
+```sh
+LUTE_BACKEND_URL=http://localhost:5001
 ```
-
-_Note: This is the url that core Lute runs at. Default is `http://localhost:5001`_
 
 Build the app.
 
@@ -70,6 +68,14 @@ npm run preview
 ```
 
 Your app should be live at http://localhost:4173
+
+### Docker
+
+The image serves the app with nginx on port 1007 and forwards `/api` to the backend. Set the backend url, as the container reaches it, with `LUTE_BACKEND_URL` (default `http://host.docker.internal:5001`, the backend's default port on the Docker host):
+
+```sh
+docker run -p 1007:1007 -e LUTE_BACKEND_URL=http://host.docker.internal:5001 oashrafov/lute3-frontend
+```
 
 ## API types
 
