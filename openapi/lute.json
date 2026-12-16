@@ -3139,17 +3139,232 @@
         ],
         "additionalProperties": false
       },
+      "ShortcutKeys": {
+        "type": "object",
+        "properties": {
+          "hotkey_CopySentence": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Copy the sentence of the current word",
+            "nullable": true
+          },
+          "hotkey_CopyPara": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Copy the paragraph of the current word",
+            "nullable": true
+          },
+          "hotkey_CopyPage": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Copy the full page",
+            "nullable": true
+          },
+          "hotkey_PageTermList": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Show the term listing for the current page",
+            "nullable": true
+          },
+          "hotkey_Bookmark": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Bookmark the current page",
+            "nullable": true
+          },
+          "hotkey_EditPage": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Edit the current page",
+            "nullable": true
+          },
+          "hotkey_NextTheme": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Change to the next theme",
+            "nullable": true
+          },
+          "hotkey_ToggleHighlight": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Toggle highlights",
+            "nullable": true
+          },
+          "hotkey_ToggleFocus": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Toggle focus mode",
+            "nullable": true
+          },
+          "hotkey_SaveTerm": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Save term in term form",
+            "nullable": true
+          },
+          "hotkey_PostTermsToAnki": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Post selected terms to Anki",
+            "nullable": true
+          },
+          "hotkey_StartHover": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Deselect all words",
+            "nullable": true
+          },
+          "hotkey_PrevWord": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Move to previous word",
+            "nullable": true
+          },
+          "hotkey_NextWord": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Move to next word",
+            "nullable": true
+          },
+          "hotkey_PrevUnknownWord": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Move to previous unknown word",
+            "nullable": true
+          },
+          "hotkey_NextUnknownWord": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Move to next unknown word",
+            "nullable": true
+          },
+          "hotkey_PrevSentence": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Move to previous sentence",
+            "nullable": true
+          },
+          "hotkey_NextSentence": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Move to next sentence",
+            "nullable": true
+          },
+          "hotkey_PreviousPage": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Go to previous page, do not mark current page read",
+            "nullable": true
+          },
+          "hotkey_NextPage": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Go to next page, do not mark current page read",
+            "nullable": true
+          },
+          "hotkey_MarkReadWellKnown": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Set remaining unknown words to Well Known, mark page as read, go to next page",
+            "nullable": true
+          },
+          "hotkey_MarkRead": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Mark page as read, go to next page",
+            "nullable": true
+          },
+          "hotkey_TranslateSentence": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Translate the sentence of the current word",
+            "nullable": true
+          },
+          "hotkey_TranslatePara": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Translate the paragraph of the current word",
+            "nullable": true
+          },
+          "hotkey_TranslatePage": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Translate the full page",
+            "nullable": true
+          },
+          "hotkey_Status1": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Set status to 1",
+            "nullable": true
+          },
+          "hotkey_Status2": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Set status to 2",
+            "nullable": true
+          },
+          "hotkey_Status3": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Set status to 3",
+            "nullable": true
+          },
+          "hotkey_Status4": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Set status to 4",
+            "nullable": true
+          },
+          "hotkey_Status5": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Set status to 5",
+            "nullable": true
+          },
+          "hotkey_StatusIgnore": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Set status to Ignore",
+            "nullable": true
+          },
+          "hotkey_StatusWellKnown": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Set status to Well Known",
+            "nullable": true
+          },
+          "hotkey_StatusUp": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Bump the status up by 1",
+            "nullable": true
+          },
+          "hotkey_StatusDown": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Bump that status down by 1",
+            "nullable": true
+          },
+          "hotkey_DeleteTerm": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Delete term (set status to Unknown)",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "Shortcuts": {
         "type": "object",
         "properties": {
           "keys": {
-            "type": "object",
             "description": "Shortcut id to its key combination, e.g. {\"hotkey_NextWord\": \"ArrowRight\"}. Null or \"\" unsets it. Shortcuts not given are unchanged.",
-            "additionalProperties": {
-              "type": "string",
-              "maxLength": 100,
-              "nullable": true
-            }
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ShortcutKeys"
+              }
+            ]
           }
         },
         "required": [

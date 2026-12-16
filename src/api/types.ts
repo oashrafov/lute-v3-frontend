@@ -10,6 +10,7 @@ export type Settings = Schemas["Settings"];
 export type SettingsUpdate = Schemas["SettingsUpdate"];
 export type Theme = Schemas["Theme"];
 export type Shortcut = Schemas["Shortcut"];
+export type ShortcutKeys = Schemas["ShortcutKeys"];
 export type Backup = Schemas["Backup"];
 
 // languages

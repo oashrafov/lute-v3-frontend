@@ -2311,11 +2311,81 @@ export interface components {
             category: string;
             description: string;
         };
+        ShortcutKeys: {
+            /** @description Copy the sentence of the current word */
+            hotkey_CopySentence?: string | null;
+            /** @description Copy the paragraph of the current word */
+            hotkey_CopyPara?: string | null;
+            /** @description Copy the full page */
+            hotkey_CopyPage?: string | null;
+            /** @description Show the term listing for the current page */
+            hotkey_PageTermList?: string | null;
+            /** @description Bookmark the current page */
+            hotkey_Bookmark?: string | null;
+            /** @description Edit the current page */
+            hotkey_EditPage?: string | null;
+            /** @description Change to the next theme */
+            hotkey_NextTheme?: string | null;
+            /** @description Toggle highlights */
+            hotkey_ToggleHighlight?: string | null;
+            /** @description Toggle focus mode */
+            hotkey_ToggleFocus?: string | null;
+            /** @description Save term in term form */
+            hotkey_SaveTerm?: string | null;
+            /** @description Post selected terms to Anki */
+            hotkey_PostTermsToAnki?: string | null;
+            /** @description Deselect all words */
+            hotkey_StartHover?: string | null;
+            /** @description Move to previous word */
+            hotkey_PrevWord?: string | null;
+            /** @description Move to next word */
+            hotkey_NextWord?: string | null;
+            /** @description Move to previous unknown word */
+            hotkey_PrevUnknownWord?: string | null;
+            /** @description Move to next unknown word */
+            hotkey_NextUnknownWord?: string | null;
+            /** @description Move to previous sentence */
+            hotkey_PrevSentence?: string | null;
+            /** @description Move to next sentence */
+            hotkey_NextSentence?: string | null;
+            /** @description Go to previous page, do not mark current page read */
+            hotkey_PreviousPage?: string | null;
+            /** @description Go to next page, do not mark current page read */
+            hotkey_NextPage?: string | null;
+            /** @description Set remaining unknown words to Well Known, mark page as read, go to next page */
+            hotkey_MarkReadWellKnown?: string | null;
+            /** @description Mark page as read, go to next page */
+            hotkey_MarkRead?: string | null;
+            /** @description Translate the sentence of the current word */
+            hotkey_TranslateSentence?: string | null;
+            /** @description Translate the paragraph of the current word */
+            hotkey_TranslatePara?: string | null;
+            /** @description Translate the full page */
+            hotkey_TranslatePage?: string | null;
+            /** @description Set status to 1 */
+            hotkey_Status1?: string | null;
+            /** @description Set status to 2 */
+            hotkey_Status2?: string | null;
+            /** @description Set status to 3 */
+            hotkey_Status3?: string | null;
+            /** @description Set status to 4 */
+            hotkey_Status4?: string | null;
+            /** @description Set status to 5 */
+            hotkey_Status5?: string | null;
+            /** @description Set status to Ignore */
+            hotkey_StatusIgnore?: string | null;
+            /** @description Set status to Well Known */
+            hotkey_StatusWellKnown?: string | null;
+            /** @description Bump the status up by 1 */
+            hotkey_StatusUp?: string | null;
+            /** @description Bump that status down by 1 */
+            hotkey_StatusDown?: string | null;
+            /** @description Delete term (set status to Unknown) */
+            hotkey_DeleteTerm?: string | null;
+        };
         Shortcuts: {
             /** @description Shortcut id to its key combination, e.g. {"hotkey_NextWord": "ArrowRight"}. Null or "" unsets it. Shortcuts not given are unchanged. */
-            keys: {
-                [key: string]: string | null;
-            };
+            keys: components["schemas"]["ShortcutKeys"];
         };
         Backup: {
             name: string;

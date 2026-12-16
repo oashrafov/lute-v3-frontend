@@ -10,7 +10,7 @@ import {
 } from "@tanstack/react-hotkeys";
 import { getFromLocalStorage, setLocalStorageItem } from "#helpers/general";
 import { fromLuteKey, toLuteKey } from "#helpers/hotkeys";
-import type { Shortcut } from "#api/types";
+import type { Shortcut, ShortcutKeys } from "#api/types";
 import { query } from "#settings/api/queries";
 import { mutation } from "#settings/api/mutations";
 import { appHotkeys } from "#settings/resources/appHotkeys";
@@ -43,7 +43,7 @@ function getCustomHotkeys(shortcuts: Shortcut[]) {
 
 /** The shortcuts whose effective key differs from the saved one. */
 function getChangedKeys(shortcuts: Shortcut[], custom: CustomHotkeys) {
-  const changed: Record<string, string | null> = {};
+  const changed: ShortcutKeys = {};
   for (const { id, key } of shortcuts) {
     if (!isAppHotkeyId(id)) continue;
     const hotkey =
