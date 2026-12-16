@@ -23,10 +23,11 @@ export function Select<T extends FieldValues>({
     <Controller
       name={name}
       control={control}
-      render={({ field }) => (
+      render={({ field, fieldState }) => (
         <MantineSelect
           {...field}
           {...props}
+          error={props.error ?? fieldState.error?.message}
           onChange={(v, option) => {
             props.onChange?.(v, option);
             field.onChange(v);

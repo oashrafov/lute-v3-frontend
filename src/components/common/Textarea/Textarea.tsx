@@ -23,8 +23,13 @@ export function Textarea<T extends FieldValues>({
     <Controller
       name={name}
       control={control}
-      render={({ field }) => (
-        <MantineTextarea {...props} {...field} ref={inputRef} />
+      render={({ field, fieldState }) => (
+        <MantineTextarea
+          {...props}
+          {...field}
+          error={props.error ?? fieldState.error?.message}
+          ref={inputRef}
+        />
       )}
     />
   );

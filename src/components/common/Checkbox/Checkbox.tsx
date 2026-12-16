@@ -23,10 +23,11 @@ export function Checkbox<T extends FieldValues>({
     <Controller
       name={name}
       control={control}
-      render={({ field }) => (
+      render={({ field, fieldState }) => (
         <MantineCheckbox
           {...props}
           {...field}
+          error={props.error ?? fieldState.error?.message}
           checked={field.value}
           ref={innerRef}
         />

@@ -23,7 +23,13 @@ export function TagsInput<T extends FieldValues>({
     <Controller
       name={name}
       control={control}
-      render={({ field }) => <MantineTagsInput {...props} {...field} />}
+      render={({ field, fieldState }) => (
+        <MantineTagsInput
+          {...props}
+          {...field}
+          error={props.error ?? fieldState.error?.message}
+        />
+      )}
     />
   );
 }

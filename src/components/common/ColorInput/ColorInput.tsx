@@ -23,10 +23,11 @@ export function ColorInput<T extends FieldValues>({
     <Controller
       name={name}
       control={control}
-      render={({ field }) => (
+      render={({ field, fieldState }) => (
         <MantineColorInput
           {...field}
           {...props}
+          error={props.error ?? fieldState.error?.message}
           onChange={(v) => {
             props.onChange?.(v);
             field.onChange(v);

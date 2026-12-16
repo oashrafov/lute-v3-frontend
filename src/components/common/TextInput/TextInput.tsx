@@ -23,7 +23,13 @@ export function TextInput<T extends FieldValues>({
     <Controller
       name={name}
       control={control}
-      render={({ field }) => <MantineTextInput {...props} {...field} />}
+      render={({ field, fieldState }) => (
+        <MantineTextInput
+          {...props}
+          {...field}
+          error={props.error ?? fieldState.error?.message}
+        />
+      )}
     />
   );
 }

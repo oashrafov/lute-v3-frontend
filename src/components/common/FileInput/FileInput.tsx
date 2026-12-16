@@ -23,10 +23,11 @@ export function FileInput<T extends FieldValues>({
     <Controller
       name={name}
       control={control}
-      render={({ field }) => (
+      render={({ field, fieldState }) => (
         <MantineFileInput
           {...field}
           {...props}
+          error={props.error ?? fieldState.error?.message}
           onChange={(v) => {
             props.onChange?.(v as File | null);
             field.onChange(v);
