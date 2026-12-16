@@ -56,7 +56,7 @@
         ]
       }
     },
-    "/settings/form": {
+    "/settings": {
       "get": {
         "responses": {
           "200": {
@@ -74,6 +74,76 @@
           }
         },
         "summary": "User settings.",
+        "tags": [
+          "Settings"
+        ]
+      },
+      "patch": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Settings"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingsUpdate"
+              }
+            }
+          }
+        },
+        "summary": "Change user settings. Returns every setting.",
+        "tags": [
+          "Settings"
+        ]
+      }
+    },
+    "/settings/mecab/test": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MecabTest"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MecabPath"
+              }
+            }
+          }
+        },
+        "summary": "Parse a Japanese sentence with MeCab at a path, without saving the path.",
         "tags": [
           "Settings"
         ]
@@ -2462,9 +2532,17 @@
           },
           "shouldAutoBackup": {
             "type": "boolean"
+          },
+          "useAnkiconnect": {
+            "type": "boolean",
+            "description": "Terms can be exported to Anki with AnkiConnect."
+          },
+          "ankiconnectUrl": {
+            "type": "string"
           }
         },
         "required": [
+          "ankiconnectUrl",
           "backupCount",
           "backupDirectory",
           "backupLastDate",
@@ -2479,7 +2557,107 @@
           "statsCalculationSampleSize",
           "stopAudioOnTermSelection",
           "termPopupPromoteParentTranslation",
-          "termPopupShowComponents"
+          "termPopupShowComponents",
+          "useAnkiconnect"
+        ],
+        "additionalProperties": false
+      },
+      "SettingsUpdate": {
+        "type": "object",
+        "properties": {
+          "openDictionaryPopupInNewTab": {
+            "type": "boolean"
+          },
+          "stopAudioOnTermSelection": {
+            "type": "boolean"
+          },
+          "showStreakOnHome": {
+            "type": "boolean"
+          },
+          "statsCalculationSampleSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "description": "Pages sampled to calculate a book's stats."
+          },
+          "termPopupPromoteParentTranslation": {
+            "type": "boolean"
+          },
+          "termPopupShowComponents": {
+            "type": "boolean"
+          },
+          "mecabPath": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Null or blank finds MeCab automatically.",
+            "nullable": true
+          },
+          "japaneseScript": {
+            "type": "string",
+            "enum": [
+              "hiragana",
+              "katakana",
+              "alphabet"
+            ]
+          },
+          "isBackupEnabled": {
+            "type": "boolean"
+          },
+          "backupDirectory": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "An existing directory, as an absolute path. Required while backups are enabled; it can't change in Docker.",
+            "nullable": true
+          },
+          "shouldBackupWarn": {
+            "type": "boolean"
+          },
+          "backupCount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "shouldAutoBackup": {
+            "type": "boolean"
+          },
+          "useAnkiconnect": {
+            "type": "boolean"
+          },
+          "ankiconnectUrl": {
+            "type": "string",
+            "description": "e.g. \"http://127.0.0.1:8765\"."
+          }
+        },
+        "additionalProperties": false
+      },
+      "MecabPath": {
+        "type": "object",
+        "properties": {
+          "mecabPath": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Null or blank finds MeCab automatically.",
+            "nullable": true
+          }
+        },
+        "required": [
+          "mecabPath"
+        ],
+        "additionalProperties": false
+      },
+      "MecabTest": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "description": "The parsed sample, or why MeCab failed."
+          }
+        },
+        "required": [
+          "message",
+          "ok"
         ],
         "additionalProperties": false
       },

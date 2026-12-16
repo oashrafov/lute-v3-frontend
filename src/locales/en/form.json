@@ -51,6 +51,7 @@
     "backupLabel": "Backup",
     "backupEnabledLabel": "Enabled",
     "backupDirLabel": "Directory",
+    "backupDirDocker": "Docker mounts the backup directory, so it can't change here.",
     "backupAutoLabel": "Run automatically (daily)",
     "backupWarnLabel": "Warn if backup hasn't run in a week",
     "backupCountLabel": "Retain backup count",
@@ -72,6 +73,10 @@
     "pronunciationCharsLabel": "Pronunciation characters",
     "katakana": "Katakana",
     "hiragana": "Hiragana",
-    "romaji": "Romaji"
+    "romaji": "Romaji",
+
+    "ankiLabel": "Anki",
+    "useAnkiconnectLabel": "Export terms to Anki with AnkiConnect",
+    "ankiconnectUrlLabel": "AnkiConnect URL"
   }
 }

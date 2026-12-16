@@ -46,6 +46,15 @@ export const backupCreated: NotificationData = {
   color: "green",
 };
 
+export const settingsSaved: NotificationData = {
+  title: "Settings saved",
+  message: null,
+  position: "bottom-right",
+  autoClose: 3000,
+  withBorder: true,
+  color: "green",
+};
+
 export const errorMessage = (message: string): NotificationData => ({
   title: "Something went wrong",
   message: (

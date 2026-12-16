@@ -26,19 +26,12 @@ async function readAPage(request: APIRequestContext) {
   return days;
 }
 
-/**
- * Serves the user settings with "Show reading streak on home page" set:
- * the api doesn't save settings yet.
- */
-async function showStreakOnHome(page: Page, show: boolean) {
-  await page.route("**/api/settings/form", async (route) => {
-    const response = await route.fetch();
-    const settings = await response.json();
-    await route.fulfill({
-      response,
-      json: { ...settings, showStreakOnHome: show },
-    });
+/** Sets "Show reading streak on home page". */
+async function showStreakOnHome(request: APIRequestContext, show: boolean) {
+  const response = await request.patch("/api/settings", {
+    data: { showStreakOnHome: show },
   });
+  expect(response.ok()).toBe(true);
 }
 
 function streak(page: Page) {
@@ -50,7 +43,7 @@ test("the home page shows the reading streak when the setting is on", async ({
   request,
 }) => {
   const days = await readAPage(request);
-  await showStreakOnHome(page, true);
+  await showStreakOnHome(request, true);
   await page.goto("/");
   await expect(streak(page)).toHaveAccessibleName(`${days}-day reading streak`);
 });
@@ -60,7 +53,7 @@ test("the home page hides the reading streak when the setting is off", async ({
   request,
 }) => {
   await readAPage(request);
-  await showStreakOnHome(page, false);
+  await showStreakOnHome(request, false);
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Books" })).toBeVisible();
   await expect(streak(page)).toHaveCount(0);

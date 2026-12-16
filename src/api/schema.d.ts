@@ -78,7 +78,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/settings/form": {
+    "/settings": {
         parameters: {
             query?: never;
             header?: never;
@@ -109,6 +109,74 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change user settings. Returns every setting. */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SettingsUpdate"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Settings"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_ENTITY"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        trace?: never;
+    };
+    "/settings/mecab/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Parse a Japanese sentence with MeCab at a path, without saving the path. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MecabPath"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MecabTest"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_ENTITY"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1846,6 +1914,40 @@ export interface components {
             shouldBackupWarn: boolean;
             backupCount: number;
             shouldAutoBackup: boolean;
+            /** @description Terms can be exported to Anki with AnkiConnect. */
+            useAnkiconnect: boolean;
+            ankiconnectUrl: string;
+        };
+        SettingsUpdate: {
+            openDictionaryPopupInNewTab?: boolean;
+            stopAudioOnTermSelection?: boolean;
+            showStreakOnHome?: boolean;
+            /** @description Pages sampled to calculate a book's stats. */
+            statsCalculationSampleSize?: number;
+            termPopupPromoteParentTranslation?: boolean;
+            termPopupShowComponents?: boolean;
+            /** @description Null or blank finds MeCab automatically. */
+            mecabPath?: string | null;
+            /** @enum {string} */
+            japaneseScript?: "hiragana" | "katakana" | "alphabet";
+            isBackupEnabled?: boolean;
+            /** @description An existing directory, as an absolute path. Required while backups are enabled; it can't change in Docker. */
+            backupDirectory?: string | null;
+            shouldBackupWarn?: boolean;
+            backupCount?: number;
+            shouldAutoBackup?: boolean;
+            useAnkiconnect?: boolean;
+            /** @description e.g. "http://127.0.0.1:8765". */
+            ankiconnectUrl?: string;
+        };
+        MecabPath: {
+            /** @description Null or blank finds MeCab automatically. */
+            mecabPath: string | null;
+        };
+        MecabTest: {
+            ok: boolean;
+            /** @description The parsed sample, or why MeCab failed. */
+            message: string;
         };
         StatusHighlight: {
             light: string;

@@ -19,8 +19,7 @@ export const query = {
   settings: () =>
     queryOptions({
       queryKey: ["settings"],
-      queryFn: ({ signal }) =>
-        unwrap(fetchClient.GET("/settings/form", { signal })),
+      queryFn: ({ signal }) => unwrap(fetchClient.GET("/settings", { signal })),
     }),
   shortcuts: () =>
     queryOptions({

@@ -7,6 +7,7 @@ export type AppState = Schemas["AppState"];
 export type AppInfo = Schemas["AppInfo"];
 export type LanguageChoice = Schemas["LanguageChoice"];
 export type Settings = Schemas["Settings"];
+export type SettingsUpdate = Schemas["SettingsUpdate"];
 export type Theme = Schemas["Theme"];
 export type Shortcut = Schemas["Shortcut"];
 export type Backup = Schemas["Backup"];

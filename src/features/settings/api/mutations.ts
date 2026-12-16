@@ -6,6 +6,7 @@ import {
   backupCreated,
   demoDataCleared,
   demoDeactivated,
+  settingsSaved,
 } from "#resources/notifications";
 import { query } from "./queries";
 
@@ -38,6 +39,33 @@ export const mutation = {
         successNotification: backupCreated,
       },
     });
+  },
+
+  /**
+   * Saves the given settings; the response has every setting. Errors aren't
+   * notified: the form shows them on its fields.
+   */
+  useUpdateSettings() {
+    return $api.useMutation("patch", "/settings", {
+      onSuccess(settings, _variables, _onMutateResult, context) {
+        context.client.setQueryData(query.settings().queryKey, settings);
+      },
+      meta: {
+        invalidates: [
+          // Japanese is parsed only if MeCab is found.
+          languageQuery.parsers().queryKey,
+          // A new sample size recalculates the stats.
+          bookQuery.allStats(),
+        ],
+        successNotification: settingsSaved,
+        errorNotification: false,
+      },
+    });
+  },
+
+  /** Parses a sample sentence with MeCab at a path, without saving it. */
+  useTestMecab() {
+    return $api.useMutation("post", "/settings/mecab/test");
   },
 
   /** Saves the given shortcuts' keys, in Lute's format. */
