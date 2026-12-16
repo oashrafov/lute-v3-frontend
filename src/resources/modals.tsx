@@ -74,3 +74,21 @@ export const deleteLanguageConfirm = (
   confirmProps: { color: "red" },
   onConfirm: onConfirm,
 });
+
+export const deleteAnkiSpecConfirm = (name: string, onConfirm: () => void) => ({
+  title: "Delete Anki export",
+  children: (
+    <HotkeyScope>
+      <Text size="sm">
+        Delete the Anki export{" "}
+        <Text component="span" fw="bold">
+          {`"${name}"`}
+        </Text>
+        ? Notes already in Anki are kept.
+      </Text>
+    </HotkeyScope>
+  ),
+  labels: { confirm: "Delete", cancel: "Cancel" },
+  confirmProps: { color: "red" },
+  onConfirm,
+});

@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Button, Menu, Modal, rem } from "@mantine/core";
 import {
+  IconCards,
   IconDownload,
   IconEdit,
   IconFileText,
@@ -13,6 +15,8 @@ import { TermImportForm } from "./TermImportForm";
 import { apiUrl } from "#api/client";
 import type { TermListItem } from "#api/types";
 import { HotkeyScope } from "#common/HotkeyScope/HotkeyScope";
+import { query as settingsQuery } from "#settings/api/queries";
+import { useSendToAnki } from "#anki/hooks/useSendToAnki";
 
 interface TermActions {
   table: AppTable<TermListItem>;
@@ -21,6 +25,17 @@ interface TermActions {
 
 export function TermActions({ table, onSetEditModalOpened }: TermActions) {
   const [importOpen, setImportOpen] = useState(false);
+  const { data: settings } = useQuery(settingsQuery.settings());
+  const sendToAnki = useSendToAnki();
+  const hasSelection =
+    table.getIsSomeRowsSelected() || table.getIsAllRowsSelected();
+
+  function handleSendToAnki() {
+    const terms = table
+      .getSelectedRowModel()
+      .rows.map(({ original }) => ({ id: original.id, text: original.text }));
+    sendToAnki.mutate(terms);
+  }
   const iconSize = { width: rem(16), height: rem(16) };
   return (
     <>
@@ -72,6 +87,15 @@ export function TermActions({ table, onSetEditModalOpened }: TermActions) {
             leftSection={<IconListCheck style={iconSize} />}>
             Selected
           </Menu.Item>
+
+          {settings?.useAnkiconnect && (
+            <Menu.Item
+              disabled={!hasSelection || sendToAnki.isPending}
+              onClick={handleSendToAnki}
+              leftSection={<IconCards style={iconSize} />}>
+              Create Anki cards
+            </Menu.Item>
+          )}
 
           <Menu.Label>Import</Menu.Label>
           <Menu.Item

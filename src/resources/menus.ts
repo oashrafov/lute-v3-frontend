@@ -72,6 +72,12 @@ export const menu = {
     ],
   },
 
+  /** Shown while exporting to Anki is on. */
+  anki: {
+    label: "Anki exports",
+    action: "/settings/anki",
+  },
+
   backup: {
     label: "Backup",
     action: "/",

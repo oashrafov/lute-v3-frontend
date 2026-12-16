@@ -2393,6 +2393,250 @@
           }
         }
       ]
+    },
+    "/anki/specs": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AnkiSpec"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Export specs: each makes a note for the terms matching its criteria.",
+        "tags": [
+          "Anki"
+        ]
+      },
+      "post": {
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnkiSpec"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/CONFLICT"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnkiSpecCreate"
+              }
+            }
+          }
+        },
+        "summary": "Add an export spec.",
+        "tags": [
+          "Anki"
+        ]
+      }
+    },
+    "/anki/specs/{specId}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnkiSpec"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "An export spec.",
+        "tags": [
+          "Anki"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "specId",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9223372036854776000
+          }
+        }
+      ],
+      "patch": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnkiSpec"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "409": {
+            "$ref": "#/components/responses/CONFLICT"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnkiSpecUpdate"
+              }
+            }
+          }
+        },
+        "summary": "Change an export spec.",
+        "tags": [
+          "Anki"
+        ]
+      },
+      "delete": {
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Delete an export spec.",
+        "tags": [
+          "Anki"
+        ]
+      }
+    },
+    "/anki/specs/validate": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AnkiSpecErrors"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnkiCollection"
+              }
+            }
+          }
+        },
+        "summary": "Check the active specs against the decks and note types of the user's Anki.",
+        "tags": [
+          "Anki"
+        ]
+      }
+    },
+    "/anki/cards": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AnkiCard"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "409": {
+            "$ref": "#/components/responses/CONFLICT"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnkiCards"
+              }
+            }
+          }
+        },
+        "summary": "AnkiConnect actions that add notes for the terms, one per term and active\nspec whose criteria the term matches.",
+        "description": "A 409 if a spec doesn't work with the user's Anki (see /anki/specs/validate).",
+        "tags": [
+          "Anki"
+        ]
+      }
     }
   },
   "tags": [
@@ -2415,6 +2659,10 @@
     {
       "name": "Images",
       "description": "Term images."
+    },
+    {
+      "name": "Anki",
+      "description": "Export terms to Anki notes with AnkiConnect."
     }
   ],
   "openapi": "3.0.3",
@@ -4425,6 +4673,266 @@
           "id",
           "termCount",
           "text"
+        ],
+        "additionalProperties": false
+      },
+      "AnkiSpec": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "deckName": {
+            "type": "string"
+          },
+          "noteType": {
+            "type": "string"
+          },
+          "fieldMapping": {
+            "type": "object",
+            "description": "Note field to its value, e.g. {\"Front\": \"{ term }\"}.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "criteria": {
+            "type": "string",
+            "description": "Which terms are exported; blank for all."
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "active",
+          "criteria",
+          "deckName",
+          "fieldMapping",
+          "id",
+          "name",
+          "noteType"
+        ],
+        "additionalProperties": false
+      },
+      "AnkiSpecCreate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^\\s*\\S"
+          },
+          "deckName": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^\\s*\\S"
+          },
+          "noteType": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^\\s*\\S"
+          },
+          "fieldMapping": {
+            "type": "object",
+            "minLength": 1,
+            "description": "Note field to its value, e.g. {\"Front\": \"{ term }\"}.",
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 1000
+            }
+          },
+          "criteria": {
+            "type": "string",
+            "default": "",
+            "maxLength": 1000,
+            "description": "Which terms are exported; blank for all."
+          },
+          "active": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "deckName",
+          "fieldMapping",
+          "name",
+          "noteType"
+        ],
+        "additionalProperties": false
+      },
+      "AnkiSpecUpdate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^\\s*\\S"
+          },
+          "deckName": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^\\s*\\S"
+          },
+          "noteType": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^\\s*\\S"
+          },
+          "fieldMapping": {
+            "type": "object",
+            "minLength": 1,
+            "description": "Note field to its value, e.g. {\"Front\": \"{ term }\"}. Field names are at most 200 characters, and not blank.",
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 1000
+            }
+          },
+          "criteria": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Which terms are exported; blank for all."
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AnkiCollection": {
+        "type": "object",
+        "properties": {
+          "deckNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "noteTypes": {
+            "type": "object",
+            "description": "Note type to its field names.",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": [
+          "deckNames",
+          "noteTypes"
+        ],
+        "additionalProperties": false
+      },
+      "AnkiSpecErrors": {
+        "type": "object",
+        "properties": {
+          "specId": {
+            "type": "integer"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "errors",
+          "specId"
+        ],
+        "additionalProperties": false
+      },
+      "TermSentence": {
+        "type": "object",
+        "properties": {
+          "termId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9223372036854776000
+          },
+          "sentence": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "sentence",
+          "termId"
+        ],
+        "additionalProperties": false
+      },
+      "AnkiCards": {
+        "type": "object",
+        "properties": {
+          "deckNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "noteTypes": {
+            "type": "object",
+            "description": "Note type to its field names.",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "termIds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9223372036854776000
+            }
+          },
+          "sentences": {
+            "type": "array",
+            "description": "Sentences for the terms; a term without one gets a sentence it is used in.",
+            "items": {
+              "$ref": "#/components/schemas/TermSentence"
+            }
+          },
+          "baseUrl": {
+            "type": "string",
+            "description": "Url of this api as the browser reaches it, e.g. \"http://localhost:5173/api\": Anki downloads term images from it."
+          }
+        },
+        "required": [
+          "baseUrl",
+          "deckNames",
+          "noteTypes",
+          "termIds"
+        ],
+        "additionalProperties": false
+      },
+      "AnkiCard": {
+        "type": "object",
+        "properties": {
+          "termId": {
+            "type": "integer"
+          },
+          "exportName": {
+            "type": "string"
+          },
+          "action": {
+            "type": "object",
+            "description": "An AnkiConnect \"multi\" action that stores the media and adds the note: post it to AnkiConnect as it is.",
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "action",
+          "exportName",
+          "termId"
         ],
         "additionalProperties": false
       }

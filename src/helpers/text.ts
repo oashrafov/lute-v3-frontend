@@ -264,3 +264,26 @@ export function getSelectionStart() {
 export function getSelectionEnd() {
   return document.querySelector<WordElement>(`.${TEXTITEM_CLASS.selectionEnd}`);
 }
+
+/**
+ * The terms of the marked and hovered words, each with the sentence of its
+ * first word, without the words that have no term yet.
+ */
+export function getSelectedTerms() {
+  const terms = new Map<
+    number,
+    { id: number; text: string; sentence: string }
+  >();
+  getMarked()
+    .concat(getHovered())
+    .forEach((word) => {
+      const id = Number(word.dataset.wordId);
+      if (!id || terms.has(id)) return;
+      terms.set(id, {
+        id,
+        text: getTextContent([word]),
+        sentence: getTextContent(getSentence(Number(word.dataset.sentenceId))),
+      });
+    });
+  return Array.from(terms.values());
+}

@@ -34,6 +34,7 @@ export function NavigationBar(props: GroupProps) {
         {menu.settings.children.map((child) => (
           <LinkMenuItem key={child.label} item={child} />
         ))}
+        {settings.useAnkiconnect && <LinkMenuItem item={menu.anki} />}
       </DropdownMenu>
 
       {createBackupMenu && (

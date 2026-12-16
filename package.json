@@ -13,6 +13,11 @@
       "./src/features/book/*.ts",
       "./src/features/book/*.tsx"
     ],
+    "#anki/*": [
+      "./src/features/anki/*",
+      "./src/features/anki/*.ts",
+      "./src/features/anki/*.tsx"
+    ],
     "#language/*": [
       "./src/features/language/*",
       "./src/features/language/*.ts",

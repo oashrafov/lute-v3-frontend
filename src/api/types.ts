@@ -55,3 +55,8 @@ export type Inflection = Schemas["Inflection"];
 export type Reference = Schemas["Reference"];
 export type TermMatch = Schemas["TermMatch"];
 export type TermTag = Schemas["TermTag"];
+
+// anki
+export type AnkiSpec = Schemas["AnkiSpec"];
+export type AnkiSpecCreate = Schemas["AnkiSpecCreate"];
+export type AnkiCard = Schemas["AnkiCard"];

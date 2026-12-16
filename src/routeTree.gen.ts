@@ -17,6 +17,7 @@ import { Route as StatsRouteImport } from './routes/stats'
 import { Route as BooksIndexRouteImport } from './routes/books/index'
 import { Route as BooksBookIdRouteRouteImport } from './routes/books/$bookId/route'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
+import { Route as SettingsAnkiRouteImport } from './routes/settings/anki'
 import { Route as SettingsShortcutsRouteImport } from './routes/settings/shortcuts'
 import { Route as TermsIndexRouteImport } from './routes/terms/index'
 import { Route as TermsTermIdRouteImport } from './routes/terms/$termId'
@@ -64,6 +65,11 @@ const SettingsIndexRoute = SettingsIndexRouteImport.update({
   path: '/settings/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsAnkiRoute = SettingsAnkiRouteImport.update({
+  id: '/settings/anki',
+  path: '/settings/anki',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsShortcutsRoute = SettingsShortcutsRouteImport.update({
   id: '/settings/shortcuts',
   path: '/settings/shortcuts',
@@ -103,6 +109,7 @@ export interface FileRoutesByFullPath {
   '/languages': typeof LanguagesRoute
   '/stats': typeof StatsRoute
   '/books/$bookId': typeof BooksBookIdRouteRouteWithChildren
+  '/settings/anki': typeof SettingsAnkiRoute
   '/settings/shortcuts': typeof SettingsShortcutsRoute
   '/terms/$termId': typeof TermsTermIdRoute
   '/terms/create-new': typeof TermsCreateNewRoute
@@ -119,6 +126,7 @@ export interface FileRoutesByTo {
   '/languages': typeof LanguagesRoute
   '/stats': typeof StatsRoute
   '/books/$bookId': typeof BooksBookIdRouteRouteWithChildren
+  '/settings/anki': typeof SettingsAnkiRoute
   '/settings/shortcuts': typeof SettingsShortcutsRoute
   '/terms/$termId': typeof TermsTermIdRoute
   '/terms/create-new': typeof TermsCreateNewRoute
@@ -136,6 +144,7 @@ export interface FileRoutesById {
   '/languages': typeof LanguagesRoute
   '/stats': typeof StatsRoute
   '/books/$bookId': typeof BooksBookIdRouteRouteWithChildren
+  '/settings/anki': typeof SettingsAnkiRoute
   '/settings/shortcuts': typeof SettingsShortcutsRoute
   '/terms/$termId': typeof TermsTermIdRoute
   '/terms/create-new': typeof TermsCreateNewRoute
@@ -154,6 +163,7 @@ export interface FileRouteTypes {
     | '/languages'
     | '/stats'
     | '/books/$bookId'
+    | '/settings/anki'
     | '/settings/shortcuts'
     | '/terms/$termId'
     | '/terms/create-new'
@@ -170,6 +180,7 @@ export interface FileRouteTypes {
     | '/languages'
     | '/stats'
     | '/books/$bookId'
+    | '/settings/anki'
     | '/settings/shortcuts'
     | '/terms/$termId'
     | '/terms/create-new'
@@ -186,6 +197,7 @@ export interface FileRouteTypes {
     | '/languages'
     | '/stats'
     | '/books/$bookId'
+    | '/settings/anki'
     | '/settings/shortcuts'
     | '/terms/$termId'
     | '/terms/create-new'
@@ -203,6 +215,7 @@ export interface RootRouteChildren {
   LanguagesRoute: typeof LanguagesRoute
   StatsRoute: typeof StatsRoute
   BooksBookIdRouteRoute: typeof BooksBookIdRouteRouteWithChildren
+  SettingsAnkiRoute: typeof SettingsAnkiRoute
   SettingsShortcutsRoute: typeof SettingsShortcutsRoute
   TermsTermIdRoute: typeof TermsTermIdRoute
   TermsCreateNewRoute: typeof TermsCreateNewRoute
@@ -270,6 +283,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings/anki': {
+      id: '/settings/anki'
+      path: '/settings/anki'
+      fullPath: '/settings/anki'
+      preLoaderRoute: typeof SettingsAnkiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings/shortcuts': {
       id: '/settings/shortcuts'
       path: '/settings/shortcuts'
@@ -333,6 +353,7 @@ const rootRouteChildren: RootRouteChildren = {
   LanguagesRoute: LanguagesRoute,
   StatsRoute: StatsRoute,
   BooksBookIdRouteRoute: BooksBookIdRouteRouteWithChildren,
+  SettingsAnkiRoute: SettingsAnkiRoute,
   SettingsShortcutsRoute: SettingsShortcutsRoute,
   TermsTermIdRoute: TermsTermIdRoute,
   TermsCreateNewRoute: TermsCreateNewRoute,

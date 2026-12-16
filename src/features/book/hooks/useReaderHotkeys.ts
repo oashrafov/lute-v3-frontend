@@ -1,4 +1,5 @@
 import { useRouteContext } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import {
   defineHotkey,
   useHotkeys,
@@ -13,7 +14,9 @@ import { useActiveTermContext } from "#term/hooks/useActiveTermContext";
 import { useBookContext } from "./useBookContext";
 import { useView } from "./useView";
 import { mutation } from "#term/api/mutations";
-import { getHovered, getMarked } from "#helpers/text";
+import { getHovered, getMarked, getSelectedTerms } from "#helpers/text";
+import { useSendToAnki } from "#anki/hooks/useSendToAnki";
+import { query as settingsQuery } from "#settings/api/queries";
 import { copyUnitText } from "#helpers/copy";
 import { appHotkeys } from "#settings/resources/appHotkeys";
 import type { TextitemElement } from "#resources/types";
@@ -45,6 +48,8 @@ export function useReaderHotkeys() {
   const { setView, toggleFocus } = useView();
   const { setActiveTerm, clearActiveTerm } = useActiveTermContext();
   const { mutate: updateStatuses } = mutation.useBulkUpdateStatus();
+  const { mutate: sendToAnki } = useSendToAnki();
+  const { data: settings } = useQuery(settingsQuery.settings());
 
   const moveCursor = (elementType: ItemType, direction: 1 | -1) => () => {
     const term = handleMoveSelection(elementType, direction, textDirection);
@@ -109,6 +114,12 @@ export function useReaderHotkeys() {
     },
     hotkey_ToggleHighlight: handleToggleHighlights,
     hotkey_ToggleFocus: toggleFocus,
+    ...(settings?.useAnkiconnect && {
+      hotkey_PostTermsToAnki: () => {
+        const terms = getSelectedTerms();
+        if (terms.length) sendToAnki(terms);
+      },
+    }),
   };
 
   // The hook reads the latest callbacks and keys on every render.

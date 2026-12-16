@@ -1931,6 +1931,254 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/anki/specs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export specs: each makes a note for the terms matching its criteria. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AnkiSpec"][];
+                    };
+                };
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        /** Add an export spec. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AnkiSpecCreate"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AnkiSpec"];
+                    };
+                };
+                409: components["responses"]["CONFLICT"];
+                422: components["responses"]["UNPROCESSABLE_ENTITY"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/anki/specs/{specId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                specId: number;
+            };
+            cookie?: never;
+        };
+        /** An export spec. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    specId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AnkiSpec"];
+                    };
+                };
+                404: components["responses"]["NOT_FOUND"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Delete an export spec. */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    specId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                404: components["responses"]["NOT_FOUND"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Change an export spec. */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    specId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["AnkiSpecUpdate"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AnkiSpec"];
+                    };
+                };
+                404: components["responses"]["NOT_FOUND"];
+                409: components["responses"]["CONFLICT"];
+                422: components["responses"]["UNPROCESSABLE_ENTITY"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        trace?: never;
+    };
+    "/anki/specs/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check the active specs against the decks and note types of the user's Anki. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AnkiCollection"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AnkiSpecErrors"][];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_ENTITY"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/anki/cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * AnkiConnect actions that add notes for the terms, one per term and active
+         *     spec whose criteria the term matches.
+         * @description A 409 if a spec doesn't work with the user's Anki (see /anki/specs/validate).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AnkiCards"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AnkiCard"][];
+                    };
+                };
+                404: components["responses"]["NOT_FOUND"];
+                409: components["responses"]["CONFLICT"];
+                422: components["responses"]["UNPROCESSABLE_ENTITY"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2464,6 +2712,82 @@ export interface components {
             text: string;
             comment: string;
             termCount: number;
+        };
+        AnkiSpec: {
+            id: number;
+            name: string;
+            deckName: string;
+            noteType: string;
+            /** @description Note field to its value, e.g. {"Front": "{ term }"}. */
+            fieldMapping: {
+                [key: string]: string;
+            };
+            /** @description Which terms are exported; blank for all. */
+            criteria: string;
+            active: boolean;
+        };
+        AnkiSpecCreate: {
+            name: string;
+            deckName: string;
+            noteType: string;
+            /** @description Note field to its value, e.g. {"Front": "{ term }"}. */
+            fieldMapping: {
+                [key: string]: string;
+            };
+            /**
+             * @description Which terms are exported; blank for all.
+             * @default
+             */
+            criteria: string;
+            /** @default true */
+            active: boolean;
+        };
+        AnkiSpecUpdate: {
+            name?: string;
+            deckName?: string;
+            noteType?: string;
+            /** @description Note field to its value, e.g. {"Front": "{ term }"}. Field names are at most 200 characters, and not blank. */
+            fieldMapping?: {
+                [key: string]: string;
+            };
+            /** @description Which terms are exported; blank for all. */
+            criteria?: string;
+            active?: boolean;
+        };
+        AnkiCollection: {
+            deckNames: string[];
+            /** @description Note type to its field names. */
+            noteTypes: {
+                [key: string]: string[];
+            };
+        };
+        AnkiSpecErrors: {
+            specId: number;
+            errors: string[];
+        };
+        TermSentence: {
+            termId: number;
+            sentence: string;
+        };
+        AnkiCards: {
+            deckNames: string[];
+            /** @description Note type to its field names. */
+            noteTypes: {
+                [key: string]: string[];
+            };
+            termIds: number[];
+            /** @description Sentences for the terms; a term without one gets a sentence it is used in. */
+            sentences?: components["schemas"]["TermSentence"][];
+            /** @description Url of this api as the browser reaches it, e.g. "http://localhost:5173/api": Anki downloads term images from it. */
+            baseUrl: string;
+        };
+        AnkiCard: {
+            termId: number;
+            exportName: string;
+            /** @description An AnkiConnect "multi" action that stores the media and adds the note: post it to AnkiConnect as it is. */
+            action: {
+                [key: string]: unknown;
+            };
         };
     };
     responses: {
