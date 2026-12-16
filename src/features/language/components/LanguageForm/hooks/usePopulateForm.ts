@@ -22,27 +22,21 @@ export function usePopulateForm(reset: UseFormReset<LanguageForm>) {
     enabled: langId !== undefined && langId > 0,
   });
 
-  const values = preset || lang;
   const isSuccess = presetIsSuccess || langIsSuccess;
   const isLoading = presetIsLoading || langIsLoading;
 
+  // One effect, so the preset, else the selected language, else the defaults
+  // win: separate effects reset to the defaults after the language when the
+  // preset was cleared.
   useEffect(() => {
-    if (isSuccess && values) {
-      reset(values);
-    }
-  }, [values, isSuccess, reset]);
-
-  useEffect(() => {
-    if (!langId) {
+    if (langName) {
+      if (preset) reset(preset);
+    } else if (langId) {
+      if (lang) reset(lang);
+    } else {
       reset(defaults);
     }
-  }, [langId, reset, defaults]);
-
-  useEffect(() => {
-    if (!langName) {
-      reset(defaults);
-    }
-  }, [langName, reset, defaults]);
+  }, [langName, langId, preset, lang, defaults, reset]);
 
   return { isSuccess, isLoading };
 }
