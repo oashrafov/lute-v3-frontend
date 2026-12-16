@@ -51,7 +51,7 @@ The repos live on a Windows host and are mounted into Linux (e.g. a sandbox). Bo
 ## Architecture
 
 ### Import aliases
-Use the Node subpath imports defined in `package.json` `"imports"` rather than relative paths across areas: `#api/*`, `#book/*`, `#language/*`, `#term/*`, `#settings/*` (each → `src/features/<name>/*`), `#pages/*`, `#resources/*`, `#common/*` (`src/components/common`), `#components/*`, `#hooks/*`, `#utils/*`, `#helpers/*`.
+Use the Node subpath imports defined in `package.json` `"imports"` rather than relative paths across areas: `#api/*`, `#anki/*`, `#book/*`, `#language/*`, `#term/*`, `#settings/*` (each → `src/features/<name>/*`), `#pages/*`, `#resources/*`, `#common/*` (`src/components/common`), `#components/*`, `#hooks/*`, `#utils/*`, `#helpers/*`.
 
 ### API layer (`src/api/`)
 - `client.ts`: `fetchClient` (openapi-typesafe-fetch, typed by `paths` from `schema.d.ts`, base URL `/api` — always same-origin; Vite and nginx proxy it to the backend). A middleware throws `ApiError` on every non-2xx response, so callers never inspect `error`; `unwrap()` returns `data`. `$api` (openapi-typesafe-react-query) is used for mutation hooks. `multipart()` is the body serializer for file-upload endpoints; `apiUrl()` builds GET URLs for links/downloads/media.
@@ -59,12 +59,14 @@ Use the Node subpath imports defined in `package.json` `"imports"` rather than r
 - `types.ts`: friendly aliases for schema types (`Book`, `Term`, `TermListQuery`, …). Add aliases here rather than reaching into `components["schemas"]` elsewhere.
 - `queryClient.ts`: the single `QueryClient`. Mutation side effects are declared through typed `meta`, handled globally by the `MutationCache`: `invalidates` (query key prefixes to refetch — the mutation settles after they refetch), `removes`, `successNotification`, `errorNotification: false` (when the caller shows the error itself, e.g. on form fields). Errors otherwise become toasts automatically; failed *first* loads go to the route's error component instead.
 
-### Features (`src/features/{book,language,term,settings}/`)
+### Features (`src/features/{anki,book,language,term,settings}/`)
 Each feature has:
 - `api/queries.ts` — a query key factory exported as `query`, e.g. `query.all()`, `query.allList()` (prefix keys for invalidation) and `query.list(params)`, `query.detail(id)` returning `queryOptions(...)`.
 - `api/mutations.ts` — exported `mutation` object of hooks (`mutation.useCreateBook()`), each declaring `meta.invalidates` using other features' `query.*` prefixes where needed.
 - `forms/schemas.ts` — Zod schemas for react-hook-form, plus converters between API types and form values.
 - `components/`, `hooks/`, `store/` (React contexts for UI state), `resources/`.
+
+`anki` is the exception to the browser-only-talks-to-`/api` rule: `api/ankiConnect.ts` calls the user's AnkiConnect (the URL in the settings) directly, because only the user's machine can reach their Anki. Lute's `/anki/*` endpoints take what the browser reads from Anki (decks, note types) and return AnkiConnect actions for the browser to post. e2e fakes AnkiConnect with `page.route` (`e2e/anki.spec.ts`).
 
 ### Routing and data loading
 File-based routes in `src/routes/` are thin: they validate search params, prefetch data in `beforeLoad`/`loader` via `context.queryClient.query({...query.x(), staleTime: "static"})`, and render a component from `src/pages/`. Components then read the same data with `useSuspenseQuery`. The router is created in `src/App.tsx` with `queryClient` in context and `defaultPreloadStaleTime: 0` (Query owns caching). The root route (`__root.tsx`) preloads app state, app info, language presets/list, and redirects to `/create-book` when there are languages but no books. Book reading routes (`/books/$bookId/pages/$pageNum`) render without the main `Layout`, use a route mask to hide `view`/`termIds` search params, and redirect to add `textDir` to the search. Throw `notFound()` for a 404 `ApiError` in loaders.
