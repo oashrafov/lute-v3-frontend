@@ -17,6 +17,8 @@ export type LanguageListItem = Schemas["LanguageListItem"];
 export type Language = Schemas["Language"];
 export type LanguageSettings = Schemas["LanguageSettings"];
 export type Dictionary = Schemas["Dictionary"];
+export type LanguageCreate = Schemas["LanguageCreate"];
+export type LanguageUpdate = Schemas["LanguageUpdate"];
 export type Parser = Schemas["Parser"];
 
 // books

@@ -45,7 +45,9 @@
     "splitDescription": "default: all Unicode sentence terminators",
     "splitExceptionsLabel": "Exceptions",
     "wordCharsLabel": "Word characters",
-    "wordCharsDescription": "default: all Unicode letters and marks"
+    "wordCharsDescription": "default: all Unicode letters and marks",
+    "addLabel": "Add language",
+    "saveLabel": "Save"
   },
   "settings": {
     "backupLabel": "Backup",

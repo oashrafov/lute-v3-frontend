@@ -489,7 +489,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Add a predefined language, and optionally its sample books. */
+        /** Add a language with the given settings. */
         post: {
             parameters: {
                 query?: never;
@@ -512,7 +512,6 @@ export interface paths {
                         "application/json": components["schemas"]["Language"];
                     };
                 };
-                404: components["responses"]["NOT_FOUND"];
                 409: components["responses"]["CONFLICT"];
                 422: components["responses"]["UNPROCESSABLE_ENTITY"];
                 default: components["responses"]["DEFAULT_ERROR"];
@@ -596,7 +595,37 @@ export interface paths {
             };
         };
         put?: never;
-        post?: never;
+        /** Add a predefined language, and optionally its sample books. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    name: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["PresetLoad"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Language"];
+                    };
+                };
+                404: components["responses"]["NOT_FOUND"];
+                409: components["responses"]["CONFLICT"];
+                422: components["responses"]["UNPROCESSABLE_ENTITY"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -713,10 +742,62 @@ export interface paths {
         };
         put?: never;
         post?: never;
-        delete?: never;
+        /** Delete a language, with its books and terms. */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    languageId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                404: components["responses"]["NOT_FOUND"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
         options?: never;
         head?: never;
-        patch?: never;
+        /** Change a language's settings. */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    languageId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["LanguageUpdate"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Language"];
+                    };
+                };
+                404: components["responses"]["NOT_FOUND"];
+                409: components["responses"]["CONFLICT"];
+                422: components["responses"]["UNPROCESSABLE_ENTITY"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
         trace?: never;
     };
     "/books": {
@@ -2009,14 +2090,34 @@ export interface components {
             /** @description Terms with a status other than unknown (0). */
             termCount: number;
         };
-        LanguageCreate: {
-            /** @description Name of a predefined language (see /presets). */
-            name: string;
+        LanguageDictionary: {
+            /** @description A saved dictionary of the language, or null for a new one. Ignored when creating a language. */
+            id?: number | null;
+            /** @enum {string} */
+            usedFor: "terms" | "sentences";
             /**
-             * @description Also add the predefined language's sample books.
-             * @default true
+             * @description Shown in the page, or in a popup window.
+             * @enum {string}
              */
-            loadStories: boolean;
+            type: "embedded" | "popup";
+            /** @description Lookup url, with [LUTE] (or the older ###) for the text. */
+            url: string;
+            /** @default true */
+            isActive: boolean;
+        };
+        LanguageCreate: {
+            name: string;
+            showPronunciation?: boolean;
+            /** @enum {string} */
+            textDirection?: "ltr" | "rtl";
+            /** @description Type of an available parser (see /parsers). */
+            parserType?: string;
+            characterSubstitutions?: string;
+            splitSentencesAt?: string;
+            splitSentencesExceptions?: string;
+            wordCharacters?: string;
+            /** @description All the dictionaries: at least one active for terms and one active for sentences. */
+            dictionaries: components["schemas"]["LanguageDictionary"][];
         };
         Dictionary: {
             /** @description Null if unsaved. */
@@ -2028,7 +2129,7 @@ export interface components {
              * @enum {string}
              */
             type: "embedded" | "popup";
-            /** @description Lookup url, with ### for the text. */
+            /** @description Lookup url, with [LUTE] (or the older ###) for the text. */
             url: string;
             isActive: boolean;
             hostname: string | null;
@@ -2060,10 +2161,31 @@ export interface components {
             wordCharacters: string;
             dictionaries: components["schemas"]["Dictionary"][];
         };
+        PresetLoad: {
+            /**
+             * @description Also add the predefined language's sample books.
+             * @default true
+             */
+            loadStories: boolean;
+        };
         Parser: {
             /** @description Value of a language's parserType. */
             type: string;
             name: string;
+        };
+        LanguageUpdate: {
+            name?: string;
+            showPronunciation?: boolean;
+            /** @enum {string} */
+            textDirection?: "ltr" | "rtl";
+            /** @description Type of an available parser (see /parsers). */
+            parserType?: string;
+            characterSubstitutions?: string;
+            splitSentencesAt?: string;
+            splitSentencesExceptions?: string;
+            wordCharacters?: string;
+            /** @description All the dictionaries: at least one active for terms and one active for sentences. */
+            dictionaries?: components["schemas"]["LanguageDictionary"][];
         };
         BookListItem: {
             id: number;

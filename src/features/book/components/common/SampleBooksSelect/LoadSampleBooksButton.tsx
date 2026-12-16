@@ -15,11 +15,14 @@ export function LoadSampleBooksButton({
   onSuccess,
   onConfirm,
 }: LoadSampleBooksButton) {
-  const { mutateAsync, isPending } = mutation.useCreateLanguage();
+  const { mutateAsync, isPending } = mutation.useCreatePresetLanguage();
 
   async function loadSampleBooks() {
     try {
-      await mutateAsync({ body: { name: langName, loadStories: true } });
+      await mutateAsync({
+        params: { path: { name: langName } },
+        body: { loadStories: true },
+      });
     } catch {
       // The mutation cache has shown the error.
       return;

@@ -1,5 +1,5 @@
-import { useFieldArray, type Control } from "react-hook-form";
-import { Fieldset, Group } from "@mantine/core";
+import { useFieldArray, useFormState, type Control } from "react-hook-form";
+import { Fieldset, Group, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { DictionaryBars } from "./DictionaryBars";
 import { AddDictionaryButton } from "./AddDictionaryButton";
@@ -25,6 +25,10 @@ export function Dictionaries({ control }: Dictionaries) {
     control,
     name: "dictionaries",
   });
+  const { errors } = useFormState({ control, name: "dictionaries" });
+  // From the schema's rules for the whole list, or the api.
+  const error =
+    errors.dictionaries?.message ?? errors.dictionaries?.root?.message;
   function handleAddDictionary() {
     append(emptyDictionary);
   }
@@ -41,6 +45,11 @@ export function Dictionaries({ control }: Dictionaries) {
           onRemove={(index: number) => remove(index)}
         />
       </Group>
+      {error && (
+        <Text c="red" size="sm" mt={5} role="alert">
+          {error}
+        </Text>
+      )}
     </Fieldset>
   );
 }

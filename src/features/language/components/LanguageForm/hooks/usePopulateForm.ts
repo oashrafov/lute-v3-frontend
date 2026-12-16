@@ -5,8 +5,15 @@ import type { UseFormReset } from "react-hook-form";
 import type { LanguageForm } from "#language/forms/schemas";
 import { query } from "#language/api/queries";
 
-export function usePopulateForm(reset: UseFormReset<LanguageForm>) {
-  const { langName, langId } = useSearch({ strict: false });
+/**
+ * Fills the form with the preset named in the search (langName), else the
+ * language being edited, else the defaults of a new language.
+ */
+export function usePopulateForm(
+  reset: UseFormReset<LanguageForm>,
+  langId: number | undefined
+) {
+  const { langName } = useSearch({ strict: false });
   const { data: defaults } = useSuspenseQuery(query.defaults());
   const {
     data: preset,

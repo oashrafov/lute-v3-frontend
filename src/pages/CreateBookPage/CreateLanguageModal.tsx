@@ -32,7 +32,20 @@ export function CreateLanguageModal() {
                 <Drawer.CloseButton />
               </Drawer.Header>
               <Drawer.Body>
-                <LanguageForm />
+                <LanguageForm
+                  createOnly
+                  onSaved={(language) =>
+                    navigate({
+                      search: (prev) => ({
+                        ...prev,
+                        langForm: false,
+                        langId: language.id,
+                        langName: undefined,
+                        textDir: language.textDirection,
+                      }),
+                    })
+                  }
+                />
               </Drawer.Body>
             </ScrollAreaAutosize>
           </PageContainer>

@@ -396,9 +396,6 @@
               }
             }
           },
-          "404": {
-            "$ref": "#/components/responses/NOT_FOUND"
-          },
           "409": {
             "$ref": "#/components/responses/CONFLICT"
           },
@@ -419,7 +416,7 @@
             }
           }
         },
-        "summary": "Add a predefined language, and optionally its sample books.",
+        "summary": "Add a language with the given settings.",
         "tags": [
           "Languages"
         ]
@@ -486,7 +483,47 @@
             "minLength": 1
           }
         }
-      ]
+      ],
+      "post": {
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Language"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "409": {
+            "$ref": "#/components/responses/CONFLICT"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PresetLoad"
+              }
+            }
+          }
+        },
+        "summary": "Add a predefined language, and optionally its sample books.",
+        "tags": [
+          "Languages"
+        ]
+      }
     },
     "/languages/defaults": {
       "get": {
@@ -574,7 +611,64 @@
             "maximum": 9223372036854776000
           }
         }
-      ]
+      ],
+      "patch": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Language"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "409": {
+            "$ref": "#/components/responses/CONFLICT"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LanguageUpdate"
+              }
+            }
+          }
+        },
+        "summary": "Change a language's settings.",
+        "tags": [
+          "Languages"
+        ]
+      },
+      "delete": {
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Delete a language, with its books and terms.",
+        "tags": [
+          "Languages"
+        ]
+      }
     },
     "/books": {
       "get": {
@@ -2894,21 +2988,98 @@
         ],
         "additionalProperties": false
       },
+      "LanguageDictionary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9223372036854776000,
+            "description": "A saved dictionary of the language, or null for a new one. Ignored when creating a language.",
+            "nullable": true
+          },
+          "usedFor": {
+            "type": "string",
+            "enum": [
+              "terms",
+              "sentences"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "embedded",
+              "popup"
+            ],
+            "description": "Shown in the page, or in a popup window."
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^\\s*\\S",
+            "description": "Lookup url, with [LUTE] (or the older ###) for the text."
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "type",
+          "url",
+          "usedFor"
+        ],
+        "additionalProperties": false
+      },
       "LanguageCreate": {
         "type": "object",
         "properties": {
           "name": {
             "type": "string",
-            "minLength": 1,
-            "description": "Name of a predefined language (see /presets)."
+            "maxLength": 40,
+            "pattern": "^\\s*\\S"
           },
-          "loadStories": {
-            "type": "boolean",
-            "default": true,
-            "description": "Also add the predefined language's sample books."
+          "showPronunciation": {
+            "type": "boolean"
+          },
+          "textDirection": {
+            "type": "string",
+            "enum": [
+              "ltr",
+              "rtl"
+            ]
+          },
+          "parserType": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "Type of an available parser (see /parsers)."
+          },
+          "characterSubstitutions": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "splitSentencesAt": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "splitSentencesExceptions": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "wordCharacters": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "dictionaries": {
+            "type": "array",
+            "description": "All the dictionaries: at least one active for terms and one active for sentences.",
+            "items": {
+              "$ref": "#/components/schemas/LanguageDictionary"
+            }
           }
         },
         "required": [
+          "dictionaries",
           "name"
         ],
         "additionalProperties": false
@@ -2938,7 +3109,7 @@
           },
           "url": {
             "type": "string",
-            "description": "Lookup url, with ### for the text."
+            "description": "Lookup url, with [LUTE] (or the older ###) for the text."
           },
           "isActive": {
             "type": "boolean"
@@ -3070,6 +3241,17 @@
         ],
         "additionalProperties": false
       },
+      "PresetLoad": {
+        "type": "object",
+        "properties": {
+          "loadStories": {
+            "type": "boolean",
+            "default": true,
+            "description": "Also add the predefined language's sample books."
+          }
+        },
+        "additionalProperties": false
+      },
       "Parser": {
         "type": "object",
         "properties": {
@@ -3085,6 +3267,55 @@
           "name",
           "type"
         ],
+        "additionalProperties": false
+      },
+      "LanguageUpdate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^\\s*\\S"
+          },
+          "showPronunciation": {
+            "type": "boolean"
+          },
+          "textDirection": {
+            "type": "string",
+            "enum": [
+              "ltr",
+              "rtl"
+            ]
+          },
+          "parserType": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "Type of an available parser (see /parsers)."
+          },
+          "characterSubstitutions": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "splitSentencesAt": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "splitSentencesExceptions": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "wordCharacters": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "dictionaries": {
+            "type": "array",
+            "description": "All the dictionaries: at least one active for terms and one active for sentences.",
+            "items": {
+              "$ref": "#/components/schemas/LanguageDictionary"
+            }
+          }
+        },
         "additionalProperties": false
       },
       "BookListItem": {
