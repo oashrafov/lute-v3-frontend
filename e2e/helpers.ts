@@ -5,21 +5,57 @@ import {
   type Page,
 } from "@playwright/test";
 
+type AllowedApiError = {
+  method: string;
+  path: string | RegExp;
+  status: number;
+};
+
+let allowedApiErrors: AllowedApiError[] = [];
+
+/**
+ * Lets the running test get an api error response, which failOnAppErrors
+ * otherwise fails it for. `path` is the url's path, or a pattern for it.
+ */
+export function allowApiError(
+  method: string,
+  path: string | RegExp,
+  status: number
+) {
+  allowedApiErrors.push({ method, path, status });
+}
+
+function isAllowedApiError(method: string, path: string, status: number) {
+  return allowedApiErrors.some(
+    (allowed) =>
+      allowed.method === method &&
+      allowed.status === status &&
+      (typeof allowed.path === "string"
+        ? allowed.path === path
+        : allowed.path.test(path))
+  );
+}
+
 /**
  * Fails each test of the file that has a page error, an api response of 400
- * or more, or an error notification.
+ * or more (unless allowApiError allows it), or an error notification.
  */
 export function failOnAppErrors() {
   let errors: string[] = [];
   test.beforeEach(({ page }) => {
     errors = [];
+    allowedApiErrors = [];
     page.on("pageerror", (error) =>
       errors.push(`page error: ${error.message}`)
     );
     page.on("response", (response) => {
       const url = new URL(response.url());
-      if (url.pathname.startsWith("/api/v1/") && response.status() >= 400) {
-        const method = response.request().method();
+      const method = response.request().method();
+      if (
+        url.pathname.startsWith("/api/v1/") &&
+        response.status() >= 400 &&
+        !isAllowedApiError(method, url.pathname, response.status())
+      ) {
         errors.push(
           `${method} ${url.pathname}${url.search}: ${response.status()}`
         );
