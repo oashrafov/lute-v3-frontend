@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button, Menu, Modal, rem } from "@mantine/core";
+import { modals } from "@mantine/modals";
 import {
   IconCards,
   IconDownload,
@@ -17,6 +18,8 @@ import type { TermListItem } from "#api/types";
 import { HotkeyScope } from "#common/HotkeyScope/HotkeyScope";
 import { query as settingsQuery } from "#settings/api/queries";
 import { useSendToAnki } from "#anki/hooks/useSendToAnki";
+import { mutation } from "#term/api/mutations";
+import { deleteTermsConfirm } from "#resources/modals";
 
 interface TermActions {
   table: AppTable<TermListItem>;
@@ -27,6 +30,7 @@ export function TermActions({ table, onSetEditModalOpened }: TermActions) {
   const [importOpen, setImportOpen] = useState(false);
   const { data: settings } = useQuery(settingsQuery.settings());
   const sendToAnki = useSendToAnki();
+  const bulkDeleteTerms = mutation.useBulkDeleteTerms();
   const hasSelection =
     table.getIsSomeRowsSelected() || table.getIsAllRowsSelected();
 
@@ -36,6 +40,21 @@ export function TermActions({ table, onSetEditModalOpened }: TermActions) {
       .rows.map(({ original }) => ({ id: original.id, text: original.text }));
     sendToAnki.mutate(terms);
   }
+  function handleDeleteSelected() {
+    const { rowSelection } = table.state;
+    const ids = Object.keys(rowSelection)
+      .filter((rowId) => rowSelection[rowId])
+      .map(Number);
+    modals.openConfirmModal(
+      deleteTermsConfirm(ids.length, () =>
+        bulkDeleteTerms.mutate(
+          { body: { ids } },
+          { onSuccess: () => table.resetRowSelection() }
+        )
+      )
+    );
+  }
+
   const iconSize = { width: rem(16), height: rem(16) };
   return (
     <>
@@ -54,9 +73,8 @@ export function TermActions({ table, onSetEditModalOpened }: TermActions) {
             Edit selected
           </Menu.Item>
           <Menu.Item
-            disabled={
-              !table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected()
-            }
+            disabled={!hasSelection || bulkDeleteTerms.isPending}
+            onClick={handleDeleteSelected}
             leftSection={<IconTrashFilled style={iconSize} />}>
             Delete selected
           </Menu.Item>

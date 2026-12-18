@@ -260,3 +260,38 @@ test("paste an image for a term", async ({ page, request }) => {
     .poll(async () => (await savedImage(request, termId)).image)
     .toMatch(/\.png$/);
 });
+
+test("delete the selected terms", async ({ page, request }) => {
+  const prefix = newWord();
+  const termIds = await Promise.all(
+    ["a", "b"].map(async (suffix) => {
+      const created = await request.post("/api/v1/terms", {
+        data: {
+          languageId: await languageId(request, "English"),
+          text: `${prefix}${suffix}`,
+        },
+      });
+      expect(created.status()).toBe(201);
+      return ((await created.json()) as { id: number }).id;
+    })
+  );
+
+  await page.goto("/terms");
+  await page.getByPlaceholder("Search").fill(prefix);
+  const rows = page.locator("tbody tr", { hasText: prefix });
+  await expect(rows).toHaveCount(2);
+  for (const row of await rows.all()) {
+    await row.getByRole("checkbox", { name: "Select row" }).check();
+  }
+  await page.getByRole("button", { name: "Actions" }).click();
+  await page.getByRole("menuitem", { name: "Delete selected" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Delete the 2 selected terms?");
+  await dialog.getByRole("button", { name: "Delete" }).click();
+
+  await expect(page.getByText("Terms deleted")).toBeVisible();
+  await expect(rows).toHaveCount(0);
+  for (const termId of termIds) {
+    expect((await request.get(`/api/v1/terms/${termId}`)).status()).toBe(404);
+  }
+});

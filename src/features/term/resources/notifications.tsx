@@ -17,6 +17,14 @@ export const termDeleted: NotificationData = {
   message: "",
 };
 
+export const termsDeleted: NotificationData = {
+  ...notificationsDefault,
+  title: "Terms deleted",
+  icon: <IconPencilCancel />,
+  color: "red",
+  message: "",
+};
+
 export const termUpdated: NotificationData = {
   ...notificationsDefault,
   title: "Term updated",

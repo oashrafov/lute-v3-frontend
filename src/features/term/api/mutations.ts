@@ -8,6 +8,7 @@ import type { StatusUpdate } from "#helpers/status";
 import {
   termCreated,
   termDeleted,
+  termsDeleted,
   termsImported,
   termUpdated,
 } from "../resources/notifications";
@@ -74,6 +75,18 @@ export const mutation = {
       meta: {
         invalidates: DELETED_TERM_DATA,
         successNotification: termDeleted,
+      },
+    });
+  },
+
+  useBulkDeleteTerms() {
+    return $api.useMutation("post", "/terms/bulk-delete", {
+      onSuccess(_data, { body }, _onMutateResult, context) {
+        body.ids.forEach((termId) => forgetTerm(context.client, termId));
+      },
+      meta: {
+        invalidates: DELETED_TERM_DATA,
+        successNotification: termsDeleted,
       },
     });
   },
