@@ -18,7 +18,7 @@ export function failOnAppErrors() {
     );
     page.on("response", (response) => {
       const url = new URL(response.url());
-      if (url.pathname.startsWith("/api/") && response.status() >= 400) {
+      if (url.pathname.startsWith("/api/v1/") && response.status() >= 400) {
         const method = response.request().method();
         errors.push(
           `${method} ${url.pathname}${url.search}: ${response.status()}`
@@ -43,7 +43,7 @@ export function newWord() {
 }
 
 export async function languageId(request: APIRequestContext, name: string) {
-  const response = await request.get("/api/languages");
+  const response = await request.get("/api/v1/languages");
   expect(response.ok()).toBe(true);
   const languages: { id: number; name: string }[] = await response.json();
   const language = languages.find((l) => l.name === name);
@@ -56,7 +56,7 @@ export async function createBook(
   request: APIRequestContext,
   book: { title: string; text: string }
 ) {
-  const response = await request.post("/api/books", {
+  const response = await request.post("/api/v1/books", {
     multipart: {
       title: book.title,
       text: book.text,
@@ -72,7 +72,8 @@ export async function createBook(
 export async function openReader(page: Page, bookId: number, pageNum = 1) {
   const opened = page.waitForResponse(
     (r) =>
-      r.url().endsWith(`/api/books/${bookId}/pages/${pageNum}/open`) && r.ok()
+      r.url().endsWith(`/api/v1/books/${bookId}/pages/${pageNum}/open`) &&
+      r.ok()
   );
   await page.goto(`/books/${bookId}/pages/${pageNum}`);
   await opened;

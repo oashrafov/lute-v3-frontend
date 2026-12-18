@@ -64,7 +64,7 @@ async function fakeAnki(page: Page) {
 }
 
 async function setAnkiconnect(request: APIRequestContext, on: boolean) {
-  const response = await request.patch("/api/settings", {
+  const response = await request.patch("/api/v1/settings", {
     data: { useAnkiconnect: on, ankiconnectUrl: ANKICONNECT_URL },
   });
   expect(response.ok()).toBe(true);
@@ -75,10 +75,10 @@ test.beforeEach(async ({ request }) => setAnkiconnect(request, true));
 test.afterEach(async ({ request }) => {
   await setAnkiconnect(request, false);
   const specs: { id: number }[] = await (
-    await request.get("/api/anki/specs")
+    await request.get("/api/v1/anki/specs")
   ).json();
   for (const spec of specs) {
-    await request.delete(`/api/anki/specs/${spec.id}`);
+    await request.delete(`/api/v1/anki/specs/${spec.id}`);
   }
 });
 
@@ -110,7 +110,7 @@ test("an export makes Anki notes of the selected terms", async ({
   ).toBeVisible();
 
   const text = newWord();
-  const created = await request.post("/api/terms", {
+  const created = await request.post("/api/v1/terms", {
     data: {
       languageId: await languageId(request, "English"),
       text,
@@ -147,7 +147,7 @@ test("a shortcut in the reader makes notes of the hovered word, with its sentenc
   request,
 }) => {
   const added = await fakeAnki(page);
-  const spec = await request.post("/api/anki/specs", {
+  const spec = await request.post("/api/v1/anki/specs", {
     data: {
       name: "Sentences",
       deckName: "Lute",
@@ -156,7 +156,7 @@ test("a shortcut in the reader makes notes of the hovered word, with its sentenc
     },
   });
   expect(spec.status()).toBe(201);
-  const shortcut = await request.put("/api/shortcuts", {
+  const shortcut = await request.put("/api/v1/shortcuts", {
     data: { keys: { hotkey_PostTermsToAnki: "shift+KeyA" } },
   });
   expect(shortcut.ok()).toBe(true);
@@ -178,7 +178,7 @@ test("a shortcut in the reader makes notes of the hovered word, with its sentenc
       }),
     ]);
   } finally {
-    await request.put("/api/shortcuts", {
+    await request.put("/api/v1/shortcuts", {
       data: { keys: { hotkey_PostTermsToAnki: null } },
     });
   }

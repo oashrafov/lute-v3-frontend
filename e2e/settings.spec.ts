@@ -2,7 +2,7 @@ import { expect, test, type APIRequestContext } from "@playwright/test";
 import { failOnAppErrors } from "./helpers";
 
 async function getSettings(request: APIRequestContext) {
-  const response = await request.get("/api/settings");
+  const response = await request.get("/api/v1/settings");
   expect(response.ok()).toBe(true);
   return (await response.json()) as Record<string, unknown>;
 }
@@ -14,7 +14,7 @@ function restoreSettings() {
     saved = await getSettings(request);
   });
   test.afterEach(async ({ request }) => {
-    const response = await request.patch("/api/settings", {
+    const response = await request.patch("/api/v1/settings", {
       data: {
         showStreakOnHome: saved.showStreakOnHome,
         statsCalculationSampleSize: saved.statsCalculationSampleSize,

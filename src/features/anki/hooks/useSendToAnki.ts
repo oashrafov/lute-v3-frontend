@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { notifications } from "@mantine/notifications";
+import { API_BASE_PATH } from "#api/apiVersion.gen";
 import { fetchClient, unwrap } from "#api/client";
 import { query as settingsQuery } from "#settings/api/queries";
 import { addNote } from "../api/ankiConnect";
@@ -35,7 +36,7 @@ export function useSendToAnki() {
               t.sentence ? [{ termId: t.id, sentence: t.sentence }] : []
             ),
             // Anki downloads the terms' images from the api.
-            baseUrl: `${window.location.origin}/api`,
+            baseUrl: `${window.location.origin}${API_BASE_PATH}`,
           },
         })
       );

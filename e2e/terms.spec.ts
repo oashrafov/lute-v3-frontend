@@ -17,7 +17,7 @@ test("create, find, edit and delete a term with a / in it", async ({
   await page.getByPlaceholder("Term", { exact: true }).fill(text);
   await page.getByPlaceholder("Translation").fill("first translation");
   const created = page.waitForResponse(
-    (r) => r.url().endsWith("/api/terms") && r.request().method() === "POST"
+    (r) => r.url().endsWith("/api/v1/terms") && r.request().method() === "POST"
   );
   await page.getByRole("button", { name: "Save" }).click();
   const createdResponse = await created;
@@ -37,7 +37,7 @@ test("create, find, edit and delete a term with a / in it", async ({
   await page.getByPlaceholder("Translation").fill("second translation");
   const saved = page.waitForResponse(
     (r) =>
-      r.url().endsWith(`/api/terms/${term.id}`) &&
+      r.url().endsWith(`/api/v1/terms/${term.id}`) &&
       r.request().method() === "PATCH"
   );
   await page.getByRole("button", { name: "Save" }).click();
@@ -59,12 +59,12 @@ test("create, find, edit and delete a term with a / in it", async ({
     .click();
   await page.waitForURL(/\/terms$/);
   await expect(page.getByText("Term deleted")).toBeVisible();
-  expect((await request.get(`/api/terms/${term.id}`)).status()).toBe(404);
+  expect((await request.get(`/api/v1/terms/${term.id}`)).status()).toBe(404);
 });
 
 test("export the terms as CSV", async ({ page, request }) => {
   const text = newWord();
-  const created = await request.post("/api/terms", {
+  const created = await request.post("/api/v1/terms", {
     data: {
       languageId: await languageId(request, "English"),
       text,

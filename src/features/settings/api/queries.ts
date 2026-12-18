@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { fetchClient, unwrap } from "#api/client";
+import { fetchVersions } from "#api/versions";
 
 export const query = {
   /** Mutations that change it invalidate it. */
@@ -8,6 +9,12 @@ export const query = {
       queryKey: ["appState"],
       queryFn: ({ signal }) =>
         unwrap(fetchClient.GET("/app/state", { signal })),
+      staleTime: Infinity,
+    }),
+  versions: () =>
+    queryOptions({
+      queryKey: ["apiVersions"],
+      queryFn: ({ signal }) => fetchVersions(signal),
       staleTime: Infinity,
     }),
   appInfo: () =>

@@ -59,14 +59,15 @@ test("create a book from a URL, with audio and tags, and read it", async ({
     await page.getByRole("button", { name: "Review" }).click();
 
     const created = page.waitForResponse(
-      (r) => r.url().endsWith("/api/books") && r.request().method() === "POST"
+      (r) =>
+        r.url().endsWith("/api/v1/books") && r.request().method() === "POST"
     );
     await page.getByRole("button", { name: "Create" }).click();
     const createdResponse = await created;
     expect(createdResponse.status()).toBe(201);
     const { id }: { id: number } = await createdResponse.json();
 
-    const book = await (await request.get(`/api/books/${id}`)).json();
+    const book = await (await request.get(`/api/v1/books/${id}`)).json();
     expect(book).toMatchObject({ title, sourceUri: url, tags: ["e2e"] });
 
     await page.getByRole("link", { name: "Go to book" }).click();
@@ -95,7 +96,7 @@ test("edit a book's source, tags and audio", async ({ page, request }) => {
     await page.getByRole("menuitem", { name: "Edit" }).click();
   }
   async function savedBook() {
-    return (await request.get(`/api/books/${bookId}`)).json();
+    return (await request.get(`/api/v1/books/${bookId}`)).json();
   }
 
   await page.goto("/");
@@ -152,7 +153,7 @@ test("an .m4b audiobook can be added to a book", async ({ page, request }) => {
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(dialog).toBeHidden();
 
-  const book = await (await request.get(`/api/books/${bookId}`)).json();
+  const book = await (await request.get(`/api/v1/books/${bookId}`)).json();
   expect(book.audio.filename).toMatch(/\.m4b$/);
 });
 
@@ -176,7 +177,7 @@ test("a pinned book stays at the top, also after a reload or its delete", async 
   await expect(rows.first()).toContainText(title);
 
   // The pinned id stays saved, for a book that no longer exists.
-  expect((await request.delete(`/api/books/${bookId}`)).ok()).toBe(true);
+  expect((await request.delete(`/api/v1/books/${bookId}`)).ok()).toBe(true);
   await page.reload();
   await expect(rows.first()).toBeVisible();
   await expect(page.getByText(title)).toHaveCount(0);
@@ -190,7 +191,7 @@ test("the word count filter modes become min and max", async ({ page }) => {
   async function requestedRange(action: () => Promise<void>) {
     const listed = page.waitForRequest((r) => {
       const url = new URL(r.url());
-      return url.pathname === "/api/books" && url.searchParams.has("shelf");
+      return url.pathname === "/api/v1/books" && url.searchParams.has("shelf");
     });
     await action();
     const url = new URL((await listed).url());
@@ -217,7 +218,7 @@ test("loading sample books, even slowly, shows them in the table", async ({
 }) => {
   // A slow load, as for a big sample on a big database: the request is held
   // well past the popover's close.
-  await page.route("**/api/languages", async (route) => {
+  await page.route("**/api/v1/languages", async (route) => {
     if (route.request().method() === "POST") {
       await new Promise((resolve) => setTimeout(resolve, 2_000));
     }

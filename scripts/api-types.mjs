@@ -1,13 +1,15 @@
-// Generate src/api/schema.d.ts from openapi/lute.json.
+// Generate src/api/schema.d.ts and src/api/apiVersion.gen.ts from
+// openapi/lute.json.
 //
 // Uses the openapi-typesafe Node API rather than its CLI, to type
 // `format: binary` (file uploads) as Blob instead of string.
 // https://github.com/openapi-typesafe/openapi-typesafe
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import openapiTS, { astToString } from "openapi-typesafe";
 
 const source = new URL("../openapi/lute.json", import.meta.url);
 const target = new URL("../src/api/schema.d.ts", import.meta.url);
+const versionTarget = new URL("../src/api/apiVersion.gen.ts", import.meta.url);
 
 const ast = await openapiTS(source, {
   // transform() returns type text rather than TypeScript compiler nodes.
@@ -28,3 +30,29 @@ const header = `/**
 `;
 await writeFile(target, header + astToString(ast));
 console.log("Wrote src/api/schema.d.ts from openapi/lute.json");
+
+const spec = JSON.parse(await readFile(source, "utf8"));
+const version = spec.info?.version;
+const basePath = spec.servers?.[0]?.url;
+if (!/^\d+\.\d+\.\d+$/.test(version ?? "")) {
+  throw new Error(`openapi/lute.json: info.version isn't semver: ${version}`);
+}
+const majorPath = `/api/v${version.split(".")[0]}`;
+if (basePath !== majorPath) {
+  throw new Error(
+    `openapi/lute.json: servers[0].url is ${basePath}, not ${majorPath}`
+  );
+}
+await writeFile(
+  versionTarget,
+  `// Generated from openapi/lute.json by scripts/api-types.mjs.
+// Do not make direct changes to the file: run \`npm run api:types\`.
+
+/** The version of Lute's api that the app is built against. */
+export const API_VERSION = ${JSON.stringify(version)};
+
+/** Where Lute serves that version's major. */
+export const API_BASE_PATH = ${JSON.stringify(basePath)};
+`
+);
+console.log(`Wrote src/api/apiVersion.gen.ts: api ${version} at ${basePath}`);

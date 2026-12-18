@@ -1,11 +1,11 @@
 {
   "servers": [
     {
-      "url": "/api"
+      "url": "/api/v1"
     }
   ],
   "info": {
-    "description": "Lute (Learning Using Texts) api. Errors are application/problem+json (RFC 9457).",
+    "description": "Lute (Learning Using Texts) api. Errors are application/problem+json (RFC 9457). Versioning, compatibility and deprecation rules: docs/api.md in https://github.com/LuteOrg/lute-v3.",
     "title": "Lute",
     "version": "1.0.0"
   },
@@ -2688,8 +2688,7 @@
           "field",
           "location",
           "message"
-        ],
-        "additionalProperties": false
+        ]
       },
       "Problem": {
         "type": "object",
@@ -2724,8 +2723,7 @@
           "status",
           "title",
           "type"
-        ],
-        "additionalProperties": false
+        ]
       },
       "LanguageChoice": {
         "type": "object",
@@ -2740,8 +2738,7 @@
         "required": [
           "id",
           "name"
-        ],
-        "additionalProperties": false
+        ]
       },
       "AppState": {
         "type": "object",
@@ -2788,8 +2785,7 @@
           "languageChoices",
           "readingStreak",
           "tutorialBookId"
-        ],
-        "additionalProperties": false
+        ]
       },
       "AppInfo": {
         "type": "object",
@@ -2813,8 +2809,7 @@
           "luteDb",
           "luteDbDirectory",
           "version"
-        ],
-        "additionalProperties": false
+        ]
       },
       "Settings": {
         "type": "object",
@@ -2901,8 +2896,7 @@
           "termPopupPromoteParentTranslation",
           "termPopupShowComponents",
           "useAnkiconnect"
-        ],
-        "additionalProperties": false
+        ]
       },
       "SettingsUpdate": {
         "type": "object",
@@ -2966,6 +2960,8 @@
           },
           "ankiconnectUrl": {
             "type": "string",
+            "format": "uri",
+            "pattern": "^https?://(?:[0-9]{1,3}(?:\\.[0-9]{1,3}){3}|(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z0-9][A-Za-z0-9-]{0,61}[A-Za-z0-9]|[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)(?::[0-9]{1,5})?(?![?#]$)(?:/(?:(?:[A-Za-z0-9\\-._~!$&'()*+,;=:@]|%[0-9A-Fa-f]{2})|/)*)?(?:\\?(?:(?:[A-Za-z0-9\\-._~!$&'()*+,;=:@]|%[0-9A-Fa-f]{2})|[/?])*)?(?:#(?:(?:[A-Za-z0-9\\-._~!$&'()*+,;=:@]|%[0-9A-Fa-f]{2})|[/?])*)?$",
             "description": "e.g. \"http://127.0.0.1:8765\"."
           }
         },
@@ -3000,8 +2996,7 @@
         "required": [
           "message",
           "ok"
-        ],
-        "additionalProperties": false
+        ]
       },
       "StatusHighlight": {
         "type": "object",
@@ -3038,8 +3033,7 @@
           "light",
           "status",
           "type"
-        ],
-        "additionalProperties": false
+        ]
       },
       "HighlightColor": {
         "type": "object",
@@ -3054,8 +3048,7 @@
         "required": [
           "dark",
           "light"
-        ],
-        "additionalProperties": false
+        ]
       },
       "GeneralHighlights": {
         "type": "object",
@@ -3078,8 +3071,7 @@
           "hovered",
           "marked",
           "selected"
-        ],
-        "additionalProperties": false
+        ]
       },
       "Highlights": {
         "type": "object",
@@ -3097,8 +3089,7 @@
         "required": [
           "general",
           "status"
-        ],
-        "additionalProperties": false
+        ]
       },
       "Theme": {
         "type": "object",
@@ -3109,8 +3100,7 @@
         },
         "required": [
           "highlights"
-        ],
-        "additionalProperties": false
+        ]
       },
       "Shortcut": {
         "type": "object",
@@ -3136,8 +3126,7 @@
           "description",
           "id",
           "key"
-        ],
-        "additionalProperties": false
+        ]
       },
       "ShortcutKeys": {
         "type": "object",
@@ -3395,8 +3384,7 @@
           "lastModified",
           "name",
           "size"
-        ],
-        "additionalProperties": false
+        ]
       },
       "BackupList": {
         "type": "object",
@@ -3415,8 +3403,7 @@
         "required": [
           "backups",
           "directory"
-        ],
-        "additionalProperties": false
+        ]
       },
       "LanguageListItem": {
         "type": "object",
@@ -3448,8 +3435,7 @@
           "name",
           "termCount",
           "textDirection"
-        ],
-        "additionalProperties": false
+        ]
       },
       "LanguageDictionary": {
         "type": "object",
@@ -3595,8 +3581,7 @@
           "type",
           "url",
           "usedFor"
-        ],
-        "additionalProperties": false
+        ]
       },
       "Language": {
         "type": "object",
@@ -3650,8 +3635,7 @@
           "splitSentencesExceptions",
           "textDirection",
           "wordCharacters"
-        ],
-        "additionalProperties": false
+        ]
       },
       "LanguageSettings": {
         "type": "object",
@@ -3701,8 +3685,7 @@
           "splitSentencesExceptions",
           "textDirection",
           "wordCharacters"
-        ],
-        "additionalProperties": false
+        ]
       },
       "PresetLoad": {
         "type": "object",
@@ -3729,8 +3712,7 @@
         "required": [
           "name",
           "type"
-        ],
-        "additionalProperties": false
+        ]
       },
       "LanguageUpdate": {
         "type": "object",
@@ -3860,8 +3842,7 @@
           "title",
           "unknownPercent",
           "wordCount"
-        ],
-        "additionalProperties": false
+        ]
       },
       "BookPage": {
         "type": "object",
@@ -3893,8 +3874,7 @@
           "data",
           "filteredCount",
           "totalCount"
-        ],
-        "additionalProperties": false
+        ]
       },
       "BookCreate": {
         "type": "object",
@@ -3973,8 +3953,7 @@
           "bookmarks",
           "filename",
           "position"
-        ],
-        "additionalProperties": false
+        ]
       },
       "Book": {
         "type": "object",
@@ -4038,8 +4017,7 @@
           "tags",
           "textDirection",
           "title"
-        ],
-        "additionalProperties": false
+        ]
       },
       "BookUpdate": {
         "type": "object",
@@ -4108,8 +4086,7 @@
           "percentage",
           "status",
           "wordCount"
-        ],
-        "additionalProperties": false
+        ]
       },
       "AudioFile": {
         "type": "object",
@@ -4154,8 +4131,7 @@
           "id",
           "languageId",
           "status"
-        ],
-        "additionalProperties": false
+        ]
       },
       "TextItem": {
         "type": "object",
@@ -4209,8 +4185,7 @@
           "sentenceId",
           "text",
           "word"
-        ],
-        "additionalProperties": false
+        ]
       },
       "Page": {
         "type": "object",
@@ -4238,8 +4213,7 @@
           "pageNum",
           "paragraphs",
           "text"
-        ],
-        "additionalProperties": false
+        ]
       },
       "MarkPageRead": {
         "type": "object",
@@ -4283,8 +4257,7 @@
           "sourceUri",
           "text",
           "title"
-        ],
-        "additionalProperties": false
+        ]
       },
       "ImportFile": {
         "type": "object",
@@ -4315,8 +4288,7 @@
         "required": [
           "notice",
           "text"
-        ],
-        "additionalProperties": false
+        ]
       },
       "TermListItem": {
         "type": "object",
@@ -4393,8 +4365,7 @@
           "text",
           "textDirection",
           "translation"
-        ],
-        "additionalProperties": false
+        ]
       },
       "TermListItemPage": {
         "type": "object",
@@ -4418,8 +4389,7 @@
           "data",
           "filteredCount",
           "totalCount"
-        ],
-        "additionalProperties": false
+        ]
       },
       "TermCreate": {
         "type": "object",
@@ -4560,8 +4530,7 @@
           "tags",
           "text",
           "translation"
-        ],
-        "additionalProperties": false
+        ]
       },
       "TermUpdate": {
         "type": "object",
@@ -4693,8 +4662,7 @@
           "tags",
           "text",
           "translation"
-        ],
-        "additionalProperties": false
+        ]
       },
       "PopupImage": {
         "type": "object",
@@ -4712,8 +4680,7 @@
         "required": [
           "terms",
           "url"
-        ],
-        "additionalProperties": false
+        ]
       },
       "TermPopup": {
         "type": "object",
@@ -4762,8 +4729,7 @@
           "tags",
           "text",
           "translation"
-        ],
-        "additionalProperties": false
+        ]
       },
       "Reference": {
         "type": "object",
@@ -4791,8 +4757,7 @@
           "pageNumber",
           "sentence",
           "sentenceId"
-        ],
-        "additionalProperties": false
+        ]
       },
       "Inflection": {
         "type": "object",
@@ -4810,8 +4775,7 @@
         "required": [
           "inflection",
           "references"
-        ],
-        "additionalProperties": false
+        ]
       },
       "References": {
         "type": "object",
@@ -4830,8 +4794,7 @@
         "required": [
           "inflections",
           "text"
-        ],
-        "additionalProperties": false
+        ]
       },
       "TermMatch": {
         "type": "object",
@@ -4864,8 +4827,7 @@
           "status",
           "text",
           "translation"
-        ],
-        "additionalProperties": false
+        ]
       },
       "TermTag": {
         "type": "object",
@@ -4888,8 +4850,7 @@
           "id",
           "termCount",
           "text"
-        ],
-        "additionalProperties": false
+        ]
       },
       "AnkiSpec": {
         "type": "object",
@@ -4929,8 +4890,7 @@
           "id",
           "name",
           "noteType"
-        ],
-        "additionalProperties": false
+        ]
       },
       "AnkiSpecCreate": {
         "type": "object",
@@ -4952,12 +4912,12 @@
           },
           "fieldMapping": {
             "type": "object",
-            "minLength": 1,
             "description": "Note field to its value, e.g. {\"Front\": \"{ term }\"}.",
             "additionalProperties": {
               "type": "string",
               "maxLength": 1000
-            }
+            },
+            "minProperties": 1
           },
           "criteria": {
             "type": "string",
@@ -4998,12 +4958,12 @@
           },
           "fieldMapping": {
             "type": "object",
-            "minLength": 1,
             "description": "Note field to its value, e.g. {\"Front\": \"{ term }\"}. Field names are at most 200 characters, and not blank.",
             "additionalProperties": {
               "type": "string",
               "maxLength": 1000
-            }
+            },
+            "minProperties": 1
           },
           "criteria": {
             "type": "string",
@@ -5058,8 +5018,7 @@
         "required": [
           "errors",
           "specId"
-        ],
-        "additionalProperties": false
+        ]
       },
       "TermSentence": {
         "type": "object",
@@ -5118,7 +5077,9 @@
           },
           "baseUrl": {
             "type": "string",
-            "description": "Url of this api as the browser reaches it, e.g. \"http://localhost:5173/api\": Anki downloads term images from it."
+            "format": "uri",
+            "pattern": "^https?://(?:[0-9]{1,3}(?:\\.[0-9]{1,3}){3}|(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z0-9][A-Za-z0-9-]{0,61}[A-Za-z0-9]|[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)(?::[0-9]{1,5})?(?![?#]$)(?:/(?:(?:[A-Za-z0-9\\-._~!$&'()*+,;=:@]|%[0-9A-Fa-f]{2})|/)*)?(?:\\?(?:(?:[A-Za-z0-9\\-._~!$&'()*+,;=:@]|%[0-9A-Fa-f]{2})|[/?])*)?(?:#(?:(?:[A-Za-z0-9\\-._~!$&'()*+,;=:@]|%[0-9A-Fa-f]{2})|[/?])*)?$",
+            "description": "Url of this api as the browser reaches it, e.g. \"http://localhost:5173/api/v1\": Anki downloads term images from it."
           }
         },
         "required": [
@@ -5148,8 +5109,7 @@
           "action",
           "exportName",
           "termId"
-        ],
-        "additionalProperties": false
+        ]
       }
     },
     "responses": {

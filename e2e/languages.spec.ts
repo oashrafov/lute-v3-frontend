@@ -8,7 +8,7 @@ interface Language {
 }
 
 async function firstPreset(request: APIRequestContext) {
-  const response = await request.get("/api/languages/presets");
+  const response = await request.get("/api/v1/languages/presets");
   expect(response.ok()).toBe(true);
   const presets: string[] = await response.json();
   expect(presets.length).toBeGreaterThan(0);
@@ -16,13 +16,13 @@ async function firstPreset(request: APIRequestContext) {
 }
 
 async function findLanguage(request: APIRequestContext, name: string) {
-  const response = await request.get("/api/languages");
+  const response = await request.get("/api/v1/languages");
   const languages: Language[] = await response.json();
   return languages.find((l) => l.name === name);
 }
 
 async function getLanguage(request: APIRequestContext, id: number) {
-  const response = await request.get(`/api/languages/${id}`);
+  const response = await request.get(`/api/v1/languages/${id}`);
   expect(response.ok()).toBe(true);
   return (await response.json()) as Language;
 }

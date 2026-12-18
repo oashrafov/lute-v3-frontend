@@ -26,5 +26,21 @@
     "days_one": "{{count}}-day reading streak",
     "days_other": "{{count}}-day reading streak",
     "description": "Days in a row with a page read"
+  },
+  "apiVersion": {
+    "noApiTitle": "Lute's api isn't available",
+    "noApi": "This app works with Lute's api {{needed}} or a newer {{major}}.x, but the server it reaches at /api doesn't serve the api. Lute versions from before the api don't have it, so update Lute. If Lute is up to date, check that this app's /api requests reach it.",
+    "incompatibleTitle": "This app doesn't work with this Lute",
+    "incompatible": "This app works with Lute's api {{needed}} or a newer {{major}}.x. Your Lute ({{lute}}) serves api {{served}}.",
+    "updateLute": "Update Lute to a version that serves api {{major}}.",
+    "updateApp": "Use a version of this app that works with api {{served}}.",
+    "luteReleases": "Lute releases",
+    "appReleases": "App releases",
+    "retry": "Try again",
+    "olderTitle": "Lute is older than this app",
+    "older": "This app works with Lute's api {{needed}} or newer, and your Lute ({{lute}}) serves api {{served}}. Some features may not work until you update Lute.",
+    "deprecatedTitle": "Lute will drop this app's api",
+    "deprecated": "Your Lute ({{lute}}) still serves api {{served}}, which this app uses, but will stop serving it{{sunset}}. Update this app before then.",
+    "sunset": " on {{date}}"
   }
 }

@@ -14,13 +14,13 @@ async function readAPage(request: APIRequestContext) {
     title: `Streak ${newWord()}`,
     text: `${newWord()} ${newWord()}.`,
   });
-  const opened = await request.post(`/api/books/${bookId}/pages/1/open`);
+  const opened = await request.post(`/api/v1/books/${bookId}/pages/1/open`);
   expect(opened.ok()).toBe(true);
-  const read = await request.post(`/api/books/${bookId}/pages/1/read`, {
+  const read = await request.post(`/api/v1/books/${bookId}/pages/1/read`, {
     data: { markRestAsKnown: false },
   });
   expect(read.ok()).toBe(true);
-  const state = await (await request.get("/api/app/state")).json();
+  const state = await (await request.get("/api/v1/app/state")).json();
   const days: number = state.readingStreak;
   expect(days).toBeGreaterThan(0);
   return days;
@@ -28,7 +28,7 @@ async function readAPage(request: APIRequestContext) {
 
 /** Sets "Show reading streak on home page". */
 async function showStreakOnHome(request: APIRequestContext, show: boolean) {
-  const response = await request.patch("/api/settings", {
+  const response = await request.patch("/api/v1/settings", {
     data: { showStreakOnHome: show },
   });
   expect(response.ok()).toBe(true);

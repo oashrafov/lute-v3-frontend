@@ -19,7 +19,7 @@ test("mark the rest as known, then mark the page read and go to the next", async
     title: `Pages ${paragraphs[0][0]}`,
     text: paragraphs.map((words) => `${words.join(" ")}.`).join("\n---\n"),
   });
-  const book = await (await request.get(`/api/books/${bookId}`)).json();
+  const book = await (await request.get(`/api/v1/books/${bookId}`)).json();
   expect(book.pageCount).toBe(3);
 
   await openReader(page, bookId, 1);
@@ -30,12 +30,12 @@ test("mark the rest as known, then mark the page read and go to the next", async
   await expect(page.locator('.textitem[data-status="99"]')).toHaveCount(3);
 
   const markedRead = page.waitForResponse((r) =>
-    r.url().endsWith(`/api/books/${bookId}/pages/1/read`)
+    r.url().endsWith(`/api/v1/books/${bookId}/pages/1/read`)
   );
   // On page 2, the page after it is prefetched.
   const prefetched = page.waitForResponse(
     (r) =>
-      r.url().endsWith(`/api/books/${bookId}/pages/3`) &&
+      r.url().endsWith(`/api/v1/books/${bookId}/pages/3`) &&
       r.request().method() === "GET"
   );
   await page
@@ -49,7 +49,7 @@ test("mark the rest as known, then mark the page read and go to the next", async
 
   await expect
     .poll(async () => {
-      const response = await request.get(`/api/books/${bookId}`);
+      const response = await request.get(`/api/v1/books/${bookId}`);
       return (await response.json()).currentPage;
     })
     .toBe(2);

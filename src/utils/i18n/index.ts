@@ -14,6 +14,9 @@ i18next.use(initReactI18next).init({
   resources,
   lng: "en",
   fallbackLng: "en",
+  // React escapes text it renders; escaping here too would show "/" in a
+  // value as "&#x2F;".
+  interpolation: { escapeValue: false },
 });
 
 export default i18next;

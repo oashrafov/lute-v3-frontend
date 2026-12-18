@@ -27,7 +27,7 @@ test("a new word has no popup, and saving it from the form shows its translation
   expect(termId).toMatch(/^\d+$/);
 
   const popupResponse = page.waitForResponse((r) =>
-    r.url().endsWith(`/api/terms/${termId}/popup`)
+    r.url().endsWith(`/api/v1/terms/${termId}/popup`)
   );
   await word(page, target).hover();
   expect(await (await popupResponse).json()).toBeNull();
@@ -145,7 +145,7 @@ test("the page's terms open in a table, a row per term", async ({
 
   const listed = page.waitForResponse((r) => {
     const url = new URL(r.url());
-    return url.pathname === "/api/terms" && url.searchParams.has("ids");
+    return url.pathname === "/api/v1/terms" && url.searchParams.has("ids");
   });
   await page.locator("button:has(svg.tabler-icon-brackets-contain)").click();
   const list = await (await listed).json();

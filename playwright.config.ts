@@ -43,7 +43,7 @@ export default defineConfig({
     {
       // Fresh demo data on every run.
       command: `node e2e/start-backend.mjs ${BACKEND_PORT}`,
-      url: `${BACKEND_URL}/api/appinfo`,
+      url: `${BACKEND_URL}/api/versions`,
       reuseExistingServer: false,
       timeout: 120_000,
       gracefulShutdown: { signal: "SIGTERM", timeout: 5_000 },

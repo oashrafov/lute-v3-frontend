@@ -6,10 +6,11 @@ import createFetchClient, {
 } from "openapi-typesafe-fetch";
 import createClient from "openapi-typesafe-react-query";
 import type { paths } from "./schema";
+import { API_BASE_PATH } from "./apiVersion.gen";
 import { ApiError } from "./errors";
 
 /** The api is same-origin: the Vite dev server and nginx proxy /api to Lute. */
-const BASE_URL = "/api";
+const BASE_URL = API_BASE_PATH;
 
 /** Every non-2xx response becomes an ApiError, so callers never check `error`. */
 const throwOnError: Middleware = {

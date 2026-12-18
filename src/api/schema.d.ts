@@ -2266,7 +2266,10 @@ export interface components {
             backupCount?: number;
             shouldAutoBackup?: boolean;
             useAnkiconnect?: boolean;
-            /** @description e.g. "http://127.0.0.1:8765". */
+            /**
+             * Format: uri
+             * @description e.g. "http://127.0.0.1:8765".
+             */
             ankiconnectUrl?: string;
         };
         MecabPath: {
@@ -2848,7 +2851,10 @@ export interface components {
             termIds: number[];
             /** @description Sentences for the terms; a term without one gets a sentence it is used in. */
             sentences?: components["schemas"]["TermSentence"][];
-            /** @description Url of this api as the browser reaches it, e.g. "http://localhost:5173/api": Anki downloads term images from it. */
+            /**
+             * Format: uri
+             * @description Url of this api as the browser reaches it, e.g. "http://localhost:5173/api/v1": Anki downloads term images from it.
+             */
             baseUrl: string;
         };
         AnkiCard: {

@@ -4,12 +4,18 @@ import {
   redirect,
   stripSearchParams,
   useParams,
+  type ErrorComponentProps,
 } from "@tanstack/react-router";
 import type { QueryClient } from "@tanstack/react-query";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Layout } from "../components/Layout/Layout";
 import { ShortcutsCheatSheet } from "#components/ShortcutsCheatSheet/ShortcutsCheatSheet";
+import { ApiVersionNotice } from "#components/ApiVersion/ApiVersionNotice";
+import { IncompatibleApiPage } from "#components/ApiVersion/IncompatibleApiPage";
+import { ErrorPage } from "#pages/ErrorPage/ErrorPage";
+import { getErrorMessage } from "#api/errors";
+import { checkCompatibility, IncompatibleApiError } from "#api/versions";
 import { query as settingsQuery } from "#settings/api/queries";
 import { query as langQuery } from "#language/api/queries";
 import type { TextDirection } from "#resources/types";
@@ -49,6 +55,19 @@ export const Route = createRootRouteWithContext<RouteContext>()({
     middlewares: [stripSearchParams(defaultSearch)],
   },
   beforeLoad: async ({ context }) => {
+    const apiCompatibility = checkCompatibility(
+      await context.queryClient.query({
+        ...settingsQuery.versions(),
+        staleTime: "static",
+      })
+    );
+    if (
+      apiCompatibility.status === "noApi" ||
+      apiCompatibility.status === "incompatible"
+    ) {
+      throw new IncompatibleApiError(apiCompatibility);
+    }
+
     const languages = await context.queryClient.query({
       ...langQuery.list(),
       staleTime: "static",
@@ -88,16 +107,25 @@ export const Route = createRootRouteWithContext<RouteContext>()({
     }
   },
   component: RouteComponent,
+  errorComponent: RootErrorComponent,
 });
 
 function RouteComponent() {
   const { bookId } = useParams({ strict: false });
   return (
     <>
+      <ApiVersionNotice />
       {bookId !== undefined ? <Outlet /> : <Layout />}
       <ShortcutsCheatSheet />
       <ReactQueryDevtools />
       <TanStackRouterDevtools />
     </>
   );
+}
+
+function RootErrorComponent({ error }: ErrorComponentProps) {
+  if (error instanceof IncompatibleApiError) {
+    return <IncompatibleApiPage compatibility={error.compatibility} />;
+  }
+  return <ErrorPage errorMessage={getErrorMessage(error)} />;
 }

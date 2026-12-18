@@ -17,7 +17,7 @@ const DEFAULT_KEYS = {
 };
 
 test.afterEach(async ({ request }) => {
-  const response = await request.put("/api/shortcuts", {
+  const response = await request.put("/api/v1/shortcuts", {
     data: { keys: DEFAULT_KEYS },
   });
   expect(response.ok()).toBe(true);
@@ -31,7 +31,7 @@ function keyButton(page: Page, name: string) {
 function saved(page: Page) {
   return page.waitForResponse(
     (r) =>
-      r.url().endsWith("/api/shortcuts") &&
+      r.url().endsWith("/api/v1/shortcuts") &&
       r.request().method() === "PUT" &&
       r.ok()
   );
@@ -77,7 +77,7 @@ test("keys in Lute's legacy format are read, and kept until changed", async ({
   request,
 }) => {
   // Lute stored the lowercased KeyboardEvent.key before it stored the code.
-  const response = await request.put("/api/shortcuts", {
+  const response = await request.put("/api/v1/shortcuts", {
     data: { keys: { hotkey_Status1: "1", hotkey_Status2: "bogus" } },
   });
   expect(response.ok()).toBe(true);
@@ -107,7 +107,7 @@ test("keys in Lute's legacy format are read, and kept until changed", async ({
 test("a key that another shortcut uses is rejected", async ({ page }) => {
   let puts = 0;
   page.on("request", (r) => {
-    if (r.url().endsWith("/api/shortcuts") && r.method() === "PUT") puts++;
+    if (r.url().endsWith("/api/v1/shortcuts") && r.method() === "PUT") puts++;
   });
   await page.goto("/settings/shortcuts");
   await keyButton(page, "Set status to 1").click();

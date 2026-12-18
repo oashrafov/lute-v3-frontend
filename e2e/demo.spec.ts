@@ -10,14 +10,14 @@ test("clearing the demo data empties the database", async ({
 }) => {
   await page.goto("/");
   const cleared = page.waitForResponse(
-    (r) => r.url().endsWith("/api/demo") && r.request().method() === "DELETE"
+    (r) => r.url().endsWith("/api/v1/demo") && r.request().method() === "DELETE"
   );
   await page.getByRole("button", { name: "clear out the database" }).click();
   expect((await cleared).ok()).toBe(true);
   await expect(page.getByText("Demo data cleared!")).toBeVisible();
   await expect(page.getByText("Welcome to Lute")).toBeVisible();
 
-  const state = await (await request.get("/api/app/state")).json();
+  const state = await (await request.get("/api/v1/app/state")).json();
   expect(state).toMatchObject({
     isDemoData: false,
     hasBooks: false,
