@@ -6,6 +6,12 @@
   box-sizing: border-box;
 }
 
+/* Mantine sets cursor: default on Button, ActionIcon and Anchor even when
+   they render a link; give links back the browser's pointer. */
+a[href] {
+  cursor: pointer;
+}
+
 :root {
   --lute-text-color-status0: var(--mantine-color-dark-7);
   --lute-text-color-status1: var(--mantine-color-dark-7);
