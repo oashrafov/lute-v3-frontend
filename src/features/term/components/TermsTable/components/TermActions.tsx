@@ -111,7 +111,7 @@ export function TermActions({ table, onSetEditModalOpened }: TermActions) {
         onClose={() => setImportOpen(false)}
         title="Import terms">
         <HotkeyScope>
-          <TermImportForm />
+          <TermImportForm onImported={() => setImportOpen(false)} />
         </HotkeyScope>
       </Modal>
     </>

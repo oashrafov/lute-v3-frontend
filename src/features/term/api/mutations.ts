@@ -1,12 +1,14 @@
 import { useMutation, type QueryClient } from "@tanstack/react-query";
-import { $api, fetchClient } from "#api/client";
+import { notifications } from "@mantine/notifications";
+import { $api, fetchClient, multipart, unwrap } from "#api/client";
 import { query as bookQuery } from "#book/api/queries";
 import { query as languageQuery } from "#language/api/queries";
-import type { TermStatus } from "#api/types";
+import type { TermImport, TermStatus } from "#api/types";
 import type { StatusUpdate } from "#helpers/status";
 import {
   termCreated,
   termDeleted,
+  termsImported,
   termUpdated,
 } from "../resources/notifications";
 import { query } from "./queries";
@@ -92,6 +94,20 @@ export const mutation = {
         );
       },
       meta: { invalidates: TERM_DATA, successNotification: termUpdated },
+    });
+  },
+
+  useImportTerms() {
+    return useMutation({
+      mutationFn: (body: TermImport) =>
+        unwrap(
+          fetchClient.POST("/terms/import", {
+            body,
+            bodySerializer: multipart,
+          })
+        ),
+      onSuccess: (result) => notifications.show(termsImported(result)),
+      meta: { invalidates: TERM_DATA, errorNotification: false },
     });
   },
 } as const;

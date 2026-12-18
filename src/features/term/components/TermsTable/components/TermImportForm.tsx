@@ -1,43 +1,68 @@
 import { ActionIcon, Group, Stack, Tooltip } from "@mantine/core";
 import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { IconCsv, IconQuestionMark } from "@tabler/icons-react";
 import { FormButtons } from "#common/FormButtons/FormButtons";
 import { Checkbox } from "#common/Checkbox/Checkbox";
 import { FileInput } from "#common/FileInput/FileInput";
+import { mutation } from "#term/api/mutations";
+import {
+  TermImportFormSchema,
+  termImportFormDefaults,
+  type TermImportForm as TermImportFormValues,
+} from "#term/forms/schemas";
+import { showFormError } from "#utils/formErrors";
 
-export function TermImportForm() {
-  const { control } = useForm({
-    defaultValues: {
-      importNewOnly: false,
-      setToUnknown: false,
-      updateExisting: false,
-      file: null,
-    },
+interface TermImportFormProps {
+  onImported: () => void;
+}
+
+export function TermImportForm({ onImported }: TermImportFormProps) {
+  const importTerms = mutation.useImportTerms();
+  const form = useForm<TermImportFormValues>({
+    defaultValues: termImportFormDefaults,
+    resolver: zodResolver(TermImportFormSchema),
   });
+  const {
+    control,
+    handleSubmit,
+    formState: { isSubmitting },
+  } = form;
+
+  async function handleImport({ file, ...flags }: TermImportFormValues) {
+    if (!file) return;
+    try {
+      await importTerms.mutateAsync({ file, ...flags });
+      onImported();
+    } catch (error) {
+      showFormError(error, form);
+    }
+  }
 
   return (
-    <form>
+    <form onSubmit={handleSubmit(handleImport)}>
       <Stack gap={5}>
         <Checkbox
-          name="importNewOnly"
+          name="createTerms"
           control={control}
-          label="Import new terms only"
+          label="Create new terms"
         />
         <Checkbox
-          name="setToUnknown"
+          name="newAsUnknown"
           control={control}
-          label="Set new to Unknown"
+          label="Set new terms to Unknown"
         />
         <Checkbox
-          name="updateExisting"
+          name="updateTerms"
           control={control}
-          label="Update existing"
+          label="Update existing terms"
         />
         <FileInput
           name="file"
           control={control}
-          label="Browse CSV"
-          accept="text/csv"
+          label="CSV file"
+          placeholder="Choose a file"
+          accept="text/csv,.csv"
           leftSection={<IconCsv />}
           clearable
         />
@@ -50,11 +75,17 @@ export function TermImportForm() {
             href="https://luteorg.github.io/lute-manual/usage/terms/bulk-term-import.html"
             target="_blank"
             variant="light"
-            radius="xl">
+            radius="xl"
+            aria-label="Help on importing terms">
             <IconQuestionMark />
           </ActionIcon>
         </Tooltip>
-        <FormButtons okLabel="Import" discardLabel="" mt={0} />
+        <FormButtons
+          okLabel="Import"
+          okLoading={isSubmitting}
+          discardLabel=""
+          mt={0}
+        />
       </Group>
     </form>
   );

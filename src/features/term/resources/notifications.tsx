@@ -1,5 +1,6 @@
 import type { NotificationData } from "@mantine/notifications";
 import { IconPencilCancel, IconPencilCheck } from "@tabler/icons-react";
+import type { TermImportResult } from "#api/types";
 
 const notificationsDefault: Partial<NotificationData> = {
   position: "bottom-right",
@@ -23,6 +24,18 @@ export const termUpdated: NotificationData = {
   color: "green.6",
   message: "",
 };
+
+export const termsImported = ({
+  created,
+  updated,
+  skipped,
+}: TermImportResult): NotificationData => ({
+  ...notificationsDefault,
+  title: "Terms imported",
+  icon: <IconPencilCheck />,
+  color: "green.6",
+  message: `Imported ${created}, updated ${updated}, skipped ${skipped}`,
+});
 
 export const termCreated: NotificationData = {
   ...notificationsDefault,

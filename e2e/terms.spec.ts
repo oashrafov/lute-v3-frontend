@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
-import { failOnAppErrors, languageId, newWord } from "./helpers";
+import { expect, test, type Page } from "@playwright/test";
+import { allowApiError, failOnAppErrors, languageId, newWord } from "./helpers";
 
 failOnAppErrors();
 
@@ -82,4 +82,63 @@ test("export the terms as CSV", async ({ page, request }) => {
   const csv = readFileSync(await download.path(), "utf8");
   expect(csv).toContain(text);
   expect(csv).toContain("exported translation");
+});
+
+async function openTermImport(page: Page) {
+  await page.goto("/terms");
+  await page.getByRole("button", { name: "Actions" }).click();
+  await page.getByRole("menuitem", { name: "Import terms (CSV)" }).click();
+}
+
+function csvFile(content: string) {
+  return {
+    name: "terms.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(content),
+  };
+}
+
+test("import terms from a CSV file", async ({ page }) => {
+  const text = newWord();
+
+  await openTermImport(page);
+  await page
+    .getByRole("dialog")
+    .locator('input[type="file"]')
+    .setInputFiles(
+      csvFile(`language,term,translation\nEnglish,${text},imported\n`)
+    );
+  await page.getByRole("button", { name: "Import" }).click();
+  await expect(
+    page.getByText("Imported 1, updated 0, skipped 0")
+  ).toBeVisible();
+  await expect(page.getByRole("dialog")).toBeHidden();
+
+  await page.getByPlaceholder("Search").fill(text);
+  await expect(page.locator("tbody tr", { hasText: text })).toContainText(
+    "imported"
+  );
+});
+
+test("a CSV file Lute can't import shows why", async ({ page }) => {
+  allowApiError("POST", "/api/v1/terms/import", 422);
+
+  await openTermImport(page);
+  await page
+    .getByRole("dialog")
+    .locator('input[type="file"]')
+    .setInputFiles(csvFile(`language,term\nKlingon,${newWord()}\n`));
+  await page.getByRole("button", { name: "Import" }).click();
+  await expect(page.getByText("Unknown language 'Klingon'")).toBeVisible();
+  await expect(page.getByRole("dialog")).toBeVisible();
+});
+
+test("the import needs a file, and creates or updates", async ({ page }) => {
+  await openTermImport(page);
+  await page.getByLabel("Create new terms").uncheck();
+  await page.getByRole("button", { name: "Import" }).click();
+  await expect(page.getByText("Choose a CSV file")).toBeVisible();
+  await expect(
+    page.getByText("Create new terms, update existing terms, or both")
+  ).toBeVisible();
 });

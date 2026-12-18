@@ -67,3 +67,28 @@ export function toTermCreate(
 export function toTermUpdate({ notes, ...fields }: TermForm) {
   return fields satisfies TermUpdate;
 }
+
+export const TermImportFormSchema = z
+  .object({
+    createTerms: z.boolean(),
+    newAsUnknown: z.boolean(),
+    updateTerms: z.boolean(),
+    file: z.file().nullable(),
+  })
+  .refine(({ file }) => file !== null, {
+    message: "Choose a CSV file",
+    path: ["file"],
+  })
+  .refine(({ createTerms, updateTerms }) => createTerms || updateTerms, {
+    message: "Create new terms, update existing terms, or both",
+    path: ["createTerms"],
+  });
+
+export type TermImportForm = z.output<typeof TermImportFormSchema>;
+
+export const termImportFormDefaults: TermImportForm = {
+  createTerms: true,
+  newAsUnknown: false,
+  updateTerms: false,
+  file: null,
+};
