@@ -93,4 +93,19 @@ export const query = {
       queryFn: ({ signal }) =>
         unwrap(fetchClient.GET("/terms/tags/suggestions", { signal })),
     }),
+  /** Not under all(), so saving a term doesn't search Bing again. */
+  imageSearch: (text: string) =>
+    queryOptions({
+      queryKey: ["userimages", "search", text],
+      queryFn: ({ signal }) =>
+        unwrap(
+          fetchClient.GET("/userimages/search", {
+            signal,
+            params: { query: { text } },
+          })
+        ),
+      staleTime: Infinity,
+      retry: false,
+      meta: { errorNotification: false },
+    }),
 } as const;

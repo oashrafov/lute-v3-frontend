@@ -23,6 +23,7 @@ export const TermFormSchema = z.object({
   tags: z.array(z.string()),
   /** Not saved: the api has no term notes. */
   notes: z.string(),
+  image: z.string().nullable(),
 });
 
 export type TermForm = z.output<typeof TermFormSchema>;
@@ -43,6 +44,7 @@ export function termFormDefaults(term?: Term): TermForm {
       syncStatus: false,
       tags: [],
       notes: "",
+      image: null,
     };
   }
   return {
@@ -54,6 +56,7 @@ export function termFormDefaults(term?: Term): TermForm {
     syncStatus: term.syncStatus,
     tags: term.tags,
     notes: "",
+    image: term.image,
   };
 }
 

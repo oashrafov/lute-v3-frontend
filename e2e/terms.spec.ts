@@ -1,5 +1,10 @@
 import { readFileSync } from "node:fs";
-import { expect, test, type Page } from "@playwright/test";
+import {
+  expect,
+  test,
+  type APIRequestContext,
+  type Page,
+} from "@playwright/test";
 import { allowApiError, failOnAppErrors, languageId, newWord } from "./helpers";
 
 failOnAppErrors();
@@ -141,4 +146,117 @@ test("the import needs a file, and creates or updates", async ({ page }) => {
   await expect(
     page.getByText("Create new terms, update existing terms, or both")
   ).toBeVisible();
+});
+
+const LOGO_PNG = "public/images/logo.png";
+
+async function createTerm(request: APIRequestContext) {
+  const created = await request.post("/api/v1/terms", {
+    data: { languageId: await languageId(request, "English"), text: newWord() },
+  });
+  expect(created.status()).toBe(201);
+  return ((await created.json()) as { id: number }).id;
+}
+
+async function savedImage(request: APIRequestContext, termId: number) {
+  const response = await request.get(`/api/v1/terms/${termId}`);
+  return (await response.json()) as {
+    image: string | null;
+    imageUrl: string | null;
+  };
+}
+
+async function openImagesTab(page: Page, termId: number) {
+  await page.goto(`/terms/${termId}`);
+  await page.getByRole("tab", { name: "Images" }).click();
+}
+
+test("pick a found image for a term", async ({ page, request }) => {
+  const termId = await createTerm(request);
+  // Served by the app, so Lute can fetch it like an image on the web.
+  await page.route("**/api/v1/userimages/search**", (route) =>
+    route.fulfill({
+      json: [{ url: "http://localhost:5175/images/logo.png" }],
+    })
+  );
+
+  await openImagesTab(page, termId);
+  const imported = page.waitForResponse(
+    (r) => r.url().endsWith("/import") && r.request().method() === "POST"
+  );
+  await page.getByRole("button", { name: "Use image 1" }).click();
+  expect((await imported).status()).toBe(201);
+  await expect(
+    page.getByRole("button", { name: "Remove the image" })
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Save" }).click();
+
+  await expect
+    .poll(async () => (await savedImage(request, termId)).image)
+    .toMatch(/\.png$/);
+  const { imageUrl } = await savedImage(request, termId);
+  const served = await request.get(imageUrl!);
+  expect(served.headers()["content-type"]).toBe("image/png");
+  expect(await served.body()).toEqual(readFileSync(LOGO_PNG));
+});
+
+test("upload an image for a term, then remove it", async ({
+  page,
+  request,
+}) => {
+  const termId = await createTerm(request);
+  await page.route("**/api/v1/userimages/search**", (route) =>
+    route.fulfill({ json: [] })
+  );
+
+  await openImagesTab(page, termId);
+  await expect(page.getByText(/No images found/)).toBeVisible();
+  await page.locator('input[type="file"][accept*="image/png"]').setInputFiles({
+    name: "logo.png",
+    mimeType: "image/png",
+    buffer: readFileSync(LOGO_PNG),
+  });
+  await expect(
+    page.getByRole("button", { name: "Remove the image" })
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect
+    .poll(async () => (await savedImage(request, termId)).image)
+    .toMatch(/\.png$/);
+
+  await page.reload();
+  await page.getByRole("button", { name: "Remove the image" }).click();
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect
+    .poll(async () => (await savedImage(request, termId)).image)
+    .toBeNull();
+});
+
+test("paste an image for a term", async ({ page, request }) => {
+  const termId = await createTerm(request);
+  await page.route("**/api/v1/userimages/search**", (route) =>
+    route.fulfill({ json: [] })
+  );
+
+  await openImagesTab(page, termId);
+  const pasteTarget = page.getByLabel(/paste one here/);
+  await pasteTarget.evaluate(
+    (target, bytes) => {
+      const data = new DataTransfer();
+      data.items.add(
+        new File([new Uint8Array(bytes)], "pasted.png", { type: "image/png" })
+      );
+      target.dispatchEvent(
+        new ClipboardEvent("paste", { clipboardData: data, bubbles: true })
+      );
+    },
+    [...readFileSync(LOGO_PNG)]
+  );
+  await expect(
+    page.getByRole("button", { name: "Remove the image" })
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect
+    .poll(async () => (await savedImage(request, termId)).image)
+    .toMatch(/\.png$/);
 });

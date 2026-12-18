@@ -3,6 +3,7 @@ import { useRouteContext, useSearch } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { DictsPane } from "#language/components/DictsPane/DictsPane";
 import { TermForm } from "#term/components/TermForm/TermForm";
+import { TermImageProvider } from "#term/store/termImageContext";
 import { TermPageLayout } from "./TermPage/TermPageLayout";
 import { query } from "#language/api/queries";
 
@@ -23,15 +24,18 @@ export function NewTermPage() {
         (dict) => dict.usedFor === "terms"
       )}
       termText={newTerm}
+      languageId={language.id}
     />
   );
 
   return (
-    <TermPageLayout
-      showAll={!!language}
-      dictTabs={dictTabs}
-      termForm={<TermForm onSetTermText={setNewTerm} languageId={langId} />}
-      textDirection={textDirection}
-    />
+    <TermImageProvider>
+      <TermPageLayout
+        showAll={!!language}
+        dictTabs={dictTabs}
+        termForm={<TermForm onSetTermText={setNewTerm} languageId={langId} />}
+        textDirection={textDirection}
+      />
+    </TermImageProvider>
   );
 }

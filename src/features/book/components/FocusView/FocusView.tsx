@@ -7,6 +7,7 @@ import { FloatingContainer } from "../common/FloatingContainer/FloatingContainer
 import { FocusPagePane } from "./components/FocusPagePane/FocusPagePane";
 import { DictsPane } from "#language/components/DictsPane/DictsPane";
 import { TermForm } from "#term/components/TermForm/TermForm";
+import { TermImageProvider } from "#term/store/termImageContext";
 import { useActiveTermContext } from "#term/hooks/useActiveTermContext";
 import { useView } from "#book/hooks/useView";
 import { useBookQuery } from "#book/hooks/useBookQuery";
@@ -32,7 +33,7 @@ export function FocusView() {
   const showTranslationPane = isTermActive && !showThemeForm;
 
   return (
-    <>
+    <TermImageProvider>
       <FocusPagePane />
 
       <Affix position={{ top: 100, left: 20 }}>
@@ -68,6 +69,7 @@ export function FocusView() {
           {term?.text && (
             <DictsPane
               termText={term.text}
+              languageId={book.languageId}
               dictionaries={language.dictionaries.filter(
                 (dict) => dict.usedFor === "terms"
               )}
@@ -80,6 +82,6 @@ export function FocusView() {
         pageCount={book.pageCount}
         show={show && !showTranslationPane}
       />
-    </>
+    </TermImageProvider>
   );
 }

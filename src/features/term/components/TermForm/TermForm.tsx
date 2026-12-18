@@ -1,8 +1,16 @@
-import { useState, type KeyboardEvent, type RefObject } from "react";
+import { useEffect, useState, type KeyboardEvent, type RefObject } from "react";
 import { useRouteContext } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Controller } from "react-hook-form";
-import { Group, rem, Collapse, InputClearButton } from "@mantine/core";
+import {
+  ActionIcon,
+  Collapse,
+  Group,
+  InputClearButton,
+  Stack,
+  rem,
+} from "@mantine/core";
+import { IconX } from "@tabler/icons-react";
 import { ParentTagsField } from "./components/ParentTagsField/ParentTagsField";
 import { TranslationField } from "./components/TranslationField/TranslationField";
 import { TermField } from "./components/TermField/TermField";
@@ -19,6 +27,8 @@ import { FormButtons } from "#common/FormButtons/FormButtons";
 import { StatusRadio } from "../StatusRadio/StatusRadio";
 import { useTermForm } from "./useTermForm";
 import { query } from "#term/api/queries";
+import { useTermImageContext } from "#term/hooks/useTermImageContext";
+import { apiUrl } from "#api/client";
 import { toSavedStatus } from "#term/forms/schemas";
 import type { Term, TermStatus } from "#api/types";
 import classes from "./TermForm.module.css";
@@ -68,6 +78,22 @@ export function TermForm({
 
   const hasText = !!watch("text");
   const numOfParents = watch("parents").length;
+  const image = watch("image");
+  const imageUrl =
+    image && languageId !== undefined
+      ? apiUrl("/userimages/{languageId}/{filename}", {
+          path: { languageId, filename: image },
+        })
+      : null;
+
+  const termImage = useTermImageContext();
+  useEffect(
+    () =>
+      termImage?.registerImageSetter((filename) =>
+        setValue("image", filename, { shouldDirty: true })
+      ),
+    [termImage, setValue]
+  );
 
   const [notesOpened, setNotesOpened] = useState(showNotes);
   const [pronunciationOpened, setPronunciationOpened] =
@@ -174,7 +200,19 @@ export function TermForm({
           wrapperProps={{ dir: textDirection }}
           inputRef={translationFieldRef}
         />
-        {term?.imageUrl && <TermImagePopover src={term.imageUrl} />}
+        {imageUrl && (
+          <Stack gap={2} align="center">
+            <TermImagePopover src={imageUrl} />
+            <ActionIcon
+              size="xs"
+              variant="subtle"
+              color="gray"
+              aria-label="Remove the image"
+              onClick={() => setValue("image", null, { shouldDirty: true })}>
+              <IconX />
+            </ActionIcon>
+          </Stack>
+        )}
       </div>
       <Collapse expanded={notesOpened}>
         <NotesField control={control} disabled />

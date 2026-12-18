@@ -3,6 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { DictsPane } from "#language/components/DictsPane/DictsPane";
 import { TermForm } from "#term/components/TermForm/TermForm";
+import { TermImageProvider } from "#term/store/termImageContext";
 import { query as termQuery } from "#term/api/queries";
 import { TermPageLayout } from "./TermPage/TermPageLayout";
 import { query } from "#language/api/queries";
@@ -24,6 +25,7 @@ export function EditTermPage() {
         (dict) => dict.usedFor === "terms"
       )}
       termText={term.text}
+      languageId={term.languageId}
     />
   );
   const termForm = (
@@ -35,13 +37,15 @@ export function EditTermPage() {
   );
 
   return (
-    <TermPageLayout
-      title={t("titleEdit")}
-      showAll
-      dictTabs={dictTabs}
-      termForm={termForm}
-      showLanguageCards={false}
-      textDirection={textDirection}
-    />
+    <TermImageProvider>
+      <TermPageLayout
+        title={t("titleEdit")}
+        showAll
+        dictTabs={dictTabs}
+        termForm={termForm}
+        showLanguageCards={false}
+        textDirection={textDirection}
+      />
+    </TermImageProvider>
   );
 }

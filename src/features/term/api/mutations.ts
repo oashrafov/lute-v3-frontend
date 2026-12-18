@@ -130,4 +130,29 @@ export const mutation = {
       meta: { invalidates: TERM_DATA, errorNotification: false },
     });
   },
+
+  useUploadImage() {
+    return useMutation({
+      mutationFn: ({
+        languageId,
+        file,
+        text,
+      }: {
+        languageId: number;
+        file: Blob;
+        text: string;
+      }) =>
+        unwrap(
+          fetchClient.POST("/userimages/{languageId}", {
+            params: { path: { languageId } },
+            body: { file, text },
+            bodySerializer: multipart,
+          })
+        ),
+    });
+  },
+
+  useImportImage() {
+    return $api.useMutation("post", "/userimages/{languageId}/import");
+  },
 } as const;

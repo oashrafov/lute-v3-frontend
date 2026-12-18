@@ -60,6 +60,8 @@ export type TermMatch = Schemas["TermMatch"];
 export type TermTag = Schemas["TermTag"];
 export type TermImport = Schemas["TermImport"];
 export type TermImportResult = Schemas["TermImportResult"];
+export type ImageSearchResult = Schemas["ImageSearchResult"];
+export type UserImage = Schemas["UserImage"];
 
 // anki
 export type AnkiSpec = Schemas["AnkiSpec"];
