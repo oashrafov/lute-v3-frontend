@@ -1028,6 +1028,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/books/{bookId}/unknown-terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookId: number;
+            };
+            cookie?: never;
+        };
+        /** The book's words that aren't saved terms, lowercase, sorted, one per line. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    bookId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": string;
+                    };
+                };
+                404: components["responses"]["NOT_FOUND"];
+                409: components["responses"]["CONFLICT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/books/{bookId}/audio": {
         parameters: {
             query?: never;
@@ -1121,6 +1164,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/books/{bookId}/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookId: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a page; the pages from its number on move up one. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    bookId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PageCreate"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Page"];
+                    };
+                };
+                404: components["responses"]["NOT_FOUND"];
+                409: components["responses"]["CONFLICT"];
+                422: components["responses"]["UNPROCESSABLE_ENTITY"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/books/{bookId}/pages/{pageNum}": {
         parameters: {
             query?: never;
@@ -1159,10 +1250,65 @@ export interface paths {
         };
         put?: never;
         post?: never;
-        delete?: never;
+        /** Delete a page; the pages after it move down one. */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    bookId: number;
+                    pageNum: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                404: components["responses"]["NOT_FOUND"];
+                409: components["responses"]["CONFLICT"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
         options?: never;
         head?: never;
-        patch?: never;
+        /** Change a page's text. */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    bookId: number;
+                    pageNum: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PageUpdate"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Page"];
+                    };
+                };
+                404: components["responses"]["NOT_FOUND"];
+                409: components["responses"]["CONFLICT"];
+                422: components["responses"]["UNPROCESSABLE_ENTITY"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
         trace?: never;
     };
     "/books/{bookId}/pages/{pageNum}/open": {
@@ -1576,6 +1722,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/terms/bulk-delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete many terms; none if one of them is missing. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BulkDelete"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                404: components["responses"]["NOT_FOUND"];
+                422: components["responses"]["UNPROCESSABLE_ENTITY"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/terms/{termId}/popup": {
         parameters: {
             query?: never;
@@ -1775,11 +1962,108 @@ export interface paths {
             };
         };
         put?: never;
-        post?: never;
+        /** Add a term tag. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TermTagCreate"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TermTag"];
+                    };
+                };
+                409: components["responses"]["CONFLICT"];
+                422: components["responses"]["UNPROCESSABLE_ENTITY"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/terms/tags/{tagId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tagId: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a term tag; its terms lose it. */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    tagId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                404: components["responses"]["NOT_FOUND"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Rename a term tag or change its comment. */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    tagId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["TermTagUpdate"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TermTag"];
+                    };
+                };
+                404: components["responses"]["NOT_FOUND"];
+                409: components["responses"]["CONFLICT"];
+                422: components["responses"]["UNPROCESSABLE_ENTITY"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
         trace?: never;
     };
     "/terms/tags/suggestions": {
@@ -1887,6 +2171,183 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/terms/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create or update terms from a csv file, in the format that export writes. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "multipart/form-data": components["schemas"]["TermImport"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TermImportResult"];
+                    };
+                };
+                422: components["responses"]["UNPROCESSABLE_ENTITY"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/userimages/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Images on the web for a text, from a Bing image search. */
+        get: {
+            parameters: {
+                query: {
+                    text: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ImageSearchResult"][];
+                    };
+                };
+                400: components["responses"]["BAD_REQUEST"];
+                502: components["responses"]["BAD_GATEWAY"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/userimages/{languageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                languageId: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save an image file for a term; set it as the term's image to use it. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    languageId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "multipart/form-data": components["schemas"]["ImageUpload"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UserImage"];
+                    };
+                };
+                404: components["responses"]["NOT_FOUND"];
+                422: components["responses"]["UNPROCESSABLE_ENTITY"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/userimages/{languageId}/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                languageId: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save an image from the web for a term; set it as the term's image to use it. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    languageId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ImageImport"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UserImage"];
+                    };
+                };
+                404: components["responses"]["NOT_FOUND"];
+                422: components["responses"]["UNPROCESSABLE_ENTITY"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/userimages/{languageId}/{filename}": {
         parameters: {
             query?: never;
@@ -1920,6 +2381,43 @@ export interface paths {
                     };
                 };
                 404: components["responses"]["NOT_FOUND"];
+                default: components["responses"]["DEFAULT_ERROR"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Words read per language, by period and by day, and the reading streak. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Stats"];
+                    };
+                };
                 default: components["responses"]["DEFAULT_ERROR"];
             };
         };
@@ -2604,6 +3102,11 @@ export interface components {
              */
             audioFile: Blob;
         };
+        PageCreate: {
+            /** @description The new page's number: the pages from it on move up one.  At most the page count + 1. */
+            pageNum: number;
+            text: string;
+        };
         Word: {
             /** @description Null if not saved yet. */
             id: number | null;
@@ -2629,6 +3132,9 @@ export interface components {
             pageNum: number;
             text: string;
             paragraphs: components["schemas"]["TextItem"][][][];
+        };
+        PageUpdate: {
+            text: string;
         };
         MarkPageRead: {
             /**
@@ -2734,6 +3240,9 @@ export interface components {
             ids: number[];
             changes: components["schemas"]["StatusChange"];
         };
+        BulkDelete: {
+            ids: number[];
+        };
         PopupTerm: {
             text: string;
             /** @description <br /> for newlines. */
@@ -2785,6 +3294,104 @@ export interface components {
             text: string;
             comment: string;
             termCount: number;
+        };
+        TermTagCreate: {
+            /** @description Leading and trailing spaces are removed. */
+            text: string;
+            /** @default  */
+            comment: string;
+        };
+        TermTagUpdate: {
+            /** @description Leading and trailing spaces are removed. */
+            text?: string;
+            comment?: string;
+        };
+        TermImport: {
+            /**
+             * Format: binary
+             * @description UTF-8 csv with a header row.  Columns: language and term (required); translation, parent, status, tags, pronunciation, link_status and added (optional).
+             */
+            file: Blob;
+            /**
+             * @description Create the new terms.
+             * @default true
+             */
+            createTerms: boolean;
+            /**
+             * @description Update the existing terms.
+             * @default false
+             */
+            updateTerms: boolean;
+            /**
+             * @description Give the new terms status 0 (unknown).
+             * @default false
+             */
+            newAsUnknown: boolean;
+        };
+        TermImportResult: {
+            created: number;
+            updated: number;
+            skipped: number;
+        };
+        ImageSearchResult: {
+            url: string;
+        };
+        ImageUpload: {
+            /**
+             * Format: binary
+             * @description One of: jpg, jpeg, png, gif, webp.
+             */
+            file: Blob;
+            /** @description The term the image is for. */
+            text: string;
+        };
+        UserImage: {
+            /** @description The term's image, in the language's user images. */
+            filename: string;
+            url: string;
+        };
+        ImageImport: {
+            /**
+             * Format: uri
+             * @description A JPEG, PNG, GIF or WebP image, at most 10 MB.
+             */
+            url: string;
+            /** @description The term the image is for. */
+            text: string;
+        };
+        WordsRead: {
+            today: number;
+            /** @description The last 7 days. */
+            week: number;
+            /** @description The last 30 days. */
+            month: number;
+            /** @description The last 365 days. */
+            year: number;
+            /** @description The last 10 years. */
+            total: number;
+        };
+        ReadingDay: {
+            /**
+             * Format: date
+             * @description Local date.
+             */
+            date: string;
+            words: number;
+            /** @description Words read on this day and the days before. */
+            runningTotal: number;
+        };
+        LanguageStats: {
+            languageId: number;
+            name: string;
+            wordsRead: components["schemas"]["WordsRead"];
+            /** @description The days with reads, oldest first. */
+            days: components["schemas"]["ReadingDay"][];
+        };
+        Stats: {
+            /** @description Days in a row with reads, up to today or yesterday. */
+            readingStreak: number;
+            /** @description The languages with reads, by name. */
+            languages: components["schemas"]["LanguageStats"][];
         };
         AnkiSpec: {
             id: number;
@@ -2905,6 +3512,15 @@ export interface components {
         };
         /** @description Bad Request */
         BAD_REQUEST: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description Bad Gateway */
+        BAD_GATEWAY: {
             headers: {
                 [name: string]: unknown;
             };

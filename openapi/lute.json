@@ -1081,6 +1081,48 @@
         }
       ]
     },
+    "/books/{bookId}/unknown-terms": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "409": {
+            "$ref": "#/components/responses/CONFLICT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "The book's words that aren't saved terms, lowercase, sorted, one per line.",
+        "tags": [
+          "Books"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "bookId",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9223372036854776000
+          }
+        }
+      ]
+    },
     "/books/{bookId}/audio": {
       "get": {
         "responses": {
@@ -1175,6 +1217,61 @@
         ]
       }
     },
+    "/books/{bookId}/pages": {
+      "post": {
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "409": {
+            "$ref": "#/components/responses/CONFLICT"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageCreate"
+              }
+            }
+          }
+        },
+        "summary": "Add a page; the pages from its number on move up one.",
+        "tags": [
+          "Books"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "bookId",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9223372036854776000
+          }
+        }
+      ]
+    },
     "/books/{bookId}/pages/{pageNum}": {
       "get": {
         "responses": {
@@ -1223,7 +1320,67 @@
             "maximum": 9223372036854776000
           }
         }
-      ]
+      ],
+      "patch": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "409": {
+            "$ref": "#/components/responses/CONFLICT"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageUpdate"
+              }
+            }
+          }
+        },
+        "summary": "Change a page's text.",
+        "tags": [
+          "Books"
+        ]
+      },
+      "delete": {
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "409": {
+            "$ref": "#/components/responses/CONFLICT"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Delete a page; the pages after it move down one.",
+        "tags": [
+          "Books"
+        ]
+      }
     },
     "/books/{bookId}/pages/{pageNum}/open": {
       "post": {
@@ -1836,6 +1993,38 @@
         ]
       }
     },
+    "/terms/bulk-delete": {
+      "post": {
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDelete"
+              }
+            }
+          }
+        },
+        "summary": "Delete many terms; none if one of them is missing.",
+        "tags": [
+          "Terms"
+        ]
+      }
+    },
     "/terms/{termId}/popup": {
       "get": {
         "responses": {
@@ -2070,6 +2259,115 @@
           }
         },
         "summary": "Term tags, by text.",
+        "tags": [
+          "Terms"
+        ]
+      },
+      "post": {
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermTag"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/CONFLICT"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TermTagCreate"
+              }
+            }
+          }
+        },
+        "summary": "Add a term tag.",
+        "tags": [
+          "Terms"
+        ]
+      }
+    },
+    "/terms/tags/{tagId}": {
+      "patch": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermTag"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "409": {
+            "$ref": "#/components/responses/CONFLICT"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TermTagUpdate"
+              }
+            }
+          }
+        },
+        "summary": "Rename a term tag or change its comment.",
+        "tags": [
+          "Terms"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "tagId",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9223372036854776000
+          }
+        }
+      ],
+      "delete": {
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Delete a term tag; its terms lose it.",
         "tags": [
           "Terms"
         ]
@@ -2346,6 +2644,191 @@
         ]
       }
     },
+    "/terms/import": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermImportResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/TermImport"
+              }
+            }
+          }
+        },
+        "summary": "Create or update terms from a csv file, in the format that export writes.",
+        "tags": [
+          "Terms"
+        ]
+      }
+    },
+    "/userimages/search": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "text",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 250,
+              "pattern": "^[\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]*[^\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ImageSearchResult"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BAD_REQUEST"
+          },
+          "502": {
+            "$ref": "#/components/responses/BAD_GATEWAY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Images on the web for a text, from a Bing image search.",
+        "tags": [
+          "Images"
+        ]
+      }
+    },
+    "/userimages/{languageId}": {
+      "post": {
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserImage"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ImageUpload"
+              }
+            }
+          }
+        },
+        "summary": "Save an image file for a term; set it as the term's image to use it.",
+        "tags": [
+          "Images"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "languageId",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9223372036854776000
+          }
+        }
+      ]
+    },
+    "/userimages/{languageId}/import": {
+      "post": {
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserImage"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NOT_FOUND"
+          },
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImageImport"
+              }
+            }
+          }
+        },
+        "summary": "Save an image from the web for a term; set it as the term's image to use it.",
+        "tags": [
+          "Images"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "languageId",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9223372036854776000
+          }
+        }
+      ]
+    },
     "/userimages/{languageId}/{filename}": {
       "get": {
         "responses": {
@@ -2393,6 +2876,29 @@
           }
         }
       ]
+    },
+    "/stats": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stats"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Words read per language, by period and by day, and the reading streak.",
+        "tags": [
+          "Stats"
+        ]
+      }
     },
     "/anki/specs": {
       "get": {
@@ -2659,6 +3165,10 @@
     {
       "name": "Images",
       "description": "Term images."
+    },
+    {
+      "name": "Stats",
+      "description": ""
     },
     {
       "name": "Anki",
@@ -4102,6 +4612,27 @@
         ],
         "additionalProperties": false
       },
+      "PageCreate": {
+        "type": "object",
+        "properties": {
+          "pageNum": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000,
+            "description": "The new page's number: the pages from it on move up one.  At most the page count + 1."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]*[^\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]"
+          }
+        },
+        "required": [
+          "pageNum",
+          "text"
+        ],
+        "additionalProperties": false
+      },
       "Word": {
         "type": "object",
         "properties": {
@@ -4214,6 +4745,20 @@
           "paragraphs",
           "text"
         ]
+      },
+      "PageUpdate": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]*[^\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
       },
       "MarkPageRead": {
         "type": "object",
@@ -4637,6 +5182,24 @@
         ],
         "additionalProperties": false
       },
+      "BulkDelete": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9223372036854776000
+            }
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "additionalProperties": false
+      },
       "PopupTerm": {
         "type": "object",
         "properties": {
@@ -4850,6 +5413,284 @@
           "id",
           "termCount",
           "text"
+        ]
+      },
+      "TermTagCreate": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]*[^\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]",
+            "description": "Leading and trailing spaces are removed."
+          },
+          "comment": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "TermTagUpdate": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]*[^\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]",
+            "description": "Leading and trailing spaces are removed."
+          },
+          "comment": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TermImport": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "description": "UTF-8 csv with a header row.  Columns: language and term (required); translation, parent, status, tags, pronunciation, link_status and added (optional).",
+            "type": "string",
+            "format": "binary"
+          },
+          "createTerms": {
+            "type": "boolean",
+            "default": true,
+            "description": "Create the new terms."
+          },
+          "updateTerms": {
+            "type": "boolean",
+            "default": false,
+            "description": "Update the existing terms."
+          },
+          "newAsUnknown": {
+            "type": "boolean",
+            "default": false,
+            "description": "Give the new terms status 0 (unknown)."
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "additionalProperties": false
+      },
+      "TermImportResult": {
+        "type": "object",
+        "properties": {
+          "created": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9223372036854776000
+          },
+          "updated": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9223372036854776000
+          },
+          "skipped": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9223372036854776000
+          }
+        },
+        "required": [
+          "created",
+          "skipped",
+          "updated"
+        ]
+      },
+      "ImageSearchResult": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "ImageUpload": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "description": "One of: jpg, jpeg, png, gif, webp.",
+            "type": "string",
+            "format": "binary"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "pattern": "^[\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]*[^\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]",
+            "description": "The term the image is for."
+          }
+        },
+        "required": [
+          "file",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "UserImage": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "type": "string",
+            "description": "The term's image, in the language's user images."
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "filename",
+          "url"
+        ]
+      },
+      "ImageImport": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https?://(?:[0-9]{1,3}(?:\\.[0-9]{1,3}){3}|(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z0-9][A-Za-z0-9-]{0,61}[A-Za-z0-9]|[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)(?::[0-9]{1,5})?(?![?#]$)(?:/(?:(?:[A-Za-z0-9\\-._~!$&'()*+,;=:@]|%[0-9A-Fa-f]{2})|/)*)?(?:\\?(?:(?:[A-Za-z0-9\\-._~!$&'()*+,;=:@]|%[0-9A-Fa-f]{2})|[/?])*)?(?:#(?:(?:[A-Za-z0-9\\-._~!$&'()*+,;=:@]|%[0-9A-Fa-f]{2})|[/?])*)?$",
+            "description": "A JPEG, PNG, GIF or WebP image, at most 10 MB."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250,
+            "pattern": "^[\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]*[^\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200b\\u2028\\u2029\\u202f\\u205f\\u3000\\u00b6]",
+            "description": "The term the image is for."
+          }
+        },
+        "required": [
+          "text",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "WordsRead": {
+        "type": "object",
+        "properties": {
+          "today": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9223372036854776000
+          },
+          "week": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9223372036854776000,
+            "description": "The last 7 days."
+          },
+          "month": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9223372036854776000,
+            "description": "The last 30 days."
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9223372036854776000,
+            "description": "The last 365 days."
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9223372036854776000,
+            "description": "The last 10 years."
+          }
+        },
+        "required": [
+          "month",
+          "today",
+          "total",
+          "week",
+          "year"
+        ]
+      },
+      "ReadingDay": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Local date."
+          },
+          "words": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9223372036854776000
+          },
+          "runningTotal": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9223372036854776000,
+            "description": "Words read on this day and the days before."
+          }
+        },
+        "required": [
+          "date",
+          "runningTotal",
+          "words"
+        ]
+      },
+      "LanguageStats": {
+        "type": "object",
+        "properties": {
+          "languageId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9223372036854776000
+          },
+          "name": {
+            "type": "string"
+          },
+          "wordsRead": {
+            "$ref": "#/components/schemas/WordsRead"
+          },
+          "days": {
+            "type": "array",
+            "description": "The days with reads, oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/ReadingDay"
+            }
+          }
+        },
+        "required": [
+          "days",
+          "languageId",
+          "name",
+          "wordsRead"
+        ]
+      },
+      "Stats": {
+        "type": "object",
+        "properties": {
+          "readingStreak": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9223372036854776000,
+            "description": "Days in a row with reads, up to today or yesterday."
+          },
+          "languages": {
+            "type": "array",
+            "description": "The languages with reads, by name.",
+            "items": {
+              "$ref": "#/components/schemas/LanguageStats"
+            }
+          }
+        },
+        "required": [
+          "languages",
+          "readingStreak"
         ]
       },
       "AnkiSpec": {
@@ -5155,6 +5996,16 @@
       },
       "BAD_REQUEST": {
         "description": "Bad Request",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "BAD_GATEWAY": {
+        "description": "Bad Gateway",
         "content": {
           "application/problem+json": {
             "schema": {
