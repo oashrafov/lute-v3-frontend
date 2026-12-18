@@ -13,7 +13,7 @@ export const appInfo = {
 };
 
 export const deleteBookConfirm = (name: string, onConfirm: () => void) => ({
-  title: "Delete term",
+  title: "Delete book",
   children: (
     <HotkeyScope>
       <Text size="sm">
