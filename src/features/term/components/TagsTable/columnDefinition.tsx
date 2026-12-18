@@ -1,3 +1,5 @@
+import { ActionIcon, Group } from "@mantine/core";
+import { IconEdit, IconTrash } from "@tabler/icons-react";
 import type { TermTag } from "#api/types";
 import {
   columnHelper,
@@ -20,7 +22,15 @@ function filterFn(mode: FilterMode | undefined) {
   return FILTER_FN[(mode ?? "contains") as TextFilterMode];
 }
 
-export const columnDefinition = (filterModes: Record<string, FilterMode>) =>
+interface TagActions {
+  onEdit: (tag: TermTag) => void;
+  onDelete: (tag: TermTag) => void;
+}
+
+export const columnDefinition = (
+  filterModes: Record<string, FilterMode>,
+  { onEdit, onDelete }: TagActions
+) =>
   helper.columns([
     helper.accessor("text", {
       header: "TAG",
@@ -36,5 +46,30 @@ export const columnDefinition = (filterModes: Record<string, FilterMode>) =>
       header: "TERM COUNT",
       filterFn: "weakEquals",
       meta: { filter: "text" },
+    }),
+    helper.display({
+      id: "actions",
+      header: "",
+      enableHiding: false,
+      meta: { width: 1 },
+      cell: ({ row: { original: tag } }) => (
+        <Group gap={4} wrap="nowrap">
+          <ActionIcon
+            size="sm"
+            variant="subtle"
+            aria-label={`Edit ${tag.text}`}
+            onClick={() => onEdit(tag)}>
+            <IconEdit />
+          </ActionIcon>
+          <ActionIcon
+            size="sm"
+            variant="subtle"
+            color="red"
+            aria-label={`Delete ${tag.text}`}
+            onClick={() => onDelete(tag)}>
+            <IconTrash />
+          </ActionIcon>
+        </Group>
+      ),
     }),
   ]);

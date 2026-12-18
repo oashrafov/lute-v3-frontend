@@ -1,9 +1,13 @@
 import { useMemo, useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Button, Modal } from "@mantine/core";
+import { modals } from "@mantine/modals";
 import { useTable } from "@tanstack/react-table";
 import { IconPlus } from "@tabler/icons-react";
-import { NewTagForm } from "./components/NewTagForm";
+import { TagForm } from "./components/TagForm";
+import type { TermTag } from "#api/types";
+import { mutation } from "#term/api/mutations";
+import { deleteTagConfirm } from "#resources/modals";
 import { TableTopToolbar } from "#common/TableTopToolbar/TableTopToolbar";
 import { TableTopToolbarDefaultItems } from "#common/TableTopToolbarDefaultItems/TableTopToolbarDefaultItems";
 import { DataTable } from "#common/DataTable/DataTable";
@@ -25,8 +29,22 @@ const FILTER_MODES: Record<string, FilterMode> = {
 export function TagsTable() {
   const { data } = useSuspenseQuery(query.tags());
   const [openCreateTagModal, setOpenCreateTagModal] = useState(false);
+  const [editedTag, setEditedTag] = useState<TermTag | null>(null);
   const [filterModes, setFilterModes] = useState(FILTER_MODES);
-  const columns = useMemo(() => columnDefinition(filterModes), [filterModes]);
+  const { mutate: deleteTag } = mutation.useDeleteTag();
+  const columns = useMemo(
+    () =>
+      columnDefinition(filterModes, {
+        onEdit: setEditedTag,
+        onDelete: (tag) =>
+          modals.openConfirmModal(
+            deleteTagConfirm(tag.text, tag.termCount, () =>
+              deleteTag({ params: { path: { tagId: tag.id } } })
+            )
+          ),
+      }),
+    [filterModes, deleteTag]
+  );
 
   const meta = useMemo<LuteTableMeta>(
     () => ({
@@ -66,7 +84,19 @@ export function TagsTable() {
         title="Create new term tag"
         withCloseButton>
         <HotkeyScope>
-          <NewTagForm />
+          <TagForm onSaved={() => setOpenCreateTagModal(false)} />
+        </HotkeyScope>
+      </Modal>
+      <Modal
+        trapFocus
+        opened={editedTag !== null}
+        onClose={() => setEditedTag(null)}
+        title="Edit term tag"
+        withCloseButton>
+        <HotkeyScope>
+          {editedTag && (
+            <TagForm tag={editedTag} onSaved={() => setEditedTag(null)} />
+          )}
         </HotkeyScope>
       </Modal>
     </>

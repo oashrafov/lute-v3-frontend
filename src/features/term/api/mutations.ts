@@ -24,6 +24,8 @@ const TERM_DATA = [
   languageQuery.list().queryKey,
 ];
 
+const TAG_DATA = [query.all()];
+
 /**
  * After a delete, the same data except the term's own queries, which
  * forgetTerm drops, and the book pages: a GET of a page returns the deleted
@@ -94,6 +96,24 @@ export const mutation = {
         );
       },
       meta: { invalidates: TERM_DATA, successNotification: termUpdated },
+    });
+  },
+
+  useCreateTag() {
+    return $api.useMutation("post", "/terms/tags", {
+      meta: { invalidates: TAG_DATA, errorNotification: false },
+    });
+  },
+
+  useUpdateTag() {
+    return $api.useMutation("patch", "/terms/tags/{tagId}", {
+      meta: { invalidates: TAG_DATA, errorNotification: false },
+    });
+  },
+
+  useDeleteTag() {
+    return $api.useMutation("delete", "/terms/tags/{tagId}", {
+      meta: { invalidates: TAG_DATA },
     });
   },
 

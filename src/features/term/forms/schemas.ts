@@ -4,6 +4,7 @@ import type {
   Term,
   TermCreate,
   TermStatus,
+  TermTag,
   TermUpdate,
 } from "#api/types";
 
@@ -92,3 +93,14 @@ export const termImportFormDefaults: TermImportForm = {
   updateTerms: false,
   file: null,
 };
+
+export const TagFormSchema = z.object({
+  text: z.string().trim().min(1, "A tag needs a name"),
+  comment: z.string(),
+});
+
+export type TagForm = z.output<typeof TagFormSchema>;
+
+export function tagFormDefaults(tag?: TermTag): TagForm {
+  return { text: tag?.text ?? "", comment: tag?.comment ?? "" };
+}

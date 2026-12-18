@@ -60,6 +60,31 @@ export const deleteTermConfirm = (name: string, onConfirm: () => void) => ({
   onConfirm: onConfirm,
 });
 
+export const deleteTagConfirm = (
+  text: string,
+  termCount: number,
+  onConfirm: () => void
+) => ({
+  title: "Delete term tag",
+  children: (
+    <HotkeyScope>
+      <Text size="sm">
+        Delete the tag{" "}
+        <Text component="span" fw="bold">
+          {`"${text}"`}
+        </Text>
+        ?{" "}
+        {termCount === 1
+          ? "It's removed from 1 term."
+          : `It's removed from ${termCount} terms.`}
+      </Text>
+    </HotkeyScope>
+  ),
+  labels: { confirm: "Delete", cancel: "Cancel" },
+  confirmProps: { color: "red" },
+  onConfirm,
+});
+
 export const deleteLanguageConfirm = (
   langName: string,
   onConfirm: () => void
