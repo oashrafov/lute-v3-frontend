@@ -12,6 +12,8 @@ export type Theme = Schemas["Theme"];
 export type Shortcut = Schemas["Shortcut"];
 export type ShortcutKeys = Schemas["ShortcutKeys"];
 export type Backup = Schemas["Backup"];
+export type Stats = Schemas["Stats"];
+export type LanguageStats = Schemas["LanguageStats"];
 
 // languages
 export type LanguageListItem = Schemas["LanguageListItem"];

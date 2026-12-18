@@ -145,6 +145,7 @@ export const mutation = {
           termQuery.allList(),
           // The reading streak.
           settingsQuery.appState().queryKey,
+          settingsQuery.stats().queryKey,
         ],
       },
     });

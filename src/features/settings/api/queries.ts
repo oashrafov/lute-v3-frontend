@@ -34,6 +34,11 @@ export const query = {
       queryFn: ({ signal }) =>
         unwrap(fetchClient.GET("/shortcuts", { signal })),
     }),
+  stats: () =>
+    queryOptions({
+      queryKey: ["stats"],
+      queryFn: ({ signal }) => unwrap(fetchClient.GET("/stats", { signal })),
+    }),
   backups: () =>
     queryOptions({
       queryKey: ["backups"],
