@@ -12,6 +12,7 @@ import { deleteBookConfirm } from "#resources/modals";
 import type { BookListItem } from "#api/types";
 import { mutation } from "#book/api/mutations";
 import { bookDeleted } from "#book/resources/notifications";
+import { ExportUnknownTermsItem } from "#book/components/common/ExportUnknownTermsItem";
 
 interface ActionsCell {
   book: BookListItem;
@@ -68,6 +69,7 @@ export function ActionsCell({ book, onEdit }: ActionsCell) {
             Archive
           </Menu.Item>
         )}
+        <ExportUnknownTermsItem bookId={bookId} iconSize={20} />
         <Menu.Item
           color="red"
           leftSection={<IconTrash size={20} />}

@@ -1,9 +1,11 @@
+import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { expect, test, type Page } from "@playwright/test";
 import {
   createBook,
   failOnAppErrors,
+  languageId,
   newWord,
   silentWav,
   word,
@@ -130,6 +132,31 @@ test("edit a book's source, tags and audio", async ({ page, request }) => {
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(dialog).toBeHidden();
   expect((await savedBook()).audio).toBeNull();
+});
+
+test("export a book's unknown terms", async ({ page, request }) => {
+  const [known, unknown] = [newWord(), newWord()];
+  const title = `Unknown terms ${known}`;
+  await createBook(request, { title, text: `${known} ${unknown}.` });
+  const created = await request.post("/api/v1/terms", {
+    data: { languageId: await languageId(request, "English"), text: known },
+  });
+  expect(created.status()).toBe(201);
+
+  await page.goto("/");
+  await page.getByPlaceholder("Search").fill(title);
+  await page
+    .locator("tbody tr", { hasText: title })
+    .locator("button:has(svg.tabler-icon-dots)")
+    .click();
+  const downloaded = page.waitForEvent("download");
+  await page.getByRole("menuitem", { name: "Export unknown terms" }).click();
+  const download = await downloaded;
+
+  expect(download.suggestedFilename()).toBe("unknown_terms.txt");
+  const exported = readFileSync(await download.path(), "utf-8").split("\n");
+  expect(exported).toContain(unknown);
+  expect(exported).not.toContain(known);
 });
 
 test("an .m4b audiobook can be added to a book", async ({ page, request }) => {

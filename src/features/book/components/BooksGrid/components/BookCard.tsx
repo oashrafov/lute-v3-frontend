@@ -30,6 +30,7 @@ import { deleteBookConfirm } from "#resources/modals";
 import { mutation } from "#book/api/mutations";
 import { bookDeleted } from "#book/resources/notifications";
 import type { BookListItem } from "#api/types";
+import { ExportUnknownTermsItem } from "#book/components/common/ExportUnknownTermsItem";
 
 export function BookCard({ book }: { book: BookListItem }) {
   const { mutate: deleteBook } = mutation.useDeleteBook();
@@ -147,6 +148,7 @@ export function BookCard({ book }: { book: BookListItem }) {
                 Archive
               </Menu.Item>
             )}
+            <ExportUnknownTermsItem bookId={book.id} />
             <Menu.Item
               color="red"
               leftSection={<IconTrashFilled />}
