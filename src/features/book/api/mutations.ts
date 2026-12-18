@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, type QueryClient } from "@tanstack/react-query";
 import { $api, fetchClient, multipart, unwrap } from "#api/client";
 import type { BookCreate } from "#api/types";
 import { query as settingsQuery } from "#settings/api/queries";
@@ -11,6 +11,19 @@ const BOOK_DATA = [
   query.allDetails(),
   settingsQuery.appState().queryKey,
 ];
+
+const PAGE_EDIT_DATA = [query.allList(), query.allDetails(), query.allStats()];
+
+/**
+ * Not refetched: the page on screen may no longer exist, and the reader opens
+ * the page it shows next anyway.
+ */
+function markPagesStale(client: QueryClient, bookId: number) {
+  return client.invalidateQueries({
+    queryKey: [...query.allPages(), bookId],
+    refetchType: "none",
+  });
+}
 
 export const mutation = {
   useCreateBook() {
@@ -85,6 +98,39 @@ export const mutation = {
         );
       },
       meta: { invalidates: [query.allList(), query.allDetails()] },
+    });
+  },
+
+  useUpdatePage() {
+    return $api.useMutation("patch", "/books/{bookId}/pages/{pageNum}", {
+      onSuccess(page, { params: { path } }, _onMutateResult, context) {
+        context.client.setQueryData(
+          query.page(path.bookId, path.pageNum).queryKey,
+          page
+        );
+      },
+      meta: { invalidates: PAGE_EDIT_DATA },
+    });
+  },
+
+  useAddPage() {
+    return $api.useMutation("post", "/books/{bookId}/pages", {
+      async onSuccess(page, { params: { path } }, _onMutateResult, context) {
+        await markPagesStale(context.client, path.bookId);
+        context.client.setQueryData(
+          query.page(path.bookId, page.pageNum).queryKey,
+          page
+        );
+      },
+      meta: { invalidates: PAGE_EDIT_DATA },
+    });
+  },
+
+  useDeletePage() {
+    return $api.useMutation("delete", "/books/{bookId}/pages/{pageNum}", {
+      onSuccess: (_data, { params: { path } }, _onMutateResult, context) =>
+        markPagesStale(context.client, path.bookId),
+      meta: { invalidates: PAGE_EDIT_DATA },
     });
   },
 

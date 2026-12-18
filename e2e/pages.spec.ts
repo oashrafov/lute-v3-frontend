@@ -1,4 +1,9 @@
-import { expect, test } from "@playwright/test";
+import {
+  expect,
+  test,
+  type APIRequestContext,
+  type Page,
+} from "@playwright/test";
 import {
   createBook,
   failOnAppErrors,
@@ -84,4 +89,140 @@ test("the term picked on a page is cleared on the next page", async ({
   await page.mouse.move(0, 0);
   await page.keyboard.press("ArrowRight");
   await expect(word(page, second)).toHaveClass(/\bmarked\b/);
+});
+
+async function editPage(page: Page, bookId: number, pageNum: number) {
+  await openReader(page, bookId, pageNum);
+  await page.getByRole("button", { name: "Edit page" }).click();
+  await expect(page.getByLabel(`Text of page ${pageNum}`)).toBeVisible();
+}
+
+async function getBook(request: APIRequestContext, bookId: number) {
+  const response = await request.get(`/api/v1/books/${bookId}`);
+  expect(response.ok()).toBe(true);
+  return (await response.json()) as { pageCount: number };
+}
+
+async function pageText(
+  request: APIRequestContext,
+  bookId: number,
+  pageNum: number
+) {
+  const response = await request.get(
+    `/api/v1/books/${bookId}/pages/${pageNum}`
+  );
+  expect(response.ok()).toBe(true);
+  return ((await response.json()) as { text: string }).text;
+}
+
+test("edit a page's text", async ({ page, request }) => {
+  const bookId = await createBook(request, {
+    title: `Edit ${newWord()}`,
+    text: `${newWord()} one.\n---\n${newWord()} two.`,
+  });
+  const text = `${newWord()} ${newWord()}.`;
+
+  await editPage(page, bookId, 2);
+  await page.getByLabel("Text of page 2").fill(text);
+  await page.getByRole("button", { name: "Save" }).click();
+
+  await expect(word(page, text.split(" ")[0])).toBeVisible();
+  await expect(page.getByLabel("Text of page 2")).toBeHidden();
+  expect(await pageText(request, bookId, 2)).toBe(text);
+  // The reader opened the page, so its new words are saved terms.
+  await expect(word(page, text.split(" ")[0])).toHaveAttribute(
+    "data-status",
+    "0"
+  );
+});
+
+test("add a page before and after a page", async ({ page, request }) => {
+  const first = `${newWord()} one.`;
+  const bookId = await createBook(request, {
+    title: `Add ${newWord()}`,
+    text: first,
+  });
+  const after = `${newWord()} after.`;
+  const before = `${newWord()} before.`;
+
+  await editPage(page, bookId, 1);
+  await page.getByRole("button", { name: "Add page after" }).click();
+  await page.getByLabel("Text of the new page after page 1").fill(after);
+  await page.getByRole("button", { name: "Add page", exact: true }).click();
+  await page.waitForURL(`**/books/${bookId}/pages/2`);
+  await expect(word(page, after.split(" ")[0])).toBeVisible();
+  expect((await getBook(request, bookId)).pageCount).toBe(2);
+
+  await page.getByRole("button", { name: "Edit page" }).click();
+  await page.getByRole("button", { name: "Add page before" }).click();
+  await page.getByLabel("Text of the new page before page 2").fill(before);
+  await page.getByRole("button", { name: "Add page", exact: true }).click();
+  await expect(word(page, before.split(" ")[0])).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/books/${bookId}/pages/2$`));
+
+  expect(
+    await Promise.all([1, 2, 3].map((n) => pageText(request, bookId, n)))
+  ).toEqual([first, before, after]);
+});
+
+test("cancel adding a page", async ({ page, request }) => {
+  const text = `${newWord()} one.`;
+  const bookId = await createBook(request, {
+    title: `Cancel ${newWord()}`,
+    text,
+  });
+
+  await editPage(page, bookId, 1);
+  await page.getByRole("button", { name: "Add page after" }).click();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByLabel("Text of page 1")).toHaveValue(text);
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(word(page, text.split(" ")[0])).toBeVisible();
+  expect((await getBook(request, bookId)).pageCount).toBe(1);
+});
+
+test("a page needs text", async ({ page, request }) => {
+  const text = `${newWord()} one.`;
+  const bookId = await createBook(request, {
+    title: `Blank ${newWord()}`,
+    text,
+  });
+
+  await editPage(page, bookId, 1);
+  await page.getByLabel("Text of page 1").fill("  ");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("A page needs text")).toBeVisible();
+  expect(await pageText(request, bookId, 1)).toBe(text);
+});
+
+test("delete the last page", async ({ page, request }) => {
+  const first = `${newWord()} one.`;
+  const bookId = await createBook(request, {
+    title: `Delete ${newWord()}`,
+    text: `${first}\n---\n${newWord()} two.`,
+  });
+
+  await editPage(page, bookId, 2);
+  await page.getByRole("button", { name: "Delete this page" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Delete" })
+    .click();
+
+  await page.waitForURL(`**/books/${bookId}/pages/1`);
+  await expect(word(page, first.split(" ")[0])).toBeVisible();
+  expect((await getBook(request, bookId)).pageCount).toBe(1);
+});
+
+test("a book's only page can't be deleted", async ({ page, request }) => {
+  const bookId = await createBook(request, {
+    title: `Only ${newWord()}`,
+    text: `${newWord()} one.`,
+  });
+
+  await editPage(page, bookId, 1);
+  const deleteButton = page.getByRole("button", { name: "Delete this page" });
+  await expect(deleteButton).toBeDisabled();
+  await deleteButton.hover();
+  await expect(page.getByText("A book needs at least one page")).toBeVisible();
 });

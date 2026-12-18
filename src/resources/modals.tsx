@@ -29,6 +29,20 @@ export const deleteBookConfirm = (name: string, onConfirm: () => void) => ({
   onConfirm: onConfirm,
 });
 
+export const deletePageConfirm = (pageNum: number, onConfirm: () => void) => ({
+  title: "Delete page",
+  children: (
+    <HotkeyScope>
+      <Text size="sm">
+        Delete page {pageNum}? The pages after it move back one.
+      </Text>
+    </HotkeyScope>
+  ),
+  labels: { confirm: "Delete", cancel: "Cancel" },
+  confirmProps: { color: "red" },
+  onConfirm,
+});
+
 export const deleteTermConfirm = (name: string, onConfirm: () => void) => ({
   title: "Delete term",
   children: (

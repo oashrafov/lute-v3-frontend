@@ -117,3 +117,9 @@ export function toBookUpdate(form: EditBookForm) {
     tags: form.tags,
   } satisfies BookUpdate;
 }
+
+export const PageTextFormSchema = z.object({
+  text: z.string().trim().min(1, "A page needs text"),
+});
+
+export type PageTextFormValues = z.infer<typeof PageTextFormSchema>;
